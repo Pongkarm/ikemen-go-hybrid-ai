@@ -1,0 +1,267 @@
+;＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+;オプション用 ヘルパー管理ステート
+;＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+
+[statedef 12345]
+Anim        = 9999
+ctrl        = 0
+
+
+
+;  ■注意■	
+; ・各数値は整数でお願いします。小数を含めないでください。
+; ・数字は半角で入力してください。全角だとエラーが起こります。
+; ・確認はMUGENの試合中『Shift + F4キー』を使って再読込が便利です。
+
+; ・Value = ○  の部分に半角で入力してください。
+
+
+;エラーが出て直せなくなった。という場合は、「textフォルダ」にバックアップを用意しているので、
+;上書きして使用してください。
+
+
+
+
+;==============================================================================
+;　■スキルカード設定■　
+;==============================================================================
+
+　・各種必殺技は「スキル書き換え」を使うことで切り替えることができます。
+　
+　・各スキルのレベルは、コマンドごとに共有となっています。
+　　例 : 芳波、水形太極拳、彩雨のレベルは共有。
+
+　・１～６　カラーを選ぶと、構えAで設定したスキル、
+　　７～１２カラーを選ぶと、構えBで設定したスキルが初期状態になります。
+
+
+
+;--------------------------------------------[236コマンド]
+
+[State 5900, スキルカード]  ;構えA
+Type     = ParentVarSet
+Trigger1 = !Time
+v        = 40
+Value    = 1
+
+[State 5900, スキルカード]  ;構えB
+Type     = ParentVarSet
+Trigger1 = !Time
+v        = 44
+Value    = 2
+
+;-------------
+; 1 芳波
+; 2 水平太極拳
+; 3 彩雨
+;-------------
+
+;--------------------------------------------[623コマンド]
+
+[State 5900, スキルカード]  ;構えA
+Type     = ParentVarSet
+Trigger1 = !Time
+v        = 41
+Value    = 1
+
+[State 5900, スキルカード]  ;構えB
+Type     = ParentVarSet
+Trigger1 = !Time
+v        = 45
+Value    = 2
+
+;-------------
+; 1 紅砲
+; 2 紅寸勁
+; 3 虎勁
+;-------------
+
+;--------------------------------------------[214コマンド]
+
+[State 5900, スキルカード]  ;構えA
+Type     = ParentVarSet
+Trigger1 = !Time
+v        = 42
+Value    = 1
+
+[State 5900, スキルカード]  ;構えB
+Type     = ParentVarSet
+Trigger1 = !Time
+v        = 46
+Value    = 3
+
+;-------------
+; 1 螺光歩
+; 2 烈虹拳
+; 3 降華蹴
+;-------------
+
+;--------------------------------------------[22コマンド]
+
+[State 5900, スキルカード]  ;構えA
+Type     = ParentVarSet
+Trigger1 = !Time
+v        = 43
+Value    = 1
+
+[State 5900, スキルカード]  ;構えB
+Type     = ParentVarSet
+Trigger1 = !Time
+v        = 47
+Value    = 3
+
+;-------------
+; 1 黄震脚
+; 2 地龍波
+; 3 天龍脚
+;-------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+;==========================================================
+ | 設 定 こ こ ま で |
+;==========================================================
+
+; 以下、変更禁止
+
+
+[State 5900, 特殊カラー設定]
+Type     = ParentVarSet
+Trigger1 = !Time
+trigger1 = root,palno = 12
+fv       = 30
+Value    = 4
+
+[State 5900, 特殊カラー設定]
+Type     = ParentVarSet
+Trigger1 = !Time
+trigger1 = root,palno = 12
+fv       = 31
+Value    = 4
+
+[State 5900, 特殊カラー設定]
+Type     = ParentVarSet
+Trigger1 = !Time
+trigger1 = root,palno = 12
+fv       = 32
+Value    = 4
+
+[State 5900, 特殊カラー設定]
+Type     = ParentVarSet
+Trigger1 = !Time
+trigger1 = root,palno = 12
+fv       = 33
+Value    = 4
+
+[State 5900, 初期スキル設定]
+Type       = ParentVarSet
+TriggerAll = !Time
+Trigger1   = RoundNo = 1
+Trigger2   = RoundNo > 1       ;ラウンド２以降で
+Trigger2   = RoundsExisted = 0 ;初出場時
+v          = 48
+Value      = Ifelse((root,Palno=[6,12]),1,0)
+
+[State 5900, ヘルパー消滅]
+type     = Destroyself
+trigger1 = Time = 1
+
+
+
+
+
+
+
+
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+; 七星転生
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[StateDef 860]
+Type     = S
+MoveType = A
+Physics  = S
+Ctrl     = 0
+Anim     = 860
+SprPriority = 2
+
+;-------------------------------------------------[キャンセル補正]
+
+[State 860, 変数]  ;Chain Arts補正
+Type           = VarSet
+Trigger1       = !time
+Trigger1       = PrevStateNo = [200,800]
+Persistent     = 0
+IgnoreHitPause = 1
+fvar(3)        = 0.85
+
+;-------------------------------------------------[演出]
+
+[State 860, 効果音]
+type     = PlaySnd
+trigger1 = Time = 9
+value    = s5, 1
+
+[State 860, エフェクト]
+type        = Helper
+trigger1    = time = 9
+name        = "Skill"
+ID          = 8750
+postype     = P1
+pos         = -10, -50
+Stateno     = 8750
+ownpal      = 1
+ontop       = 1
+persistent  = 0
+ignorehitpause = 1
+
+;-------------------------------------------------[変数処理]
+
+[State 860, 変数]
+type     = Varset
+trigger1 = Time = 9
+var(48)  = Ifelse(var(48)=0,1,0)
+persistent  = 0
+
+
+[State 860, 変数];異常時
+type     = Varset
+trigger1 = Time = 9
+trigger1 = (var(48)!=[0,1])
+var(48)  = 0
+persistent  = 0
+
+;-------------------------------------------------[終了]
+
+[state 860, ステート変更]
+type     = ChangeState
+trigger1 = animtime = 0
+value	 = 0
+ctrl	 = 1
+
+
+
+
+
+
+
+
+
+

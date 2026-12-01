@@ -1,0 +1,1267 @@
+;===============================================================================================
+;---| 各種コマンド設定 |------------------------------------------------------------------------
+;===============================================================================================
+; サンプルキャラクター『カンフーマン』のコマンドファイルです。
+; コマンドに関する設定は４部構成になっています。
+;==============================================================================
+; Win版専用パート
+;==============================================================================
+;------------------------------------------------------------------------------
+; ここはWin版から（正確にはLinux版から）追加された要素の二つ。
+; コマンド関連の初期設定を任意に指定出来るようになった(`・ω・´)
+;
+;『ボタンリマップ』はボタン配置変更用の項目。
+; 定義パートでいちいち変更しなくても良いようになっちゃった。
+; 面倒臭い人用かな！（ﾏﾃｺﾗ
+;
+;『デフォルト設定』では各[Command]で省略した場合の
+; 入力受付時間と入力記憶時間を予め決めておく項目。
+;
+;
+; この２項目は省略可能。
+;------------------------------------------------------------------------------
+;-| ボタンリマップ（ボタンコンフィグ）|---------------------------------------- 第１部
+
+[Remap]
+x = x      ;Ｘボタンの入力判定を実際に押すボタンに割り当てる。
+y = y      ;Ｙボタン　　　　　　　　　〃
+z = z      ;Ｚボタン　　　　　　　　　〃
+a = a      ;Ａボタン　　　　　　　　　〃
+b = b      ;Ｂボタン　　　　　　　　　〃
+c = c      ;Ｃボタン　　　　　　　　　〃
+s = s      ;スタートボタン　　　　　　〃
+
+;
+;------------------------------------------------------------------------------
+; 例えば「本来Ｘボタンで出す弱パンチをＢボタンに変えたい場合」なら、
+;
+; x = b
+;
+; で簡単に出来る。使わないボタンを使っているボタンに割り当てる事も可能。
+;------------------------------------------------------------------------------
+;-| デフォルト設定 |----------------------------------------------------------- 第２部
+
+[Defaults]
+command.time = 15
+; 標準のコマンド入力受付時間。
+; 各コマンドで省略している場合に有効。
+; このパラメータを消した場合、デフォルトは１フレームになる。
+; （　M.U.G.E.Nでの１フレーム　＝　１／６０秒　）
+
+command.buffer.time = 1
+; 標準のコマンド入力記憶時間。
+; 入力した直後にコマンドを記憶し、
+; 指を離してもコマンドが成功している状態を
+; ここで設定した時間の分維持する。
+; １～３０フレームまでの間で設定可能。
+; デフォルトは１フレーム。
+
+;============================================================================== 第３部
+; コマンド定義パート（入力キーを設定する）
+;==============================================================================
+;------------------------------------------------------------------------------
+; ここがキーとボタンの組み合わせで格闘ゲームにおける
+;『入力コマンド』を直接設定・編集するパート。
+;
+; 一つずつコマンドに名前を付けて入力キーを組み合わせる単純な作業になるけど、
+; 組み合わせが独特だから覚えるのは難易度が少し高い。
+;
+; 下記で「書式の決まり」と「組み合わせに必要なアルファベットと記号」を
+; 全て説明しましょう。
+;------------------------------------------------------------------------------
+;■書式の決まり■
+;
+; [Command]         ：入力コマンドを１個定義する。
+; name = "***"      ：コマンド名を決める。大文字と小文字も区別される。
+; command = ###     ：実際に入力するキーを組み合わせる。詳細は後述。
+; time = &&&        ：入力受付時間を設定（オプション）。
+; buffer.time = @@@ ：入力記憶時間を設定（オプション）。
+;
+; 小ネタでも説明している通り、登録が可能な数は最大『１２８個』まで。
+;
+;
+;※『必須コマンド名』と書いてるコマンドは、システム側で処理してます。
+;　コマンド名を変えたり、消してはいけません。キーの変更は出来ます。
+;------------------------------------------------------------------------------
+;■必要なアルファベットと記号■
+;
+; 上記の「command = ###」の『###』に該当する部分で、
+; 組み合わせるキーとボタンを設定しなければならない。
+;
+; ※設定したキーやボタンはM.U.G.E.Nのオプションモードにある
+;  「キーコンフィグ」にて設定したキーなどに対応しています。
+;
+; ★方向キー★（全て必ず大文字で）
+;
+; 　B 　：「後方」にキーを入れる（ Backward ）
+; 　D 　：「下方」にキーを入れる（ Downward ）
+; 　F 　：「前方」にキーを入れる（ Forward ）
+; 　U 　：「上方」にキーを入れる（ Upward ）
+;
+; 　DB　：「後ろ斜め下」にキーを入れる（「D」と「B」が同時に入力された事を認識）
+; 　UB　：「後ろ斜め上」にキーを入れる（「U」と「B」が同時に入力された事を認識）
+; 　DF　：「前斜め下」にキーを入れる（「D」と「F」が同時に入力された事を認識）
+; 　UF　：「前斜め上」にキーを入れる（「U」と「F」が同時に入力された事を認識）
+;
+; ★ボタン★（全て必ず小文字で）
+;
+; 　a 　：「Ａボタン」を押す
+; 　b 　：「Ｂボタン」を押す
+; 　c 　：「Ｃボタン」を押す
+; 　x 　：「Ｘボタン」を押す
+; 　y 　：「Ｙボタン」を押す
+; 　z 　：「Ｚボタン」を押す
+; 　s 　：「スタートボタン」を押す
+;
+; ★記号★（入力効果を変化させる命令）
+;
+; 　/ 　：（スラッシュ）キーやボタンを「押しっぱなし」にしている事を認識する場合に追加する
+;
+; 　　（例）：　/b       = Ｂボタンを押したままにする
+; 　　　　　　　/F       = 前キーを押したままにする
+; 　　　　　　　/U,z     = 上キーを押したままＺボタンを入力する
+;
+;　　━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;
+; 　~ 　：（チルダ）キーやボタンが「離された時」を認識する場合に追加する
+;
+; 　　（例）：　~x       = Ｘボタンを離す
+; 　　　　　　　~DF      =「前斜め下」のキーを離す
+; 　　　　　　　~DB,F,c  =「後ろ斜め下」を離した後に前キー・Ｃボタンの順番に入力する
+;
+; 　　　　　　※「ボタンを離すまでの時間（溜め時間）」も設定する事が出来る
+;
+; 　　　　　　　~30x     = Ｘボタンを押したままにして、３０フレーム以上経ったら離す
+; 　　　　　　　~50B,F,a = 後ろキーを５０フレームまで溜めて前キー・Ａボタンの順番に入力する
+;
+;　　━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;
+; 　$ 　：（ドル）方向キーの「複数の内どれかが入力されている事」を認識する場合に追加する
+;
+; 　　（例）：　$B       =「後方」「後ろ斜め下」「後ろ斜め上」のどれかが入力されている状態
+; 　　　　　　　$UF      =「前」「上」「前斜め上」のどれかが入力されている状態
+;
+; 　　　　　　※この記号は「方向キー」でしか使えません。
+;
+;　　━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;
+; 　+ 　：（プラス）ボタンを「同時押し」している事を認識する場合に追加する
+;
+; 　　（例）：　x+y      = ＸボタンとＹボタンを同時押しする
+; 　　　　　　　a+b+c    = ＡボタンとＢボタンとＣボタンを同時押しする
+;
+; 　　　　　　※この記号は「ボタン」でしか使えません。
+;
+;　　━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;
+; 　> 　：（グレーターザン）大なり（Win版で追加された記号）
+; 　　　　　　　　　　　　「他のキーが入力されていない事を確認して、そのキーを押す」場合
+;
+; 　　（例）：　a,>~a    = Ａボタン以外が入力されていない状態でＡボタンを離す
+; 　　　　　　　F,>~F,>F = 前キー以外が入力されていない状態で前キーを離し、
+;　　　　　　　　　　　　　もう一度前キーを入力する
+;
+;-------------------------------------------------------------------------------
+; ●これらの記号は全て組み合わせて使う事が出来る●
+;
+; 　　（例）：　~80$DB,DF,F,/a+y+c
+; 　　　　　　　
+; 　　　　　　「後方」「下」「後ろ斜め下」のどれかを８０フレームまで溜めて
+; 　　　　　　「前斜め下」→「前」を入力した後、ＡとＹとＣを同時押ししたままにする
+;
+;==============================================================================
+;
+;===========================================================================
+;-| AI起動コマンド |--------------------------------------------------------
+[Command]
+Name    = "AI_00"
+Command = D,B,U,F,DF,D,a+b+c
+Time    = 0　
+[Command]
+Name    = "AI_01"
+Command = D,B,U,F,D,DF,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_02"
+Command = D,B,U,F,DF,F,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_03"
+Command = D,B,U,F,D,DB,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_04"
+Command = D,B,U,F,DB,B,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_05"
+Command = D,B,U,F,UF,D,a+b+c
+Time    = 0　
+[Command]
+Name    = "AI_06"
+Command = D,B,U,F,U,DF,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_07"
+Command = D,B,U,F,UF,F,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_08"
+Command = D,B,U,F,U,DB,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_09"
+Command = D,B,U,F,UB,B ,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_10"
+Command = D,B,F,U,DF,D,a+b+c
+Time    = 0　
+[Command]
+Name    = "AI_11"
+Command = D,B,F,U,D,DF,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_12"
+Command = D,B,F,U,DF,F,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_13"
+Command = D,B,F,U,D,DB,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_14"
+Command = D,B,F,U,DB,B,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_15"
+Command = D,B,F,U,UF,D,a+b+c
+Time    = 0　
+[Command]
+Name    = "AI_16"
+Command = D,B,F,U,U,DF,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_17"
+Command = D,B,F,U,UF,F,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_18"
+Command = D,B,F,U,U,DB,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_19"
+Command = D,B,F,U,UB,B,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_20"
+Command = D,F,U,B,DF,D,a+b+c
+Time    = 0　
+[Command]
+Name    = "AI_21"
+Command = D,F,U,B,D,DF,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_22"
+Command = D,F,U,B,DF,F,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_23"
+Command = D,F,U,B,D,DB,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_24"
+Command = D,F,U,B,DB,B,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_25"
+Command = D,F,U,B,UF,D,a+b+c
+Time    = 0　
+[Command]
+Name    = "AI_26"
+Command = D,F,U,B,U,DF,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_27"
+Command = D,F,U,B,UF,F,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_28"
+Command = D,F,U,B,U,DB,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_29"
+Command = D,F,U,B,UB,B,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_30"
+Command = D,U,F,B,DF,D,a+b+c
+Time    = 0　
+[Command]
+Name    = "AI_31"
+Command = D,U,F,B,D,DF,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_32"
+Command = D,U,F,B,DF,F,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_33"
+Command = D,U,F,B,D,DB,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_34"
+Command = D,U,F,B,DB,B,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_35"
+Command = D,U,F,B,UF,D,a+b+c
+Time    = 0　
+[Command]
+Name    = "AI_36"
+Command = D,U,F,B,U,DF,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_37"
+Command = D,U,F,B,UF,F,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_38"
+Command = D,U,F,B,U,DB,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_39"
+Command = D,U,F,B,UB,B,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_40"
+Command = D,U,B,F,DF,D,a+b+c
+Time    = 0　
+[Command]
+Name    = "AI_41"
+Command = D,U,B,F,D,DF,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_42"
+Command = D,U,B,F,DF,F,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_43"
+Command = D,U,B,F,D,DB,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_44"
+Command = D,U,B,F,DB,B,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_45"
+Command = D,U,B,F,UF,D,a+b+c
+Time    = 0　
+[Command]
+Name    = "AI_46"
+Command = D,U,B,F,U,DF,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_47"
+Command = D,U,B,F,UF,F,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_48"
+Command = D,U,B,F,U,DB,a+b+c
+Time    = 0
+[Command]
+Name    = "AI_49"
+Command = D,U,B,F,UB,B,a+b+c
+Time    = 0
+
+;===========================================================================
+;-| 超必殺技 |--------------------------------------------------------------
+;※名前が同じならば、違うコマンドでも同じステートの技を出す事が可能。
+[Command]; ティルワンの死傑
+Name    = "426z"
+Command = B,D,F,z
+Time    = 20
+
+[Command]; ティルワンの闇界
+Name    = "426y"
+Command = B,D,F,y
+Time    = 20
+
+[Command]; 滅びの暗礁壁
+Name    = "426x"
+Command = B,D,F,x
+Time    = 20
+
+[Command]; メルカーナの炎圧殺&&轟炎
+Name    = "214x"
+Command = D,DB,B,x
+Time    = 20
+
+[Command]; ケシェスの聖炎
+Name    = "214x"
+Command = D,DB,B,x
+Time    = 20
+
+[Command]; 超ねこぱんち
+Name    = "236x"
+Command = D,DF,F,x
+Time    = 20
+
+;===========================================================================
+;-| 必殺技 |----------------------------------------------------------------
+[Command]; 暗黒弾
+Name    = "214y"
+Command = ~D,DB,B,y
+Time    = 15
+
+[Command]; 火炎弾
+Name    = "236y"
+Command = ~D,DF,F,y
+Time    = 15
+
+[Command]; ねこついきっく
+Name    = "A36b"
+Command = ~DF,F,b
+Time    = 20
+
+[Command]; ねこぱんち(空
+Name    = "A36a"
+Command = ~DF,F,a
+Time    = 20
+
+[Command]; 殺戮連脚
+Name    = "214b"
+Command = ~D,DB,B,b
+Time    = 20
+
+[Command]; 殺戮迅脚
+Name    = "236b"
+Command = ~D,DF,F,b
+Time    = 20
+
+[Command]; ねこきっく
+Name    = "21b"
+Command = ~D,DB,b
+Time    = 20
+
+[Command]; ねこつめ
+Name    = "214a"
+Command = ~D,DB,B,a
+Time    = 20
+
+[Command]; ねこぱんち
+Name    = "236a"
+Command = ~D,DF,F,a
+Time    = 20
+
+;===========================================================================
+;-| 特殊技 |----------------------------------------------------------------
+[Command]
+Name    = "236z"
+Command = D,DF,F,z
+Time    = 15
+
+[Command]
+Name    = "214z"
+Command = D,DB,B,z
+Time    = 15
+
+[Command]
+Name    = "2/s"
+Command = /s
+Time    = 10
+
+[Command]
+Name    = "2s"
+Command = D,s
+Time    = 10
+
+[Command]
+Name    = "22z"
+Command = D,D,z
+Time    = 20
+
+[Command]
+Name    = "22y"
+Command = D,D,y
+Time    = 20
+
+[Command]
+Name    = "22x"
+Command = D,D,x
+Time    = 20
+
+[Command]
+Name = "hold_dc"
+Command = D, /c
+Time    = 10
+
+;===========================================================================
+;-| 2回連続コマンド |-------------------------------------------------------
+;ジャンプ＆ダッシュ＆バクステなど
+[Command]
+Name    = "hijump"
+Command = $D, $U
+Time    = 10
+
+[Command]
+Name    = "hijump"
+Command = B,U
+Time    = 10
+
+[Command]
+Name    = "xx"
+Command = ~x, x
+Time    = 20
+
+[Command]
+Name    = "FF";必須コマンド名
+Command = F, F
+Time    = 10
+
+[Command]
+Name    = "BB";必須コマンド名
+Command = B, B
+Time = 10
+
+
+;===========================================================================
+;-| 同時押し |--------------------------------------------------------------
+[Command]
+Name    = "recovery";必須コマンド名
+Command = /$F, a
+Time    = 10
+
+[Command]
+Name    = "recovery"
+Command = /$B, a
+Time    = 10
+
+[Command]
+Name    = "recovery"
+Command = /a, $F
+Time    = 10
+
+[Command]
+Name    = "recovery"
+Command = /a, $B
+Time    = 10
+
+[Command]
+Name    = "recovery"
+Command = /$F, b
+Time    = 10
+
+[Command]
+Name    = "recovery"
+Command = /$B, b
+Time    = 10
+
+[Command]
+Name    = "recovery"
+Command = /b, $F
+Time    = 10
+
+[Command]
+Name    = "recovery"
+Command = /b, $B
+Time    = 10
+
+[Command]
+Name    = "recovery"
+Command = /$F, c
+Time    = 10
+
+[Command]
+Name    = "recovery"
+Command = /$B, c
+Time    = 10
+
+[Command]
+Name    = "recovery"
+Command = /c, $F
+Time    = 10
+
+[Command]
+Name    = "recovery"
+Command = /c, $B
+Time    = 10
+
+[Command]
+Name    = "recovery"
+Command = /$F, x
+Time    = 10
+
+[Command]
+Name    = "recovery"
+Command = /$B, x
+Time    = 10
+
+[Command]
+Name    = "recovery"
+Command = /x, $F
+Time    = 10
+
+[Command]
+Name    = "recovery"
+Command = /x, $B
+Time    = 10
+
+;===========================================================================
+;-| 方向キー＋ボタン |------------------------------------------------------
+;ここの2つは何に使ってる？
+[Command]
+Name    = "down_a"
+Command = /$D, a
+Time    = 1
+
+[Command]
+Name    = "down_b"
+Command = /$D, b
+Time    = 1
+
+;===========================================================================
+;-| ボタン単発（通常技etc） |-----------------------------------------------
+[Command]
+Name    = "a"
+Command = a
+Time    = 1
+
+[Command]
+Name    = "b"
+Command = b
+Time    = 1
+
+[Command]
+Name    = "c"
+Command = c
+Time    = 1
+
+[Command]
+Name    = "x"
+Command = x
+Time    = 1
+
+[Command]
+Name    = "y"
+Command = y
+Time    = 1
+
+[Command]
+Name    = "z"
+Command = z
+Time    = 1
+
+[Command]
+Name    = "start"
+Command = s
+Time    = 1
+
+[Command]
+Name    = "hold_a"
+Command = /a
+Time    = 1
+
+[Command]
+Name    = "hold_b"
+Command = /b
+Time    = 1
+
+[Command]
+Name    = "hold_c"
+Command = /c
+Time    = 1
+
+[Command]
+Name    = "hold_x"
+Command = /x
+Time    = 1
+
+[Command]
+Name    = "hold_y"
+Command = /y
+Time    = 1
+
+[Command]
+Name    = "hold_z"
+Command = /z
+Time    = 1
+
+[Command]
+Name    = "hold_start"
+Command = /s
+Time    = 1
+
+;===========================================================================
+;-| 方向キー |--------------------------------------------------------------
+[Command]
+Name    = "F"
+Command = F
+Time    = 1
+
+[Command]
+Name    = "B"
+Command = B
+Time    = 1
+
+[Command]
+Name    = "U"
+Command = U
+Time    = 1
+
+[Command]
+Name    = "D"
+Command = D
+Time    = 1
+
+[Command]
+Name    = "holdfwd";必須コマンド名
+Command = /$F
+Time    = 1
+
+[Command]
+Name    = "holdback";必須コマンド名
+Command = /$B
+Time    = 1
+
+[Command]
+Name    = "holdup";必須コマンド名
+Command = /$U
+Time    = 1
+
+[Command]
+Name    = "holddown";必須コマンド名
+Command = /$D
+Time    = 1
+
+;===============================================================================================
+;---| 準常時監視ステート -1 |-------------------------------------------------------------------
+;===============================================================================================
+;
+[StateDef -1];←この行は絶対に消さないでね。必須項目です。
+;
+;============================================================================== 第４部
+; ステートエントリーパート（技などを出せるようにするための条件を設定）
+;==============================================================================
+;------------------------------------------------------------------------------
+; コマンド名と入力するコマンドを設定しただけじゃ意味が無いので、ここから
+;「実際に入力したコマンドでどの番号のステートをどういう条件で出せるか」
+; を決めなければならない。
+;
+; ステートコントローラ「ChangeState」しか使わないけど、
+; そんなに難しくないのでトリガーを覚えてたらすぐ出来る。
+;
+; ここさえ押さえておけば簡単なトリガー設定の流れは覚えられるかと。
+;
+; エントリーの順番にはある程度の法則があるけど、
+; おまけフォルダの「小ネタ.txt」を参照。（波動拳が暴発ﾅﾝﾀﾗｶﾝﾀﾗ）
+;
+; ChangeStateなどステートコントローラの基本的な設置例は
+; おまけフォルダの「テンプレート.txt」を参照。
+;------------------------------------------------------------------------------
+; ■準常時監視ステート（－１）■
+; コマンドファイル（のステートエントリーパート）に必要な項目です。
+; 絶対に消してはいけないので要注意。
+;
+; 通常の食らい状態以外の「P2StateNo」や「TargetState」等で制御された、
+; 作成者が任意に指定した相手側の食らいステートに限り、
+; 登録したステートコントローラが有効にはなりません。
+;------------------------------------------------------------------------------
+; 変数の使い方の例。
+;
+; カンフーマンの「地上で必殺技が出せる状況」や、
+; 通常技から必殺技へ繋ぐ時の「キャンセル」の部分を設定している。
+; 地上で成功すれば、『変数の例２』のステートコントローラで設定した
+; 変数が実行され、それ以外なら『変数の例１』でリセットする、という処理。
+;
+; 個人的にはこの方法はオススメしない。kfmcでの方法を推薦します。
+;
+; [State -1, 変数の例１];必殺技の発生条件リセット
+; type = VarSet
+; trigger1 = 1
+; var(1) = 0 ;変数用パラメータの記述方法その１（その２は「板投げ」のステートにて）
+;
+; [State -1, 変数の例２];必殺技の発生条件をチェック
+; type = VarSet
+; trigger1 = statetype != A
+; trigger1 = ctrl
+; trigger2 = (stateno = [200,299]) || (stateno = [400,499])
+; trigger2 = stateno != 440 ;[Statedef 440]（足払いのステート）ではない時
+; trigger2 = movecontact
+; var(1) = 1
+;------------------------------------------------------------------------------
+
+;===========================================================================
+;-| 先行入力 |--------------------------------------------------------------
+;[State -1, ChangeState先行];先行入力ヘルパー
+;Type = ChangeState
+;TriggerAll = (var(18) = 1) && (NumHelper(16000))
+;Trigger1 = IsHelper(16000)
+;Value = 16000
+;IgnoreHitPause = 1
+;
+;===========================================================================
+;-| 超必殺技 |--------------------------------------------------------------
+;
+; Var(1)  - 覚醒判定
+; Var(50) - パワーゲージ変数(通常カラーでも変数と同期)
+; Var(56) - 特殊ゲージ変数
+;
+; Helper(16000),Var(xx) - 先行入力判定
+;
+;---------------------------------------------------------------------------
+[State -1, 426z]; 死磔
+Type       = ChangeState
+Value      = 3600
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2)
+TriggerAll = (Power > 1999)
+TriggerAll = (Command = "426z")
+Trigger1   = (StateType != A) && (Ctrl)
+Trigger2   = (StateNo = 105) && (Time > 3) || (StateNo = 106) 
+
+[State -1, 426y]; 闇界
+Type       = ChangeState
+Value      = 3500
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType != A)
+TriggerAll = (Power > 1999)
+TriggerAll = (Command = "426y")
+Trigger1   = (Ctrl)
+
+[State -1, 426x]; 暗礁壁
+Type       = ChangeState
+Value      = 3400
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType != A)
+TriggerAll = (Power > 1999)
+TriggerAll = (Command = "426x")
+Trigger1   = (Ctrl)
+Trigger2   = (StateNo = 2300) && (Time > 31)
+
+[State -1, J426x]; 聖炎
+Type       = ChangeState
+Value      = 3300
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = A)
+TriggerAll = (Power > 999)
+TriggerAll = (Command = "426x")
+Trigger1   = (Ctrl)
+Trigger2   = (StateNo = 1300) && (MoveContact) && (Time > 12)
+Trigger3   = (StateNo = 1310) && (MoveContact) && (Time > 12)
+Trigger4   = (StateNo = 2600) && (MoveContact) && (Time > 12)
+
+[State -1, 214x]; 圧殺炎
+Type       = ChangeState
+Value      = 3200
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType != A)
+TriggerAll = (Power > 999)
+TriggerAll = (Command = "214x")
+Trigger1   = (StateNo = 2101) && (Time = [37,47])
+
+[State -1, 236x]; 超ねこ(空中版)
+Type       = Null;ChangeState
+Value      = 3000;3020
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = A)
+TriggerAll = (Power > 999)
+TriggerAll = (Command = "236x")
+Trigger1   = (Ctrl)
+Trigger2   = (MoveHit); 通常技キャンセル
+Trigger2   = (StateNo = [1000,1999])
+
+[State -1, 236x]; 超ねこ
+Type       = ChangeState
+Value      = 3000
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType != A)
+TriggerAll = (Power > 999)
+TriggerAll = (Command = "236x")
+Trigger1   = (Ctrl)
+Trigger2   = (MoveHit); 通常技キャンセル
+Trigger2   = (StateNo = [1000,1999])
+
+;===========================================================================
+;-| 必殺技 |----------------------------------------------------------------
+[State -1, A36b]; ねこつい
+Type       = ChangeState
+Value      = 2610
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = A)
+TriggerAll = (Command = "A36b")
+Trigger1   = (Ctrl)
+Trigger2   = (StateNo = 1310) && (MoveContact) && (Time > 6)
+
+[State -1, A36a]; ねこぱんち(空
+Type       = ChangeState
+Value      = 2600
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = A)
+TriggerAll = (Command = "A36a")
+Trigger1   = (Ctrl)
+Trigger2   = (StateNo = 1310) && (MoveContact) && (Time > 6)
+
+[State -1, 214y]; 暗黒弾
+Type       = ChangeState
+Value      = 2510
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = S)
+TriggerAll = (NumHelper(7350)= 0) && (NumHelper(7360)= 0)
+TriggerAll = (Command = "214y")
+Trigger1   = (Ctrl)
+
+[State -1, 236y]; 火炎弾
+Type       = ChangeState
+Value      = 2500
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = S)
+TriggerAll = (NumHelper(7350)= 0) && (NumHelper(7360)= 0)
+TriggerAll = (Command = "236y")
+Trigger1   = (Ctrl)
+
+[State -1, 214x]; 轟炎
+Type       = ChangeState
+Value      = 2100
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = S)
+TriggerAll = (Command = "214x")
+Trigger1   = (Ctrl)
+
+[State -1, 214b]; 連脚
+Type       = ChangeState
+Value      = 2050
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = S)
+TriggerAll = (Command = "214b")
+Trigger1   = (Ctrl)
+
+[State -1, 236b]; 迅脚
+Type       = ChangeState
+Value      = 2000
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = S)
+TriggerAll = (Command = "236b")
+Trigger1   = (Ctrl)
+Trigger2   = (StateNo = 1130) && (MoveContact) && (Time > 25)
+
+[State -1, 21b]; ねこきっく
+Type       = ChangeState
+Value      = 2400
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = C)
+TriggerAll = (Command = "21b")
+Trigger1   = (Ctrl)
+Trigger2   = (StateNo = 1200) && (MoveContact) && (Time > 6)
+Trigger3   = (StateNo = 1210) && (MoveContact) && (Time > 8)
+
+[State -1, 214a]; ねこつめ
+Type       = ChangeState
+Value      = 2300
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = S)
+TriggerAll = (Command = "214a")
+Trigger1   = (Ctrl)
+Trigger2   = (StateNo = [1000,1005]) && (MoveContact) && (Time > 10)
+Trigger3   = (StateNo = 1020) && (MoveContact) && (Time > 20)
+Trigger4   = (StateNo = 1130) && (MoveContact) && (Time > 26)
+Trigger5   = (StateNo = 2205) && (MoveContact) && (Time > 23)
+
+[State -1, 236a]; ねこP
+Type       = ChangeState
+Value      = 2200
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = S)
+TriggerAll = (Command = "236a")
+Trigger1   = (Ctrl)
+Trigger2   = (StateNo = [1000,1005]) && (MoveContact) && (Time > 10)
+Trigger3   = (StateNo = 1020) && (MoveContact) && (Time > 20)
+Trigger4   = (StateNo = 1130) && (MoveContact) && (Time > 26)
+
+;===========================================================================
+;-| 特殊技 |----------------------------------------------------------------
+;
+[State -1, Taunt]; 挑発・未
+Type       = Null;ChangeState
+Value      = 195
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType != A)
+TriggerAll = (Command = "start")
+Trigger1   = (Ctrl)
+
+[State -1, Gx]; ガードキャンセル
+Type       = ChangeState
+Value      = 900
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType != A)
+TriggerAll = (Power > 999)
+TriggerAll = (Command = "z")
+Trigger1   = (StateNo = [150,155])
+
+[State -1, 22z]; 緊急回避F&&B
+Type       = ChangeState
+Value      = 900
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType != A)
+TriggerAll = (Power > 499)
+TriggerAll = (Ctrl)
+Trigger1   = (Command = "236z"); F
+Trigger1   = (var(20) := 1)
+Trigger2   = (Command = "214z"); B
+Trigger2   = (var(20) := 2)
+
+[State -1, 22z]; 緊急回避
+Type       = ChangeState
+Value      = 900
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType != A)
+TriggerAll = (Power > 499)
+Trigger1   = (Command = "22z") && (Ctrl)
+Trigger2   = (Command = "z") && (StateNo = 5120); 起き上がり
+
+[State -1, Charge]; 魔力解放
+Type       = ChangeState
+Value      = 700
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (MoveType = H) && (StateNo = [5000,5999])
+TriggerAll = (Power > 1999)
+TriggerAll = (StateNo != 5120)
+TriggerAll = (var(1) != 0); 7P以上限定
+TriggerAll = (var(21) = 0); 回数制限
+Trigger1   = (Command = "z")
+
+[State -1, Charge]; 魔力溜め
+Type       = ChangeState
+Value      = 500
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType != A)
+TriggerAll = (Command = "hold_dc") && (StateNo != [120,155]) && (StateNo != [500,501])
+;TriggerAll = (Command = "2s") && (StateNo != [500,501])
+Trigger1   = (Ctrl)
+
+[State -1, cA]; 見切りA
+Type       = ChangeState
+Value      = 602
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = A)
+TriggerAll = (Command != "holdfwd") && (Command != "holdback") && (Command != "holddown")
+TriggerAll = (Command = "c")
+Trigger1   = (Ctrl)
+
+[State -1, cC]; 見切りC
+Type       = ChangeState
+Value      = 601
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = C)
+TriggerAll = (Command != "holdfwd") && (Command != "holdback") && (StateNo = 11)
+TriggerAll = (Command = "c")
+Trigger1   = (Ctrl)
+
+[State -1, cS]; 見切りS
+Type       = ChangeState
+Value      = 600
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = S)
+TriggerAll = (Command != "holdfwd") && (Command != "holdback") && (Command != "holddown")
+TriggerAll = (Command = "c")
+Trigger1   = (Ctrl)
+
+
+;===========================================================================
+;-| 通常技 |----------------------------------------------------------------
+;
+;-| 立ち技 |--------------------------------------------------------------
+[State -1, Bb]; 立ちb強
+Type       = ChangeState
+Value      = 1130
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = S)
+TriggerAll = (Command = "holdback") && (Command = "b")
+Trigger1   = (Ctrl)
+Trigger2   = (StateNo = 1100) && (MoveContact) && (Time > 7)
+Trigger3   = (StateNo = 1120) && (MoveContact) && (Time > 17)
+
+[State -1, Fb]; 立ちb中
+Type       = ChangeState
+Value      = 1120
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = S)
+TriggerAll = (Command = "holdfwd") && (Command = "b")
+Trigger1   = (Ctrl)
+Trigger2   = (StateNo = 1100) && (MoveContact) && (Time > 7)
+
+[State -1, bb]; 立ちb派生1
+Type       = ChangeState
+Value      = 1110
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = S)
+TriggerAll = (Command = "b")
+Trigger1   = (StateNo = 1100) && (var(7) != 0) && (MoveContact) && (Time > 7)
+
+[State -1, b]; 立ちb弱
+Type       = ChangeState
+Value      = 1100
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = S)
+TriggerAll = (Command = "b")
+Trigger1   = (Ctrl)
+Trigger2   = (StateNo = 1100) && (var(7) = 0); 連続ヒット制限2
+Trigger2   = (MoveContact) && (Time > 7)
+
+[State -1, Ba]; 立ちa強
+Type       = ChangeState
+Value      = 1020
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = S)
+TriggerAll = (Command = "holdback") && (Command = "a")
+Trigger1   = (Ctrl)
+Trigger2   = (StateNo = [1000,1005]) && (MoveContact) && (Time > 6)
+Trigger3   = (StateNo = 1010) && (MoveContact) && (Time > 12)
+Trigger4   = (StateNo = 52) && (Time > 0); 着地キャンセル
+
+[State -1, Fa]; 立ちa中
+Type       = ChangeState
+Value      = 1010
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = S)
+TriggerAll = (Command = "holdfwd") && (Command = "a")
+Trigger1   = (Ctrl)
+
+[State -1, aa]; 立ちa弱派生
+Type       = ChangeState
+Value      = 1005
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = S)
+TriggerAll = (Command = "a")
+Trigger1   = (StateNo = 1000) && (var(7) != 0); 連続ヒット制限2
+Trigger1   = (MoveContact) && (Time > 6)
+
+[State -1, a]; 立ちa弱
+Type       = ChangeState
+Value      = 1000
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = S)
+TriggerAll = (Command = "a")
+Trigger1   = (Ctrl)
+Trigger2   = (StateNo = 1000) && (var(7) = 0); 連続ヒット
+Trigger2   = (MoveContact) && (Time > 7)
+
+;-| しゃがみ技 |----------------------------------------------------------
+[State -1, Cb]; しゃがみ強
+Type       = ChangeState
+Value      = 1210
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = C)
+TriggerAll = (Command = "b")
+Trigger1   = (Ctrl)
+Trigger2   = (StateNo = 1200) && (MoveContact) && (Time > 6)
+Trigger3   = (StateNo = 52) && (Time > 0); 着地キャンセル
+
+[State -1, Ca]; しゃがみ弱
+Type       = ChangeState
+Value      = 1200
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = C)
+TriggerAll = (Command = "a")
+Trigger1   = (Ctrl)
+Trigger2   = (StateNo = 1200) && (MoveContact) && (Time > 6)
+
+;-| 空中技 |--------------------------------------------------------------
+[State -1, Ab]; 空中強
+Type       = ChangeState
+Value      = 1310
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = A)
+TriggerAll = (Command = "b")
+Trigger1   = (Ctrl)
+Trigger2   = (StateNo = 1300) && (MoveContact) && (Time > 6)
+Trigger3   = (StateNo = 1310) && (MoveContact) && (Time > 10)
+
+[State -1, Aa]; 空中弱
+Type       = ChangeState
+Value      = 1300
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = A)
+TriggerAll = (Command = "a")
+Trigger1   = (Ctrl)
+
+;===========================================================================
+;-| 移動関係 |--------------------------------------------------------------
+;
+;-| ハイジャンプ |----------------------------------------------------------
+[State -1, HiJump(Back)]
+Type       = ChangeState
+Value      = 58
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType != A)
+TriggerAll = (Command = "holdback") && (Command = "c")
+Trigger1   = (StateNo = 105) && (Time > 5)
+Trigger2   = (StateNo = 106)
+
+[State -1, HiJump]
+Type       = ChangeState
+Value      = 55
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType != A)
+TriggerAll = (StateNo != [1400,1419]) && (StateNo != [1460,1479]) && (StateNo != [1500,1519])
+TriggerAll = (NumHelper(7050) = 0) && (NumHelper(7200) = 0) && (NumHelper(7205) = 0); 短時間内のダッシュ連打防止
+TriggerAll = (Command = "hijump")
+Trigger1   = (Ctrl)
+
+[State -1, HiJump(Cancel)]
+Type       = Null;ChangeState
+Value      = 55
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType != A)
+TriggerAll = (StateNo != [1400,1419]) && (StateNo != [1460,1479]) && (StateNo != [1500,1519])
+TriggerAll = (NumHelper(7050) = 0) && (NumHelper(7200) = 0) && (NumHelper(7205) = 0); 短時間内のダッシュ連打防止
+TriggerAll = (Command = "holdup")
+Trigger1   = (StateNo = 20) || (StateNo = [101,102]) || (StateNo = 107)
+
+;-| ダッシュ |--------------------------------------------------------------
+[State -1, Dash]; ダッシュ
+Type       = ChangeState
+Value      = 100
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType != A)
+TriggerAll = (StateNo != 100) && (StateNo != 105)
+TriggerAll = (NumHelper(7050) = 0) && (NumHelper(7200) = 0) && (NumHelper(7205) = 0); 短時間内のダッシュ連打防止
+TriggerAll = (Command = "FF") || (Command = "holdfwd" && Command = "c")
+Trigger1   = (Ctrl)
+
+[State -1, Backstep]; バックステップ
+Type       = ChangeState
+Value      = 105
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType != A)
+TriggerAll = (StateNo != 100) && (StateNo != 105)
+TriggerAll = (NumHelper(7050) = 0) && (NumHelper(7200) = 0) && (NumHelper(7205) = 0); 短時間内のダッシュ連打防止
+TriggerAll = (Command = "BB") || (Command = "holdback" && Command = "c")
+Trigger1   = (Ctrl)
+Trigger2   = (StateNo = 11);しゃがみからの復帰
+Trigger3   = (StateNo = 102)
+
+[State -1, AirDash]; 空中ダッシュ
+Type       = ChangeState
+Value      = 110
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = A)
+TriggerAll = (var(11) = 0); 連続使用制限
+TriggerAll = (NumHelper(7050) = 0) && (NumHelper(7200) = 0) && (NumHelper(7205) = 0); 短時間内のダッシュ連打防止
+TriggerAll = (Command = "FF") || (Command = "holdfwd" && Command = "c")
+Trigger1   = (Ctrl)
+
+[State -1, AirBackDash]; 空中バクステ
+Type       = ChangeState
+Value      = 115
+TriggerAll = (var(59) = 0) && (Alive)
+TriggerAll = (RoundState = 2) && (StateType = A)
+TriggerAll = (var(11) = 0); 連続使用制限
+TriggerAll = (NumHelper(7050) = 0) && (NumHelper(7200) = 0) && (NumHelper(7205) = 0); 短時間内のダッシュ連打防止
+TriggerAll = ((StateNo = 50) || (StateNo = 56)) && (PrevStateNo != 58); ハイバックジャンプ経由以外
+TriggerAll = (Command = "BB") || (Command = "holdback" && Command = "c")
+Trigger1   = (Ctrl)
+
+
+;===============================================================================================
+;===============================================================================================

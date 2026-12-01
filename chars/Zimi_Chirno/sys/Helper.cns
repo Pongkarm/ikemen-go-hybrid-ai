@@ -1,0 +1,1995 @@
+[StateDef 10002]
+[State ]
+type=Statetypeset
+trigger1=ishelper
+statetype=S
+movetype=I
+physics=N
+ignorehitpause=1
+[State ]
+type=Changeanim
+trigger1=ishelper
+value=990992;←攻撃判定も被弾判定も無いアニメ
+ignorehitpause=1
+[State ]
+type=lifeset
+trigger1=ishelper
+value=root,lifemax
+ignorehitpause=1
+[State ]
+type=AttackDist
+trigger1=ishelper
+value=0
+ignorehitpause=1
+[State ]
+type=screenbound
+trigger1=ishelper
+value=0
+movecamera=0,0
+ignorehitpause=1
+[state ]
+type=AssertSpecial
+trigger1=ishelper
+flag=invisible
+flag2=noshadow
+ignorehitpause=1
+
+[state -2]
+type=null;explod
+triggerall = palno!=12
+triggerall=palno=8 || sysvar(4)!=0 || var(54)!=0
+trigger1 = var(0)=1
+anim = 6550
+ID = 6550
+pos = 160-200*var(0), 219
+postype = Left
+bindtime = -1
+removetime = -1
+ownpal = 1
+sprpriority = 10
+facing = var(0)
+scale = 0.3, 0.3
+pausemovetime = 99999
+supermovetime = 99999
+ignorehitpause = 1
+
+[state -2]
+type=explod
+triggerall = palno!=12
+triggerall=palno=8 || sysvar(4)>0 || var(54)>0
+trigger1 = var(0)=-1
+anim = 6551
+ID = 6550
+pos = 160-180*var(0), 219
+postype = Left
+bindtime = -1
+removetime = -1
+ownpal = 1
+sprpriority = 10
+facing = var(0)
+scale = 0.3, 0.3
+pausemovetime = 99999
+supermovetime = 99999
+ignorehitpause = 1
+
+
+[State ];
+type=Helper
+triggerall = palno!=12
+triggerall= sysvar(4)!=0 || var(54)!=0 
+trigger1=!ishelper
+trigger1=roundstate<4&&alive
+trigger1=!numhelper(10000)
+trigger1=!numhelper(10002)
+trigger1=numhelper(100000)
+;trigrer1=numhelper(60000) 
+ID=10001;←ここは変えないで
+name="kakuho"
+postype=front
+pos=0, 0
+stateno=10002
+helpertype=player
+keyctrl=0
+supermovetime=2147483647
+pausemovetime=2147483647
+ignorehitpause=1
+[State ]   ;時止め解除用のヘルパーが出たので、確保用ヘルパーは消す
+type=DestroySelf
+trigger1=ishelper
+trigger1=numhelper(10000)
+ignorehitpause=1
+
+;------------------------------------------------
+;Helper
+;------------------------------------------------
+
+
+[StateDef 40000]
+
+[State ]
+type=Statetypeset
+trigger1=ishelper
+statetype=S
+movetype=I
+physics=N
+ignorehitpause=1
+[State ]
+type=Changeanim
+trigger1=ishelper
+value=990992;←攻撃判定も被弾判定も無いアニメ
+ignorehitpause=1
+[State ]
+type=lifeset
+trigger1=ishelper
+value=root,lifemax
+ignorehitpause=1
+[State ]
+type=AttackDist
+trigger1=ishelper
+value=0
+ignorehitpause=1
+[State ]
+type=screenbound
+trigger1=ishelper
+value=0
+movecamera=0,0
+ignorehitpause=1
+[state ]
+type=AssertSpecial
+trigger1=ishelper
+flag=invisible
+flag2=noshadow
+ignorehitpause=1
+
+[State ]   ;時止め解除用のヘルパーが出たので、確保用ヘルパーは消す
+type=DestroySelf
+trigger1=ishelper
+trigger1=numhelper(50000)
+ignorehitpause=1
+
+;==============================================================================================
+
+[StateDef 50000]
+ctrl=0
+[State ]
+type=Statetypeset
+trigger1=ishelper
+statetype=S
+movetype=I ;ステートの処理順を狂わせない為Iにする
+physics=N
+ignorehitpause=1
+
+[State ]
+type=Changeanim
+trigger1=ishelper
+value=990992;←攻撃判定も被弾判定も無いアニメ
+ignorehitpause=1
+[State ]
+type=Assertspecial
+trigger1=ishelper
+flag=invisible
+flag2=noshadow
+ignorehitpause=1
+[State ]
+type=Lifeset
+trigger1=ishelper
+value=root,lifemax
+ignorehitpause=1
+[State ]
+type=Screenbound
+trigger1=ishelper
+value=0
+ignorehitpause=1
+[State ]
+type=Bindtoroot
+trigger1=ishelper
+ignorehitpause=1
+[state ]   ;試合後時間計測
+type=varadd
+trigger1=ishelper
+trigger1=roundstate=4
+sysvar(3)=1
+ignorehitpause=1
+[State 181];八百長キラー
+type=Assertspecial
+trigger1=roundstate=4
+trigger1=sysvar(3)<=180  ;試合後の時間
+flag=roundnotover
+ignorehitpause = 1
+
+
+[State ];時止め解除ヘルパー
+type=Helper
+trigger1=ishelper
+trigger1=roundstate<4&&alive
+trigger1=!numhelper(60000)
+name="kaijo2"
+id=60000
+pos=0,0
+postype=p1
+stateno=60000
+Helpertype=player
+keyctrl=0
+pausemovetime=2147483647
+supermovetime=2147483647
+ignorehitpause=1
+
+;================================================================================
+
+[StateDef 60000]
+ctrl=0
+
+[State ];ID表示用デバッグ　常にこのヘルパーのIDが増え続けていれば成功。
+type=DisplayToClipBoard
+trigger1=ishelper
+text="ID=%d"
+params=(ID)
+ignorehitpause=1
+[state ];消去時間計測
+type=varadd
+trigger1=ishelper
+trigger1=roundstate<3
+sysvar(3)=1
+ignorehitpause=1
+
+[State ]
+type=Statetypeset
+trigger1=ishelper
+statetype=S
+movetype=I ;ステートの処理順を狂わせない為Iにする
+physics=N
+ignorehitpause=1
+[State ]
+type=Changeanim
+trigger1=ishelper
+value=990992;←攻撃判定も被弾判定も無いアニメ
+ignorehitpause=1
+[State ]
+type=lifeset
+trigger1=ishelper
+value=root,lifemax
+ignorehitpause=1
+[State ]
+type=AttackDist
+trigger1=ishelper
+value=0
+ignorehitpause=1
+[State ]
+type=screenbound
+trigger1=ishelper
+value=0
+movecamera=0,0
+ignorehitpause=1
+time=-1
+[state ]
+type=AssertSpecial
+trigger1=ishelper
+flag=invisible
+flag2=noshadow
+ignorehitpause=1
+
+[state 1];時止め解除　必須
+type=pause
+trigger1=ishelper
+time=0
+movetime=0
+ignorehitpause=1
+
+[state 2 ];時止め解除　必須
+type=superpause
+trigger1=ishelper
+anim=-1
+time=0
+movetime=0
+darken=0
+p2defmul=1
+ignorehitpause=1
+
+
+;================================================================================
+;試合中時止め
+
+[state ];ステコン処理順の関係上 上の解除ステコンより下に置く事
+type=pause
+triggerall=palno=8 || root,sysvar(4)!=0 || root,var(54)!=0
+triggerall=ishelper
+triggerall=numenemy
+triggerall=roundstate=2
+trigger1=Var(55)!=gametime
+time=2
+movetime=2
+ignorehitpause=1
+[state ];ステコン処理順の関係上 上の解除ステコンより下に置く事
+type=superpause
+triggerall=palno=8 || root,sysvar(4)!=0 || root,var(54)!=0
+triggerall=ishelper
+triggerall=numenemy
+triggerall=roundstate=2
+trigger1=Var(55)!=gametime
+anim=-1
+darken=0
+time=2
+movetime=2
+ignorehitpause=1
+[state ];ステコン処理順の関係上 上の解除ステコンより下に置く事
+type=pause
+triggerall=palno=8 || root,sysvar(4)!=0 || root,var(54)!=0
+triggerall=ishelper
+triggerall=numenemy
+triggerall=roundstate=2
+trigger1=p2Stateno = 22000
+trigger1=enemy,alive
+time=10
+movetime=10
+ignorehitpause=1
+[state ];ステコン処理順の関係上 上の解除ステコンより下に置く事
+type=superpause
+triggerall=palno=8 || root,sysvar(4)!=0 || root,var(54)!=0
+triggerall=ishelper
+triggerall=numenemy
+triggerall=roundstate=2
+trigger1=p2Stateno = 22000
+trigger1=enemy,alive
+anim=-1
+darken=0
+time=10
+movetime=10
+ignorehitpause=1
+;================================================================================
+;試合外時止め
+
+;[state ]
+;type=pause
+;triggerall=ishelper
+;trigger1=roundstate>=3
+;trigger1=条件入力
+;trigger2=roundstate<2
+;trigger2=条件入力
+;time=2
+;movetime=2
+;ignorehitpause=1
+;[state ];試合外時止め
+;type=superpause
+;triggerall=ishelper
+;trigger1=roundstate>=3
+;trigger1=条件入力
+;trigger2=roundstate<2
+;trigger2=条件入力
+;anim=-1
+;darken=0
+;time=2
+;movetime=2
+;ignorehitpause=1
+;================================================================================
+
+
+[State ]         ;召喚した直後に消すと正常な時止め解除が発生しない為、
+type=DestroySelf ;1F置いて消す必要がある
+trigger1=ishelper
+trigger1=sysvar(3)>1
+ignorehitpause=1
+
+
+;------------------------------------------------
+;当身ヘルパー専用ステート
+
+[StateDef 10003]
+ctrl=0
+
+[State ]
+type=Statetypeset
+trigger1=ishelper
+statetype=S
+movetype=I ;ステートの処理順を狂わせない為Iにする
+physics=N
+ignorehitpause=1
+[State ]
+type=Changeanim
+trigger1=ishelper
+value=990993;←当身を取るため、広い攻撃判定
+ignorehitpause=1
+[State ]
+type=lifeset
+trigger1=ishelper
+value=root,lifemax
+ignorehitpause=1
+[State ]
+type=AttackDist
+trigger1=ishelper
+value=0
+ignorehitpause=1
+[State 666, 基準位置固定]
+type = BindToRoot
+trigger1 = IsHelper(10003)
+ignorehitpause = 1
+[State ]
+type=screenbound
+trigger1=ishelper
+value=0
+movecamera=0,0
+ignorehitpause=1
+[state ]
+type=AssertSpecial
+trigger1=ishelper
+flag=invisible
+flag2=noshadow
+ignorehitpause=1
+[State ]               ;ターゲットは一つに付き８個までしか持てません
+type=Targetdrop        ;ターゲットを取った際、それがヘルパーであれば手放します
+triggerall=numtarget
+trigger1=target,ishelper
+ignorehitpause=1
+[state ]
+type=hitadd
+trigger1=ishelper
+value=-999
+ignorehitpause=1
+
+
+[State ]               ;当身を取る為のReversaldef
+type=Reversaldef
+trigger1=ishelper
+trigger1=roundstate=2
+reversal.attr=SCA, AA, AT, AP
+sparkno=-1
+guard.sparkno=-1
+hitflag=MADLP
+pausetime=0, 5
+p2stateno=10005  ;←読み込ませる任意のステート番号
+ignorehitpause=1
+
+;==============================================================================================
+;被弾ヘルパー専用ステート
+
+[StateDef 10004]
+ctrl=0
+
+[State ]
+type=Statetypeset
+trigger1=ishelper
+statetype=S
+movetype=I ;ステートの処理順を狂わせない為Iにする
+physics=N
+ignorehitpause=1
+[State ]
+type=Changeanim
+trigger1=ishelper
+value=990994;←撃たせたprojをヒットさせるため、広い被弾判定
+ignorehitpause=1
+[State ]
+type=Assertspecial
+trigger1=ishelper
+flag=invisible
+flag2=noshadow
+ignorehitpause=1
+[State ]
+type=Lifeset
+trigger1=ishelper
+value=root,lifemax
+ignorehitpause=1
+[State ]
+type=Screenbound
+trigger1=ishelper
+value=0
+ignorehitpause=1
+[State ]         ;被弾させるのは別の位置で行います
+type=Bindtoroot  ;自キャラ本体の被弾処理と被らせない
+trigger1=ishelper
+pos=0,100000000
+ignorehitpause=1
+
+;================================================================================
+;相手に読み込ませるステート
+
+[StateDef 10005]
+
+[State ]                  ;自キャラがココに来た場合、自爆しかねないので
+type=selfstate            ;自キャラがココに来たら抜ける
+trigger1=name="Quietly_Chirno"
+value=51
+ignorehitpause=1
+
+[State ]                  ;トムキラー用projを撃たせます
+type=Projectile           ;このprojを当てさせる事で、相手本体を任意のステートに移動させる事が出来ます
+triggerall=ishelper
+trigger1=!time
+attr=SCA,AA,AP,AT
+projid=5946282
+projanim=anim             ;例えステートを奪われてもアニメはそのままなので、アニメは弄らないように
+projpriority=7
+projremove=0
+projremovetime=10         ;このprojが消える時間
+projedgebound=1000000000
+projstagebound=1000000000
+projheightbound=-2000000000,2000000000
+projmisstime=1
+postype=p2
+offset=0, 1000000000      ;被弾ヘルパーと同じ位置にする事
+pausetime=0, 10
+p1stateno=prevstateno     ;ココに来る前に居たステートを指定。 つまり、hitdefがあるステートへと返します
+supermovetime=2147483647
+pausemovetime=2147483647
+ignorehitpause=1
+
+
+[State ]                 ;復帰用proj　※！重要！※
+type=Projectile          ;移動させたステートがヘルパー専用だった場合、当然本体は読み込みません。
+triggerall=ishelper      ;相手が固まってしまいます。そこで、相手を復帰させる為に復帰用projが必要。
+trigger1=!time
+attr=SCA,AA,AP,AT
+projid=5946283
+projanim=-1              ;トムキラー用projより後に当てる為、何でもないアニメにする
+projremanim=anim         ;projremanim(projが消えた時のアニメ)は、攻撃判定を持っていると当てる事が出来ます。
+projpriority=7           ;これを利用し、何らかの要因でヘルパーが消えても復帰用projを当てる事が出来ます。
+projremove=0
+projremovetime=15        ;重要！ トムキラー用のprojより長く滞在させる事！
+projedgebound=1000000000
+projstagebound=1000000000
+projheightbound=-2000000000,2000000000
+projmisstime=1
+postype=p2
+offset=0, 1000000000
+pausetime=0, 10
+p1stateno=51             ;着地用のステート　ココを読み込ませて、相手本体を再度ctrl=1の状態にする。
+supermovetime=2147483647 ;本来、着地は52ステートだが、直接送るとmugenが固まる恐れがあります。
+pausemovetime=2147483647 ;51ステートに送ると内部処理で52ステートに行くので、直接52ステートに送るより安全です。
+ignorehitpause=1
+
+
+[State ]                 ;用事が済んだらこのヘルパーは消しましょう
+type=DestroySelf
+trigger1=ishelper
+ignorehitpause=1
+
+[State ]                 ;本体だったら煮るなり焼くなり
+type=Lifeset             ;なお、トムキラーで相手本体を倒そうとした場合、
+trigger1=!ishelper       ;最終的に相手本体はココを読み込みます。
+value=0
+ignorehitpause=1
+
+
+[State ]                 ;奪ったステートはキチンと返しましょう
+Type=SelfState           ;何らかの要因で倒せない場合、ちゃんと復帰させてあげる事
+Trigger1=!ishelper
+Trigger1=alive
+Trigger1=time>5
+Value=51
+ctrl=1
+ignorehitpause=1
+
+[State ]                 ;奪ったステートはキチンと返しましょう
+Type=SelfState
+Trigger1=!ishelper
+Trigger1=!alive
+Value=5150
+ctrl=1
+ignorehitpause=1
+
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;全画面当身
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[Statedef 10001]; 当身ヘルパー
+type = U
+movetype = U
+physics = U
+anim = 10001
+[State ]
+type=Statetypeset
+trigger1=ishelper
+statetype=S
+movetype=I ;ステートの処理順を狂わせない為Iにする
+physics=N
+ignorehitpause=1
+
+[State 10000, 0]; 透明＋影消し
+type = AssertSpecial
+trigger1 = 1
+flag = Invisible
+flag2 = NoShadow
+[State ]
+type=Screenbound
+trigger1=ishelper
+value=0
+movecamera=0
+ignorehitpause=1
+[State ]
+type=Bindtoroot
+trigger1=ishelper
+ignorehitpause=1
+[State 10000, 0]; 打撃／飛び道具を受けたらステートを繰り返す
+type = HitOverRide
+trigger1 = IsHelper(10001)
+attr = SCA,AA,AP,AT
+stateno = 10001
+IgnoreHitPause = 1
+
+[state ]
+type=lifeadd
+trigger1=ishelper
+value=root,lifeMax
+IgnoreHitPause = 1
+
+
+[State 1000,1]
+type = ReversalDef
+trigger1 = Ishelper(10001)
+trigger1 = 1
+Reversal.Attr  = SCA,AA,AT*
+pausetime = 0,10
+P1StateNo =  10001
+P2StateNo =  22500
+P2GetP1State = 1
+ForceStand = 1
+P1Facing = 1
+P2Facing = 1
+IgnoreHitPause = 1
+
+[State ]
+type = targetlifeadd
+trigger1 = 1
+value = -9999999999999
+IgnoreHitPause = 1
+
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;ヘルパー占有？
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[StateDef 10002]
+
+[State ]
+type=Statetypeset
+trigger1=ishelper
+statetype=S
+movetype=I
+physics=N
+ignorehitpause=1
+[State ]
+type=Changeanim
+trigger1=ishelper
+value=990992;←攻撃判定も被弾判定も無いアニメ
+ignorehitpause=1
+[State ]
+type=lifeset
+trigger1=ishelper
+value=root,lifemax
+ignorehitpause=1
+[State ]
+type=AttackDist
+trigger1=ishelper
+value=0
+ignorehitpause=1
+[State ]
+type=screenbound
+trigger1=ishelper
+value=0
+movecamera=0,0
+ignorehitpause=1
+[state ]
+type=AssertSpecial
+trigger1=ishelper
+flag=invisible
+flag2=noshadow
+ignorehitpause=1
+
+[State ]   
+type=DestroySelf
+trigger1=ishelper
+trigger1=numhelper(10001)
+ignorehitpause=1
+
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;地味ボロス
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[Statedef 8050]
+Type	= A
+Movetype= A
+Physics = N
+Anim = 8000
+Ctrl = 0
+Sprpriority = 5
+
+[State 3050]
+type = BindtoRoot
+trigger1 = 1
+pos = 0, 0
+ignorehitpause = 1
+
+[State 3050]
+type = AngleDraw
+trigger1 = 1
+ignorehitpause = 1
+
+[State 3050]
+type = AngleAdd
+trigger1 = time > 0
+value = -45
+
+[State 3050]
+type = Trans
+trigger1 = 1
+trans = addalpha
+alpha = 256, 256
+ignorehitpause = 1
+
+[State 3330,1]
+type = HitDef
+trigger1 =  (GameTime% 10 )=0 ;何フレーム(時間)ごと
+attr = , HP
+animtype  = Medium
+getpower = 0
+givepower = 5,5
+damage    = (root,var(49)*6)+3,(root,var(49))*6+1
+Air.fall  =1
+fall.recover = 0 
+guardflag = MA
+hitflag =MAF
+pausetime = 0,0
+numhits = 1
+sparkno = s2009
+sparkxy = -10,-60
+hitsound   = 5,2
+guardsound = 6,0
+ground.type = high
+ground.slidetime = 20
+ground.hittime  = 15
+ground.velocity = -0.5
+air.velocity = -0.5,-1.5
+
+
+[State 3330,2]
+type = hitoverride
+trigger1 = 1
+attr = SCA,AA,AP
+stateno = 8050;消滅用のステートです
+time = 1
+
+
+[State 3050]
+type = Changestate
+trigger1 = power <= 10
+value = 8100
+ctrl = 0
+
+
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[Statedef 8051]
+Movetype= A
+Anim = 8000
+Ctrl = 0
+Sprpriority = 5
+
+
+[State 3050]
+type = BindtoRoot
+trigger1 = 1
+pos = 0, 0
+ignorehitpause = 1
+
+[State 3050]
+type = AngleDraw
+trigger1 = 1
+ignorehitpause = 1
+
+[State 3050]
+type = AngleAdd
+trigger1 = time > 0
+value = -45
+
+[State 3050]
+type = Trans
+trigger1 = 1
+trans = addalpha
+alpha = 256, 256
+ignorehitpause = 1
+
+[State 3330,1]
+type = HitDef
+trigger1 = Fvar(7)!=1
+attr = , HP
+animtype  = Medium
+damage    =2147483647,2147483647
+hitflag =MAFD
+IgnoreHitPause = 1
+Persistent = 1
+supermove = 1
+pausemovetime = 99999999
+supermovetime = 99999999
+guard.dist = 0 
+
+[State 3330,1]
+type = HitDef
+trigger1 = Fvar(7)!=1
+attr = , HP
+animtype  = Medium
+damage    =2147483647,2147483647
+hitflag =MAFD
+IgnoreHitPause = 1
+Persistent = 1
+supermove = 1
+pausemovetime = 99999999
+supermovetime = 99999999
+guard.dist = 0 
+
+[State 3330,1]
+type = HitDef
+trigger1 = Fvar(7)!=1
+attr = , HP
+animtype  = Medium
+damage    =2147483647,2147483647
+hitflag =MAFD
+IgnoreHitPause = 1
+Persistent = 1
+supermove = 1
+pausemovetime = 99999999
+supermovetime = 99999999
+guard.dist = 0 
+
+[State 3330,1]
+type = HitDef
+trigger1 = Fvar(7)!=1
+attr = , HP
+animtype  = Medium
+damage    =2147483647,2147483647
+hitflag =MAFD
+IgnoreHitPause = 1
+Persistent = 1
+supermove = 1
+pausemovetime = 99999999
+supermovetime = 99999999
+guard.dist = 0 
+
+[State 3330,1]
+type = HitDef
+trigger1 = Fvar(7)=1
+attr = , HP
+animtype  = Medium
+damage    =214,214
+hitflag =MAFD
+IgnoreHitPause = 1
+Persistent = 1
+supermove = 1
+pausemovetime = 99999999
+supermovetime = 99999999
+guard.dist = 0 
+
+[State 3330,1]
+type = HitDef
+trigger1 = Fvar(7)=1
+attr = , HP
+animtype  = Medium
+damage    =214,214
+hitflag =MAFD
+IgnoreHitPause = 1
+Persistent = 1
+supermove = 1
+pausemovetime = 99999999
+supermovetime = 99999999
+guard.dist = 0 
+
+[State 3330,1]
+type = HitDef
+trigger1 = Fvar(7)=1
+attr = , HP
+animtype  = Medium
+damage    =214,214
+hitflag =MAFD
+IgnoreHitPause = 1
+Persistent = 1
+supermove = 1
+pausemovetime = 99999999
+supermovetime = 99999999
+guard.dist = 0 
+
+[State 3330,1]
+type = HitDef
+trigger1 = Fvar(7)=1
+attr = , HP
+animtype  = Medium
+damage    =214,214
+hitflag =MAFD
+IgnoreHitPause = 1
+Persistent = 1
+supermove = 1
+pausemovetime = 99999999
+supermovetime = 99999999
+guard.dist = 0 
+
+;[State 3050]
+type = Changestate
+trigger1 = power <= 50
+value = 8100
+ctrl = 0
+
+
+[Statedef 8100]
+type = A
+movetype = I
+velset = 0,0;止めます
+physics = N
+anim = 1
+
+[State 8100]
+type = destroyself
+trigger1 = animtime = 0;アニメーションが終わった時、というトリガーです
+
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;ガードエフェクト
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[Statedef 4910]
+Type	= A
+Movetype= I
+Physics = N
+Anim = 4910
+Ctrl = 0
+Sprpriority = 5
+
+[State 4910]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+ignorehitpause = 1
+
+[State 4910]
+type = PlaySnd
+trigger1 = root,Stateno = 150 || root,Stateno = 152 || root,Stateno = 154
+trigger1 = root,time = 1
+value = S5, 0
+ignorehitpause = 1
+
+[State 4910]
+type = BindtoRoot
+trigger1 = root,MoveType = H
+trigger1 = root,Stateno = [150, 151]
+time = 2
+pos = 20,-32
+ignorehitpause = 1
+
+[State 4910]
+type = BindtoRoot
+trigger1 = root,MoveType = H
+trigger1 = root,Stateno = [152, 153]
+time = 2
+pos = 20,-32
+ignorehitpause = 1
+
+[State 4910]
+type = BindtoRoot
+trigger1 = root,MoveType = H
+trigger1 = root,Stateno = [154, 155]
+time = 2
+pos = 20,-32
+ignorehitpause = 1
+
+[State 4910]
+type = Turn
+trigger1 = Facing != root,Facing
+ignorehitpause = 1
+
+[State 4910]
+type = varset
+trigger1 = root,Stateno = 150 || root,Stateno = 152 || root,Stateno = 154
+trigger1 = root,time = 1
+var(0) = 0
+ignorehitpause = 1
+
+[State 4910]
+type = varadd
+trigger1 = root,MoveType = H
+trigger1 = root,Stateno != [150, 155]
+trigger2 = root,MoveType != H
+trigger3 = root,Anim != [120, 155]
+var(0) = 1
+ignorehitpause = 1
+
+[State 4910]
+type = AngleDraw
+trigger1 = 1
+scale = 0.8-0.04*var(0), 0.8-0.04*var(0)
+ignorehitpause = 1
+
+[State 4910]
+type = Trans
+trigger1 = 1
+trans = addalpha
+alpha = 256 - 16*var(0), 256
+ignorehitpause = 1
+
+[State 4910]
+type = DestroySelf
+trigger1 = var(0) >= 16
+ignorehitpause = 1
+
+
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;コンボゲージとランク表記
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[Statedef 6000]
+Type	= A
+Movetype= I
+Physics = N
+Anim = 1
+Ctrl = 0
+
+[state ]
+type=AssertSpecial
+trigger1=ishelper
+flag=invisible
+flag2=noshadow
+ignorehitpause=1
+
+[State 10000]
+type = varset
+trigger1 = time = 0
+var(0) = IfElse(TeamSide = 1, 1, -1)
+ignorehitpause = 1
+
+[State 10000]
+type = RemoveExplod
+trigger1 = NumExplod(6010) = 1
+ID = 6010
+ignorehitpause = 1
+
+[State 10000]
+type = RemoveExplod
+trigger1 = NumExplod(6500) = 1
+trigger2 = NumExplod(6510) = 1
+ID = 6500
+ignorehitpause = 1
+
+[State 10000]
+type = Explod
+trigger1 = NumExplod(6010) = 0
+anim = 6015 - floor(root,var(21)/22)
+ID = 6010
+pos = 160-160*var(0), 219
+postype = Left
+bindtime = -1
+removetime = -1
+ownpal = 1
+sprpriority = 10
+facing = var(0)
+scale = 0.5, 0.5
+pausemovetime = 99999
+supermovetime = 99999
+ignorehitpause = 1
+
+[State 10000]
+type = Explod
+trigger1 = root,var(49) < 3
+trigger1 = root,fvar(6) = [0, 21]
+anim = 6020 + floor(root,fvar(6))
+ID = 6020
+pos = 160-21*var(0), 226
+postype = Left
+bindtime = -1
+removetime = 1
+ownpal = 1
+ontop = 1
+sprpriority = 5
+facing = var(0)
+scale = 0.5, 0.5
+pausemovetime = 99999
+supermovetime = 99999
+ignorehitpause = 1
+
+[State 10000]
+type = Explod
+trigger1 = root,var(49) < 3
+trigger1 = root,fvar(6) >= 22
+anim = 6042
+ID = 6020
+pos = 160-21*var(0), 226
+postype = Left
+bindtime = -1
+removetime = 1
+ownpal = 1
+ontop = 1
+sprpriority = 5
+facing = var(0)
+scale = 0.5, 0.5
+pausemovetime = 99999
+supermovetime = 99999
+ignorehitpause = 1
+
+[State 10000]
+type = Explod
+trigger1 = root,var(49) < 3
+trigger1 = root,fvar(6) = [22, 43]
+anim = 6020 + floor(root,fvar(6) - 22)
+ID = 6021
+pos = 160-34*var(0), 230
+postype = Left
+bindtime = -1
+removetime = 1
+ownpal = 1
+ontop = 1
+sprpriority = 5
+facing = var(0)
+scale = 0.5, 0.5
+pausemovetime = 99999
+supermovetime = 99999
+ignorehitpause = 1
+
+[State 10000]
+type = Explod
+trigger1 = root,var(49) < 3
+trigger1 = root,fvar(6) >= 44
+anim = 6042
+ID = 6021
+pos = 160-34*var(0), 230
+postype = Left
+bindtime = -1
+removetime = 1
+ownpal = 1
+ontop = 1
+sprpriority = 5
+facing = var(0)
+scale = 0.5, 0.5
+pausemovetime = 99999
+supermovetime = 99999
+ignorehitpause = 1
+
+[State 10000]
+type = Explod
+trigger1 = root,var(49) < 3
+trigger1 = root,fvar(6) = [44, 65]
+anim = 6020 + floor(root,fvar(6) - 44)
+ID = 6022
+pos = 160-47*var(0), 226
+postype = Left
+bindtime = -1
+removetime = 1
+ownpal = 1
+ontop = 1
+sprpriority = 5
+facing = var(0)
+scale = 0.5, 0.5
+pausemovetime = 99999
+supermovetime = 99999
+ignorehitpause = 1
+
+[State 10000]
+type = Explod
+trigger1 = root,var(49) < 3
+trigger1 = root,fvar(6) >= 66
+anim = 6042
+ID = 6022
+pos = 160-47*var(0), 226
+postype = Left
+bindtime = -1
+removetime = 1
+ownpal = 1
+ontop = 1
+sprpriority = 5
+facing = var(0)
+scale = 0.5, 0.5
+pausemovetime = 99999
+supermovetime = 99999
+ignorehitpause = 1
+
+[State 10000]
+type = Explod
+trigger1 = root,var(49) < 3
+trigger1 = root,fvar(6) = [66, 87]
+anim = 6020 + floor(root,fvar(6) - 66)
+ID = 6023
+pos = 160-60*var(0), 230
+postype = Left
+bindtime = -1
+removetime = 1
+ownpal = 1
+ontop = 1
+sprpriority = 5
+facing = var(0)
+scale = 0.5, 0.5
+pausemovetime = 99999
+supermovetime = 99999
+ignorehitpause = 1
+
+[State 10000]
+type = Explod
+trigger1 = root,var(49) < 3
+trigger1 = root,fvar(6) >= 88
+anim = 6042
+ID = 6023
+pos = 160-60*var(0), 230
+postype = Left
+bindtime = -1
+removetime = 1
+ownpal = 1
+ontop = 1
+sprpriority = 5
+facing = var(0)
+scale = 0.5, 0.5
+pausemovetime = 99999
+supermovetime = 99999
+ignorehitpause = 1
+
+[State 10000]
+type = Explod
+trigger1 = root,var(49) < 3
+trigger1 = root,fvar(6) = [88, 109]
+anim = 6020 + floor(root,fvar(6) - 88)
+ID = 6024
+pos = 160-73*var(0), 226
+postype = Left
+bindtime = -1
+removetime = 1
+ownpal = 1
+ontop = 1
+sprpriority = 5
+facing = var(0)
+scale = 0.5, 0.5
+pausemovetime = 99999
+supermovetime = 99999
+ignorehitpause = 1
+
+[State 10000]
+type = Explod
+trigger1 = root,var(49) < 3
+trigger1 = root,fvar(6) >= 109
+anim = 6042
+ID = 6024
+pos = 160-73*var(0), 226
+postype = Left
+bindtime = -1
+removetime = 1
+ownpal = 1
+ontop = 1
+sprpriority = 5
+facing = var(0)
+scale = 0.5, 0.5
+pausemovetime = 99999
+supermovetime = 99999
+ignorehitpause = 1
+
+[State 10000]
+type = Explod
+trigger1 = root,var(21) = [0, 21]
+anim = 6050 + root,var(21)
+ID = 6051
+pos = 160-21*var(0), 226
+postype = Left
+bindtime = -1
+removetime = 1
+ownpal = 1
+ontop = 1
+sprpriority = 5
+facing = var(0)
+scale = 0.5, 0.5
+pausemovetime = 99999
+supermovetime = 99999
+ignorehitpause = 1
+
+[State 10000]
+type = Explod
+trigger1 = root,var(21) = [22, 43]
+anim = 6050 + (root,var(21) - 22)
+ID = 6051
+pos = 160-34*var(0), 230
+postype = Left
+bindtime = -1
+removetime = 1
+ownpal = 1
+ontop = 1
+sprpriority = 5
+facing = var(0)
+scale = 0.5, 0.5
+pausemovetime = 99999
+supermovetime = 99999
+ignorehitpause = 1
+
+[State 10000]
+type = Explod
+trigger1 = root,var(21) = [44, 65]
+anim = 6050 + (root,var(21) - 44)
+ID = 6052
+pos = 160-47*var(0), 226
+postype = Left
+bindtime = -1
+removetime = 1
+ownpal = 1
+ontop = 1
+sprpriority = 5
+facing = var(0)
+scale = 0.5, 0.5
+pausemovetime = 99999
+supermovetime = 99999
+ignorehitpause = 1
+
+[State 10000]
+type = Explod
+trigger1 = root,var(21) = [66, 87]
+anim = 6050 + (root,var(21) - 66)
+ID = 6053
+pos = 160-60*var(0), 230
+postype = Left
+bindtime = -1
+removetime = 1
+ownpal = 1
+ontop = 1
+sprpriority = 5
+facing = var(0)
+scale = 0.5, 0.5
+pausemovetime = 99999
+supermovetime = 99999
+ignorehitpause = 1
+
+[State 10000]
+type = Explod
+trigger1 = root,var(21) = [88, 109]
+anim = 6050 + (root,var(21) - 88)
+ID = 6054
+pos = 160-73*var(0), 226
+postype = Left
+bindtime = -1
+removetime = 1
+ownpal = 1
+ontop = 1
+sprpriority = 5
+facing = var(0)
+scale = 0.5, 0.5
+pausemovetime = 99999
+supermovetime = 99999
+ignorehitpause = 1
+
+[state -2]
+type=explod
+;trigger1 = TeamMode != Simul
+trigger1 = var(0)=1
+anim = 6500
+ID = 6500
+pos = 160-195*var(0), 225
+postype = Left
+bindtime = -1
+removetime = -1
+ownpal = 1
+sprpriority = 10
+facing = var(0)
+scale = 0.24, 0.24
+pausemovetime = 99999
+supermovetime = 99999
+ignorehitpause = 1
+
+[state -2]
+type=explod
+;trigger1 = TeamMode != Simul
+trigger1 = var(0)=-1
+anim = 6510
+ID = 6500
+pos = 160-160*var(0), 226
+postype = Left
+bindtime = -1
+removetime = -1
+ownpal = 1
+sprpriority = 10
+facing = var(0)
+scale = 0.24, 0.24
+pausemovetime = 99999
+supermovetime = 99999
+ignorehitpause = 1
+
+[state -2]
+type=explod
+trigger1 = var(0) =1
+;trigger1 = TeamMode != Simul
+anim = 6501+(root,var(49))
+ID = 6501
+pos = 160-90*var(0), 222
+postype = Left
+bindtime = -1
+removetime = 1
+ownpal = 1
+sprpriority = 10
+facing = var(0)
+scale = 0.35, 0.35
+pausemovetime = 99999
+supermovetime = 99999
+ignorehitpause = 1
+
+[state -2]
+type=explod
+trigger1 = var(0) =-1
+;trigger1 = TeamMode != Simul
+anim = 6511+(root,var(49))
+ID = 6501
+pos = 160-150*var(0), 223
+postype = Left
+bindtime = -1
+removetime = 1
+ownpal = 1
+sprpriority = 10
+facing = var(0)
+scale = 0.35, 0.35
+pausemovetime = 99999
+supermovetime = 99999
+ignorehitpause = 1
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;パワードレイン
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[Statedef 3330]
+type = A
+movetype = A
+velset = 0.5,0;
+physics = N
+anim = 6000
+
+
+[State 3330,1]
+type = HitDef
+triggerall = root,var(49) < 3
+trigger1= (GameTime% 3 )=0 
+attr = S, HP
+animtype  = Medium
+getpower = 0
+givepower = -40
+damage    = 15,1
+fall =1
+fall.recover = 0 
+guardflag = MA
+hitflag =MAFD
+pausetime = 0,0
+numhits = 1
+sparkno = 1
+sparkxy = -10,-60
+hitsound   = 5,2
+guardsound = 6,0
+ground.type = high
+ground.slidetime = 20
+ground.hittime  = 35
+ground.velocity = -0.5
+air.velocity = -0.5,-0.7
+ground.cornerpush.veloff = 0
+air.cornerpush.veloff = 0
+down.cornerpush.veloff = 0
+guard.cornerpush.veloff = 0
+airguard.cornerpush.veloff = 0
+
+[State 3330,1]
+type = HitDef
+triggerall = root,var(49) > 2
+trigger1= (GameTime% 4 )=0 
+attr = S, HP
+animtype  = Medium
+getpower = 0
+givepower = -100
+damage    = 60,60
+fall =1
+fall.recover = 0 
+guardflag = MA
+hitflag =MAFD
+pausetime = 0,0
+numhits = 1
+sparkno = 1
+sparkxy = -10,-60
+hitsound   = 5,2
+guardsound = 6,0
+ground.type = high
+ground.slidetime = 20
+ground.hittime  = 35
+ground.velocity = -0.5
+air.velocity = -0.5,-0.7
+ground.cornerpush.veloff = 0
+air.cornerpush.veloff = 0
+down.cornerpush.veloff = 0
+guard.cornerpush.veloff = 0
+airguard.cornerpush.veloff = 0
+
+[State 3330,2]
+type = hitoverride
+trigger1 = 1
+attr = SCA,AA,AP,AT
+stateno =3340
+time = 1
+
+[State 3330,2]
+type = changestate
+triggerall = root,var(49) < 3
+trigger1 =movecontact
+trigger2 =time=30
+value = 3340;
+
+[State 3330,2]
+type = changestate
+triggerall = root,var(49) > 2
+trigger1 =movecontact
+trigger2 =time > 1000 
+value = 3340;
+
+[Statedef 3340]
+type = A
+movetype = A
+velset = 0.1,0;速度不要です
+physics = N
+anim = 6000
+sprpriority = 4
+
+[State 3340,1]
+type = HitDef
+sprpriority = 4
+triggerall = root,var(49) < 3
+trigger1 =  (GameTime% 4 )=0 ;何フレーム(時間)ごと
+attr = S, HP
+animtype  = Medium
+getpower = 0
+givepower = -40
+damage    = 25,1
+fall =1
+fall.recover = 0 
+guardflag = MA
+hitflag =MAFD
+pausetime = 0,0
+numhits = 1
+sparkno = 1
+sparkxy = -10,-60
+hitsound   = 5,2
+guardsound = 6,0
+ground.type = high
+ground.slidetime = 20
+ground.hittime  = 35
+ground.velocity = -0.5
+air.velocity = -0.5,-0.9
+
+[State 3340,1]
+type = HitDef
+sprpriority = 4
+triggerall = root,var(49) > 2
+trigger1 =  (GameTime% 4 )=0 ;何フレーム(時間)ごと
+attr = , HP
+animtype  = Medium
+getpower = 0
+givepower = -100,-100
+damage    = 60,60
+fall =1
+fall.recover = 0 
+guardflag = 
+hitflag =MAFD
+pausetime = 0,0
+numhits = 1
+sparkno = 1
+sparkxy = -10,-60
+hitsound   = 5,2
+guardsound = 6,0
+ground.type = high
+ground.slidetime = 20
+ground.hittime  = 35
+ground.velocity = -0.1
+air.velocity = -0.1,-0.7
+;ground.cornerpush.veloff = 0
+;air.cornerpush.veloff = 0
+;down.cornerpush.veloff = 0
+;guard.cornerpush.veloff = 0
+;airguard.cornerpush.veloff = 0
+
+[State 3330,2]
+type = hitoverride
+trigger1 = 1
+attr = SCA,AA,AP,AT
+stateno = 3340;消滅用のステートです
+time = 1
+
+[State 3330,2]
+type = changestate
+trigger1 = root,var(49) < 3
+trigger1 = time = 55;この場合、相手に当たって消える、とか、画面端で消える、とかは不要ですね
+value = 3350;消滅用ステートですね
+
+[State 3330,2]
+type = changestate
+trigger1 = root,var(49) > 2
+trigger1 = time = 200;この場合、相手に当たって消える、とか、画面端で消える、とかは不要ですね
+value = 3350;消滅用ステートですね
+
+[Statedef 3350]
+type = A
+movetype = I
+velset = 0,0;止めます
+physics = N
+anim = 3350
+
+[State 3350]
+type = destroyself
+trigger1 = animtime = 0;アニメーションが終わった時、というトリガーです
+
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;12P
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[Statedef 1540]
+type = U
+movetype = U
+physics = N
+movehitpersist = 1
+hitdefpersist = 1
+
+[State 154, ステートタイプ変更]
+type = Statetypeset
+trigger1 = 1
+statetype = S
+movetype = I
+physics = N
+ignorehitpause = 1
+
+[State 154, アニメ変更]
+type = Changeanim
+trigger1 = anim != 154
+value = 154
+ignorehitpause = 1
+
+[State 154, コントロール不可]
+type = Ctrlset
+trigger1 = 1
+value = 0
+ignorehitpause = 1
+
+[State 154, ライフ]
+type = Lifeset
+trigger1 = 1
+value = 1
+ignorehitpause = 1
+
+[State 154, 透明化]
+type = Assertspecial
+trigger1 = 1
+flag = invisible
+flag2 = noshadow
+ignorehitpause = 1
+
+[State 154, カメラ固定]
+type = Screenbound
+trigger1 = 1
+value = 0
+ignorehitpause = 1
+
+[State 154, ヘルパー追従]
+type = Bindtoroot
+trigger1 = 1
+ignorehitpause = 1
+
+[State 154, 無敵]
+type = Nothitby
+trigger1 = 1
+value = SCA
+ignorehitpause = 1
+
+[State 154, 時止め解除]
+type = Pause
+trigger1 = 1
+time = 0
+movetime = 0
+ignorehitpause = 1
+
+[State 154, 時止め解除]
+type = Superpause
+trigger1 = 1
+anim = -1
+time = 0
+movetime = 0
+darken = 0
+p2defmul = 1
+unhittable = 0
+ignorehitpause = 1
+
+[State 154, 12Ｐ時]
+type = Pause
+trigger1 = root,palno = 12
+time = 9999999999999
+movetime = 9999999999999
+ignorehitpause = 1
+
+[State 154, 12Ｐ時]
+type = Superpause
+trigger1 = root,palno = 12
+anim = -1
+time = 9999999999999
+movetime = 9999999999999
+darken = 0
+p2defmul = 1
+ignorehitpause = 1
+
+[State 154, １１Ｐ時]
+type = Assertspecial
+trigger1 = root,palno = 12
+flag = noko
+flag2 = intro
+flag3 = roundnotover
+ignorehitpause = 1
+
+[State 154, ヘルパー消去]
+type = Destroyself
+triggerall = root,palno != 12
+trigger1 = animelemtime(1) > 0
+ignorehitpause = 1
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;アーマー
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[Statedef 9000]; アーマー判定ヘルパー
+type = A
+movetype = I
+physics = N
+
+[State 9000, 0]; 不具合対策
+type = ChangeState
+trigger1 = !IsHelper
+value = 0
+ctrl = 1
+
+
+[State 9000, 0]; アーマー化した瞬間に重複被弾しないための無敵
+type = NotHitBy
+trigger1 = Time = 0
+value = SCA
+time = 1
+
+[State 9000, 0]; 投げ無敵
+type = NotHitBy
+trigger1 = Time >= 1
+value = ,AT
+time = 2
+
+[State 9000, 0]; 透明＋影消し
+type = AssertSpecial
+trigger1 = 1
+flag = Invisible
+flag2 = NoShadow
+
+[State 9000, 0]; 本体に追従
+type = BindToParent
+trigger1 = 1
+time = 1
+facing = 1
+pos = 0,0
+
+[State 9000, 0]; 判定を揃える
+type = ChangeAnim
+trigger1 = SelfAnimExist(Parent,Anim)
+value = Parent,Anim
+elem = Parent,AnimElemNo(0)
+
+[State 9000, 0]; 打撃／飛び道具を受けたらステートを繰り返す
+type = HitOverRide
+trigger1 = IsHelper(9000)
+attr = SCA,AA,AP
+stateno = 9000
+
+[State 9000, 0]; 本体がアーマーパートを過ぎたら消滅
+type = DestroySelf
+triggerall=palno!=11
+triggerall=var(56)=1
+trigger1 = MoveType!=A
+
+[State 9000, 0]; 本体がアーマーパートを過ぎたら消滅
+type = DestroySelf
+triggerall=var(56)=0
+triggerall=palno <11
+trigger1 = Parent,StateNo != 410 ;
+trigger1 = Parent,StateNo != 3000 ;
+trigger1 = Parent,StateNo != 3010 ;
+trigger1 = Parent,StateNo != 200 ;
+trigger1 = Parent,StateNo != 201 ;
+trigger1 = Parent,StateNo != 210 ;
+trigger1 = Parent,StateNo != 211 ;
+trigger1 = Parent,StateNo != 600 ;
+trigger1 = Parent,StateNo != 630 ;
+trigger2 = Life <= 150
+
+;================================================================================
+[Statedef 9001]; アーマー判定ヘルパー
+type = A
+movetype = I
+physics = N
+
+[State 9001, 0]; 不具合対策
+type = ChangeState
+trigger1 = !IsHelper
+value = 0
+ctrl = 1
+IgnoreHitPause = 1
+
+
+[State 9001, 0]; アーマー化した瞬間に重複被弾しないための無敵
+type = NotHitBy
+trigger1 = Time = 0
+value = SCA
+time = 1
+IgnoreHitPause = 1
+
+[State 9001, 0]; 投げ無敵
+type = NotHitBy
+trigger1 = 1
+value = ,AT
+IgnoreHitPause = 1
+
+[State 9001, 0]; 透明＋影消し
+type = AssertSpecial
+trigger1 = 1
+flag = Invisible
+flag2 = NoShadow
+IgnoreHitPause = 1
+
+[State 9001, 0]; 本体に追従
+type = BindToParent
+trigger1 = 1
+time = 1
+facing = 1
+pos = 0,0
+IgnoreHitPause = 1
+
+[State 9001, 0]; 判定を揃える
+type = ChangeAnim
+trigger1 = SelfAnimExist(Parent,Anim)
+value = Parent,Anim
+elem = Parent,AnimElemNo(0)
+
+[State 49989, ]
+type = HitOverride
+triggerall = ishelper(9001)
+trigger1 = 1
+time = -1
+attr = SCA,AA,AT,AP
+stateno = 9001
+SuperMoveTime = 999999
+PauseMoveTime = 999999
+IgnoreHitPause = 1
+;================================================================================
+[Statedef 10000]; アーマー判定ヘルパー
+type = U
+movetype = U
+physics = U
+[State ]
+type=Statetypeset
+trigger1=ishelper
+statetype=A
+movetype=I ;ステートの処理順を狂わせない為Iにする
+physics=N
+ignorehitpause=1
+SuperMoveTime = 999999
+PauseMoveTime = 999999
+
+[State 10000, 0]; 不具合対策
+type = ChangeState
+trigger1 = !IsHelper
+value = 0
+SuperMoveTime = 999999
+PauseMoveTime = 999999
+
+[State 10000, 0]; アーマー化した瞬間に重複被弾しないための無敵
+type = NotHitBy
+trigger1 = Time = 0
+trigger2 = gethitvar(damage)
+value = SCA
+time = 1
+SuperMoveTime = 999999
+PauseMoveTime = 999999
+
+[State 10000, 0]; 投げ無敵
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = -1
+SuperMoveTime = 999999
+PauseMoveTime = 999999
+ignorehitpause=1
+Persistent = 1
+
+[State 10000, 0]; 透明＋影消し
+type = AssertSpecial
+trigger1 = 1
+flag = Invisible
+flag2 = NoShadow
+SuperMoveTime = 999999
+PauseMoveTime = 999999
+
+[State 10000, 0]; 本体に追従
+type = BindToParent
+trigger1 = 1
+time = 1
+facing = 1
+pos = 0,0
+
+[State 10000, 0]; 判定を揃える
+type = ChangeAnim
+trigger1 = SelfAnimExist(Parent,Anim)
+value = Parent,Anim
+elem = Parent,AnimElemNo(0)
+
+[State 49989, ]
+type = HitOverride
+trigger1 = 1
+time = -1
+attr = SCA,AA,AT,AP
+slot = 0
+stateno = 10000
+SuperMoveTime = 999999
+PauseMoveTime = 999999
+IgnoreHitPause = 1
+
+[state ]
+type=parentvarset
+trigger1 = 1
+var(54)=1
+
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;永続タゲ
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[StateDef 2255]
+stateType = A
+MoveType = A
+Physics = N
+Anim = 10001
+
+[State 1000]
+type = Changestate
+trigger1 =!ishelper
+value = 0
+ctrl = 1
+
+[State 1000,0];攻撃を当てさえすれば良いので、hitdef の記述は適当にやって下さい。
+type = HitDef
+trigger1 = time = 0
+attr = , SA
+animtype = Medium
+damage = 0,0
+sparkxy = -10000,0
+ground.type = high
+ground.slidetime = 1
+ground.hittime = 1
+ground.velocity =0
+
+
+[State 1000,1]
+type = reversaldef
+trigger1 = movehit >= 1;攻撃がヒットした直後から起動します。movecontact や moveguarded なども使えます。
+reversal.attr = SCA,AA,AT,AP
+ignorehitpause = 1
+
+[State 1000,2]
+type = targetlifeadd
+triggerall = numtarget;エラーメッセージ防止
+trigger1 = gametime%1 = 0;
+value = -9999999999
+;----[ここまで必須, 以下装飾]----------------------------------------
+[State 1000, 3];相手がガードモーションを取り続けないよう movetype を I に
+type = statetypeset
+trigger1 = movehit >= 1
+statetype = S
+movetype = I
+physics = N
+ignorehitpause = 1
+
+
+[State 1000,4]; 影消し
+Type = AssertSpecial
+Trigger1 = movehit = 0
+Flag = NoShadow
+IgnoreHitPause = 1
+
+[State 1000,5]; ヒット時透明に
+Type = AssertSpecial
+Trigger1 = movehit >= 1
+flag = NoShadow
+flag2 = invisible
+IgnoreHitPause = 1
+
+[State 1000,6]; 本体直下に埋めます
+Type = bindtoroot
+Trigger1 = movehit >= 1
+pos = 0,100000
+facing = 1
+time = -1
+IgnoreHitPause = 1
+
+[State 1000,7]; 無敵に
+Type = nothitby
+Trigger1 = movehit >= 1
+value = SCA
+time = -1
+IgnoreHitPause = 1
+
+[State 1000,8]
+type = destroyself
+trigger1 = (root,movetype = H) ;
+trigger2 = roundstate > 2 ;対戦中でなければ削除
+trigger3 = movehit >=1 && time > 500
+trigger4 = anim != 10001
+;-------------------------------------------------

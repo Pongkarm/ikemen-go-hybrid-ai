@@ -1,0 +1,3561 @@
+# ___________________________________
+#| Nakoruru by Phantom.of.the.Server |
+# ¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯
+#==============================================================================================
+#=======================================<SYSTEM STATES>========================================
+#==============================================================================================
+
+#====================<STANDING>====================
+
+#============================================================
+# State 0
+#============================================================
+[StateDef 0;
+	type: S;
+	physics: S;
+	moveType: I;
+	velSet: 0, 0;
+	sprPriority: 0;
+	juggle: 0;
+]
+
+# Gone
+if isHelper {
+	destroySelf{removeexplods: 1}
+}
+
+# Anim
+if (anim != [0, 1]
+&& anim != 5)
+|| (anim = 5 && !animTime) {
+	changeAnim{value: ifelse((palno = 2 || palno = 7 || palno = 8), 1, 0)}
+}
+
+# Mamahaha
+if !numHelper(10000)
+&& (prevStateNo = 0 || (prevStateNo = [190, 194]) || prevStateNo = 5902 || (prevStateNo = [6900, 6901])) {
+	helper{
+		helpertype: normal;
+		stateno: 10000;
+		id: 10000;
+		name: "Mamahaha";
+		posType: p1;
+		pos: 0, -154;
+		ownpal: 1;
+	}
+}
+
+# Dead
+if !alive {
+	selfState{value: 5050; ctrl: 0}
+}
+
+# Not Myself
+if inCustomState
+&& time > 0 {
+	selfState{value: 5040}
+}
+
+#====================<CROUCHING>====================
+
+#============================================================
+# State 10
+#============================================================
+[StateDef 10;
+	type: C;
+	physics: C;
+	moveType: I;
+	velSet: 0, 0;
+	sprPriority: 0;
+]
+
+# Anim
+if !time
+&& anim = 12 {
+	changeAnim{value: 10; elem: 3 - animElemno(0)}
+}
+
+# Anim
+if !time
+&& anim = 47 {
+	changeAnim{value: 10; elem: 2}
+}
+
+# Anim
+if anim != 10 {
+	changeAnim{value: 10}
+}
+
+# End
+if !animTime {
+	selfState{value: 11}
+}
+
+#============================================================
+# State 11
+#============================================================
+
+[StateDef 11;
+	type: C;
+	physics: C;
+	moveType: I;
+	anim: 11;
+	velSet: 0, 0;
+	sprPriority: 0;
+]
+
+# Anim
+if anim = 6
+&& !animTime {
+	changeAnim{value: 11}
+}
+
+#============================================================
+# State 12
+#============================================================
+
+[StateDef 12;
+	type: S;
+	physics: S;
+	moveType: I;
+	velSet: 0, 0;
+	sprPriority: 0;
+]
+
+# Anim
+if !time
+&& anim = 10 {
+	changeAnim{value: 12; elem: 3 - animElemno(0)}
+}
+
+# Anim
+if anim != 12 {
+	changeAnim{value: 12}
+}
+
+# End
+if !animTime {
+	selfState{value: 0}
+}
+
+#====================<WALKING>====================
+
+#============================================================
+# State 20
+#============================================================
+[StateDef 20;
+	type: S;
+	physics: S;
+	moveType: I;
+	sprPriority: 0;
+]
+
+# Vel
+if command = "holdfwd" {
+	velSet{x: const(velocity.walk.fwd.x)}
+}
+
+# Vel
+if command = "holdback" {
+	velSet{x: const(velocity.walk.back.x)}
+}
+
+# Anim
+if vel x > 0 {
+	if (anim != 5 && anim != 12 && anim != 20)
+	|| (anim = 5 && !animTime)
+	|| (anim = 12 && !animTime) {
+		changeAnim{value: 20}
+	}
+}
+
+# Anim
+if vel x < 0 {
+	if (anim != 5 && anim != 12 && anim != 21)
+	|| (anim = 5 && !animTime)
+	|| (anim = 12 && !animTime) {
+		changeAnim{value: 21}
+	}
+}
+
+#====================<JUMPING>====================
+
+#----- JUMP START -----
+#============================================================
+# State 40
+#============================================================
+[StateDef 40;
+	type: S;
+	physics: S;
+	moveType: I;
+	anim: 40;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 1;
+	facep2: (prevStateNo != 100);
+]
+
+# Keyboard Check
+# Currently Obsolete in Ikemen
+if !time
+&& !AIlevel
+&& prevStateNo = 52
+&& (command = "holddown" && command = "holdup") {
+	changeState{value: 10; ctrl: 1}
+}
+
+# Direction
+if !time {
+	varSet{sysv: 1; value: 0}
+}
+
+# Direction
+persistent(0) if !AIlevel
+&& time >= 1
+&& (command = "holdfwd" || command = "holdback") {
+	varSet{sysv: 1; value: (command = "holdfwd") - (command = "holdback")}
+}
+
+# Direction
+if AIlevel {
+	varSet{
+		sysv: 1;
+		value: ifelse(p2BodyDist x < 30, 0, ifelse((life - p2life) > 200 && p2moveType != H && random < 333, -1, 1));
+	}
+}
+
+# High Jump
+if !time {
+	mapSet{map: "jumptype"; value: 0}
+}
+
+# High Jump
+if !time
+&& !AIlevel
+&& map(cmd_highjump) {
+	mapSet{map: "jumptype"; value: 3}
+}
+
+# High Jump
+if !time
+&& AIlevel
+&& (p2BodyDist x > 80 && p2stateType != L)
+&& random < 333 {
+	mapSet{map: "jumptype"; value: 3}
+}
+
+# Running Jump
+if prevStateNo = 100 {
+	mapSet{map: "jumptype"; value: 3}
+	varSet{sysv: 1; value: 1}
+}
+
+# Low Jump
+if !AIlevel
+&& command != "holdup"
+&& map(jumptype) != [1, 2] {
+	mapSet{map: "jumptype"; value: ifelse((map(jumptype) = 3 && sysvar(1)), 2, 1)}
+}
+
+# Low Jump
+if AIlevel
+&& !animTime
+&& map(jumptype) != [1, 2]
+&& (p2stateType = S || p2stateType = C)
+&& p2BodyDist x < 70
+&& random < ifelse(sysvar(1) = 1, 500, 125)
+&& random < ifelse(p2stateType = C, 500, 250) {
+	mapSet{map: "jumptype"; value: ifelse((map(jumptype) = 3 && sysvar(1)), 2, 1)}
+}
+
+if !animTime {
+	# Sound
+	playSnd{value: 0, ifelse(map(jumptype) = [2, 3], 41, 40)}
+	# Dust
+	helper{
+		helpertype: normal;
+		stateno: 8100;
+		id: 8100;
+		name: "Jump Dust";
+		posType: p1;
+		ownpal: 1;
+	}
+	# vel normal
+	velSet{
+		x: ifelse(!sysvar(1), const(velocity.jump.neu.x), ifelse(sysvar(1) = 1, const(velocity.jump.fwd.x), const(velocity.jump.back.x)));
+		y: const(velocity.jump.y);
+	}
+}
+
+# vel short
+if !animTime && map(jumptype) = 1 {
+	velSet{
+		x: ifelse(!sysvar(1), const(velocity.jump.neu.x), ifelse(sysvar(1) = 1, const(velocity.jump.fwd.x), const(velocity.jump.back.x)));
+		y: 0.75 * const(velocity.jump.y);
+	}
+}
+
+# vel medium
+if !animTime && map(jumptype) = 2 {
+	velSet{
+		x: ifelse(!sysvar(1), const(velocity.jump.neu.x), ifelse(sysvar(1) = 1, const(velocity.runjump.fwd.x), const(velocity.runjump.back.x)));
+		y: 0.75 * const(velocity.jump.y);
+	}
+}
+
+# vel long
+if !animTime && map(jumptype) = 3 {
+	velSet{
+		x: ifelse(!sysvar(1), const(velocity.jump.neu.x), ifelse(sysvar(1) = 1, const(velocity.runjump.fwd.x), const(velocity.runjump.back.x)));
+		y: ifelse(!sysvar(1), const(velocity.runjump.y), const(velocity.jump.y));
+	}
+}
+
+# End
+if !animTime {
+	selfState{value: 50; ctrl: 1}
+}
+
+#----- JUMP UP -----
+
+#============================================================
+# State 50
+#============================================================
+[StateDef 50;
+	type: A;
+	physics: N;
+	moveType: I;
+	sprPriority: 1;
+]
+
+# Anim
+persistent(0) if !time {
+	changeAnim{value: ifelse(!vel x, 41, ifelse(vel x > 0, 42, 43)) + 10 * (map(jumptype) = [1, 2])}
+}
+
+# No Guard
+if map(jumptype) = 1 || map(jumptype) = 2 {
+	assertSpecial{flag: noairguard}
+}
+
+# Grounded Frame
+if time < 1 && prevStateNo = 40 {
+	posfreeze{value: 1}
+}
+
+# Accel
+if time >= 1 || prevStateNo != 40 {
+	gravity{}
+}
+
+# Land
+if vel y > 0
+&& pos y > -vel y {
+	selfState{value: 52}
+}
+
+#----- JUMP FALL -----
+
+#============================================================
+# State 51
+#============================================================
+[StateDef 51;
+	type: A;
+	physics: N;
+	moveType: I;
+	sprPriority: 1;
+]
+
+# Accel
+gravity{}
+
+# Land
+if vel y > 0
+&& pos y > -vel y {
+	selfState{value: 52}
+}
+
+#----- JUMP LAND -----
+
+#============================================================
+# State 52
+#============================================================
+[StateDef 52;
+	type: S;
+	physics: S;
+	moveType: I;
+	anim: 47;
+	ctrl: 1; # State -1 only sees this in the next frame
+	velSet: 0, 0;
+	sprPriority: 1;
+]
+
+# Pos
+posSet{y: 0}
+
+# Hop Recovery
+if !time
+&& (map(jumptype) = 1 || map(jumptype) = 2)
+&& prevStateNo = [600, 699] {
+	changeAnim{value: 57}
+}
+
+# Hop Recovery
+if !time
+&& anim = 57 {
+	ctrlset{value: 0}
+}
+
+# Disable Trip Guard
+if !time
+&& (prevStateNo != [5000, 5999] && prevmoveType != H)
+&& (prevStateNo != 50 && prevStateNo != 51 && prevStateNo != [120, 155])
+&& prevStateNo != 763 { # Air parry
+	assertSpecial{flag: nostandguard; flag2: nocrouchguard; flag3: noairguard}
+}
+
+# Trip Guard
+if !time
+&& ctrl
+&& inguarddist
+&& isAsserted(nostandguard) = 0
+&& isAsserted(nocrouchguard) = 0 {
+	if (!AIlevel
+	&& command = "holdback")
+	|| (AIlevel
+	&& random < (1000 * (AIlevelF / 8.0))) {
+		changeState{value: 120}
+	}
+}
+
+# No Walk
+if animTime
+&& anim != 5 {
+	assertSpecial{flag: nowalk}
+}
+
+if !time {
+	# Sound
+	playSnd{value: 0, 52}
+	# Dust
+	explod{
+		anim: 8104;
+		sprPriority: -3;
+		posType: p1;
+		scale: 0.5, 0.5;
+		pausemovetime: -1;
+		supermovetime: -1;
+		ownpal: 1;
+	}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#====================<WALL JUMP>====================
+
+#============================================================
+# State 60
+#============================================================
+[StateDef 60;
+	type: A;
+	physics: N;
+	moveType: I;
+	anim: 60;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 1;
+]
+
+# Turn
+if !time
+&& frontedgedist < backedgedist {
+	turn{}
+}
+
+# Pos
+posadd{x: -backedgedist}
+# Direction
+varSet{sysv: 1; value: 1}
+# High Jump
+mapSet{map: "jumptype"; value: 0}
+
+if !animTime {
+	# Sound
+	playSnd{value: 0, 40}
+	# vel normal
+	velSet{x: 4.625; y: const(velocity.jump.y)}
+	# End
+	changeState{value: 50; ctrl: 1}
+}
+
+#======================<RUN>===========================
+
+#============================================================
+# State 100
+#============================================================
+[StateDef 100;
+	type: S;
+	physics: N;
+	moveType: I;
+	anim: 100;
+	ctrl: 0;
+	sprPriority: 1;
+]
+
+if !time {
+	# Sound
+	playSnd{value: 0, 100}
+	# Dust
+	helper{
+		helpertype: normal;
+		stateno: 8102;
+		id: 8100;
+		name: "Dash Dust";
+		posType: p1;
+		pausemovetime: 255;
+		supermovetime: 255;
+		ownpal: 1;
+	}
+}
+
+# Vel
+velSet{x: const(velocity.run.fwd.x)}
+
+# Steps
+if animElem = 2 || animElem = 4 {
+	playSnd{value: 0, ifelse((animElem = 2), 103, 106)}
+}
+
+# Jump
+if !AIlevel
+&& (command = "holdfwd" && command = "holdup") {
+	changeState{value: 40}
+}
+
+# Jump
+if AIlevel
+&& random < 25 {
+	changeState{value: 40}
+}
+
+# End
+if (!AIlevel
+&& (command != "holdfwd" || command = "holdback"))
+|| (AIlevel && p2BodyDist x <= 90)
+|| p2dist x < -const(size.ground.back) {
+	changeState{value: 101}
+}
+
+#----- STOP -----
+
+#============================================================
+# State 101
+#============================================================
+[StateDef 101;
+	type: S;
+	physics: S;
+	moveType: I;
+	anim: 101;
+	ctrl: 0;
+	sprPriority: 1;
+]
+
+if !time {
+	# Sound
+	playSnd{value: 0, 101}
+	# Dust
+	explod{
+		anim: 8103;
+		sprPriority: 3;
+		posType: p1;
+		pos: 0, 0;
+		scale: 0.5, 0.5;
+		pausemovetime: -1;
+		supermovetime: -1;
+		ownpal: 1;
+	}
+}
+
+# Jump
+if !AIlevel
+&& command = "holdup" {
+	changeState{value: 40}
+}
+
+# End
+if !animTime {
+	changeState{value: ifelse(command = "holddown", 10, 0); ctrl: 1}
+}
+
+#======================<DASH>===========================
+
+#============================================================
+# State 102
+#============================================================
+[StateDef 102;
+	type: S;
+	physics: N;
+	moveType: I;
+	anim: 102;
+	ctrl: 0;
+	sprPriority: 1;
+]
+
+# Run
+if !time {
+	varSet{sysv: 1; value: 1}
+}
+
+# Run
+if time <= 5 {
+	if (!AIlevel
+	&& command != "holdfwd")
+	|| (AIlevel && p2BodyDist x < 120) {
+		varSet{sysv: 1; value: 0}
+	}
+}
+
+# Run
+if time = 5 && sysvar(1) {
+	changeState{value: 100}
+}
+
+# Freeze
+if time <= 1
+|| (time < 5
+&& sysvar(1) = 1) {
+	changeAnim{value: 102; elem: 1}
+}
+
+if animElem = 2 {
+	# Vel
+	velSet{x: 6.667}
+	# Sound
+	playSnd{value: 0, 102}
+	# Dust
+	helper{
+		helpertype: normal;
+		stateno: 8102;
+		id: 8100;
+		name: "Dash Dust";
+		posType: p1;
+		pausemovetime: 255;
+		supermovetime: 255;
+		ownpal: 1;
+	}
+}
+
+# End
+if !animTime {
+	changeState{value: 103}
+}
+
+#----- STOP -----
+
+#============================================================
+# State 103
+#============================================================
+[StateDef 103;
+	type: S;
+	physics: S;
+	ctrl: 1;
+	anim: 103;
+	velSet: 0, 0;
+]
+
+if !time {
+	# Sound
+	playSnd{value: 0, 103}
+	# Dust
+	explod{
+		anim: 8104;
+		sprPriority: -3;
+		posType: p1;
+		scale: 0.5, 0.5;
+		pausemovetime: -1;
+		supermovetime: -1;
+		ownpal: 1;
+	}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#========================<BACK DASH>==========================
+
+#============================================================
+# State 105
+#============================================================
+[StateDef 105;
+	type: A;
+	physics: N;
+	moveType: I;
+	velSet: 0, 0;
+	anim: 105;
+	ctrl: 0;
+	sprPriority: 1;
+]
+
+if animElem = 2 {
+	# Sound
+	playSnd{value: 0, 105}
+	# Dust
+	helper{
+		helpertype: normal;
+		stateno: 8102;
+		id: 8100;
+		name: "Dash Dust";
+		posType: p1;
+		facing: -1;
+		pausemovetime: 255;
+		supermovetime: 255;
+		ownpal: 1;
+	}
+}
+
+# Accel
+if animElemTime(2) >= 0 {
+	veladd{y: 0.853}
+}
+
+# Vel
+if animElem = 2 {
+	velSet{x: const(velocity.run.back.x); y: const(velocity.run.back.y)}
+}
+
+# Land
+if vel y > 0
+&& pos y > -vel y {
+	changeState{value: 106}
+}
+
+#----- LAND -----
+
+#============================================================
+# State 106
+#============================================================
+[StateDef 106;
+	type: S;
+	physics: S;
+	ctrl: 0;
+	anim: 106;
+	velSet: 0, 0;
+]
+
+# Pos
+posSet{y: 0}
+
+if !time {
+	# Sound
+	playSnd{value: 0, 106}
+	# Dust
+	explod{
+		anim: 8104;
+		sprPriority: -3;
+		posType: p1;
+		scale: 0.5, 0.5;
+		pausemovetime: -1;
+		supermovetime: -1;
+		ownpal: 1;
+	}
+}
+
+# Ctrl
+if time >= 2 {
+	ctrlset{value: 1}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#====================<DODGE>====================
+
+#============================================================
+# State 700
+#============================================================
+[StateDef 700;
+	type: S;
+	physics: S;
+	moveType: I;
+	anim: 700;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: -2;
+]
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Sound
+if animElem = 1 {
+	playSnd{value: 4, 2; channel: 0}
+	playSnd{value: 1, 3}
+}
+
+# Push
+playerPush{value: 0}
+
+# HB
+if animTime != 0 {
+	hitBy{value: SCA, AT; time: 1}
+}
+
+# Attack
+if !AIlevel
+&& time = [15, 25]
+&& (command = "a" || command = "b" || command = "c" || command = "x" || command = "y" || command = "z") {
+	changeState{value: ifelse((command = "a" || command = "b" || command = "c"), 250, 211)}
+}
+
+# Attack
+if AIlevel
+&& time = [15, 25]
+&& !inguarddist
+&& p2dist y >= -60
+&& abs(map(truebodydistx)) < 70 {
+	changeState{value: ifelse(abs(map(truebodydistx)) < 35, 211, 250)}
+}
+
+# AI Guard
+if AIlevel
+&& animTime = [-10, -1]
+&& facing = 1 {
+	assertInput{flag: L}
+}
+
+# AI Guard
+if AIlevel
+&& animTime = [-10, -1]
+&& facing = -1 {
+	assertInput{flag: R}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#====================<ROLL>====================
+
+#----- Forward -----
+#============================================================
+# State 710
+#============================================================
+[StateDef 710;
+	type: S;
+	physics: N;
+	moveType: I;
+	anim: 710;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 1;
+]
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+if animElemTime(8) < 0 {
+	# HB
+	hitBy{value: SCA, AT; time: 1}
+	# Push
+	playerPush{value: 0}
+}
+
+if animElem = 2 {
+	# Sound
+	playSnd{value: 4, ifelse(random < 500, 2, 4); channel: 0}
+	# Sound
+	playSnd{value: 0, 102}
+	# Vel
+	velSet{x: 7.0}
+}
+
+# Vel
+if animElem = 7 {
+	velSet{x: 0}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#----- Backward -----
+
+#============================================================
+# State 715
+#============================================================
+[StateDef 715;
+	type: S;
+	physics: N;
+	moveType: I;
+	anim: 715;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 1;
+]
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+if animElemTime(8) < 0 {
+	# HB
+	hitBy{value: SCA, AT; time: 1}
+	# Push
+	playerPush{value: 0}
+}
+
+if animElem = 2 {
+	# Sound
+	playSnd{value: 4, ifelse(random < 500, 2, 4); channel: 0}
+	# Sound
+	playSnd{value: 0, 102}
+	# Vel
+	velSet{x: -4.42}
+}
+
+# Vel
+if animElem = 7 {
+	velSet{x: 0}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#==========<POWER CHARGE>==========
+
+#============================================================
+# State 730
+#============================================================
+[StateDef 730;
+	type: S;
+	physics: S;
+	moveType: I;
+	anim: 730;
+	velSet: 0, 0;
+	ctrl: 0;
+]
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Power
+powerAdd{value: 4 + ifelse(time < 60, 0, (time - 60) / 15)}
+
+# Sound
+if time = 8 {
+	playSnd{value: 4, 3; channel: 0}
+}
+
+# Flash
+palFx{time: 1; add: 75 + ceil(sin(time / 6.0 * pi) * 75), 25 + ceil(sin(time / 6.0 * pi) * 25), 0}
+
+# FX
+if !numHelper(8330) {
+	helper{
+		helpertype: normal;
+		stateno: 8330;
+		id: 8330;
+		name: "Power Charge";
+		posType: p1;
+		pausemovetime: 65535;
+		supermovetime: 65535;
+		ownpal: 1;
+	}
+}
+
+# FX
+if !numHelper(8332) {
+	helper{
+		helpertype: normal;
+		stateno: 8332;
+		id: 8332;
+		name: "Particles";
+		posType: p1;
+		pausemovetime: 65535;
+		supermovetime: 65535;
+		ownpal: 1;
+	}
+}
+
+# End
+if time >= 24 {
+	if (power >= const(data.power) || power >= powerMax || roundState != 2)
+	|| (!AIlevel
+	&& (command != "/b" || command != "/y"))
+	|| (AIlevel
+	&& (inguarddist || p2BodyDist x <= 120))
+	|| (AIlevel
+	&& p2moveType = A
+	&& (p2stateno = [3000, 4999] || (p2, vel x * p2, facing * facing) < -1)) {
+		changeState{value: 731}
+	}
+}
+
+#----- END -----
+
+#============================================================
+# State 731
+#============================================================
+[StateDef 731;
+	type: S;
+	physics: S;
+	moveType: I;
+	anim: 731;
+	velSet: 0, 0;
+	ctrl: 0;
+]
+
+# Sound
+if !time {
+	stopsnd{channel: 0}
+}
+
+# Sound
+if !time
+&& power >= const(data.power) {
+	playSnd{value: 6, 9; channel: 0}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#====================<GUARD CANCEL>====================
+
+#============================================================
+# State 750
+#============================================================
+[StateDef 750;
+	type: S;
+	physics: S;
+	moveType: I;
+	anim: 750;
+	velSet: 0, 0;
+	ctrl: 0;
+	sprPriority: 2;
+	powerAdd: -1000;
+	facep2: 1;
+]
+
+# Strength
+ignoreHitPause if !time
+&& !AIlevel {
+	mapSet{
+		map: "strength";
+		value: ifelse((command = "counter_a" + command = "counter_b" + command = "counter_c") >= 2, 1, 0);
+	}
+}
+
+# Strength AI
+ignoreHitPause if !time
+&& AIlevel {
+	mapSet{
+		map: "strength";
+		value: ifelse((p2stateType = A), 0, ifelse((p2stateType = C), 1, ifelse(random < 500, 0, 1)));
+	}
+}
+
+# NHB
+notHitBy{value: SCA; time: 1}
+# Freeze
+posfreeze{value: 1}
+
+if !time {
+	# Sound
+	playSnd{value: 4, 2; channel: 0}
+	# Flash
+	palFx{add: 255, 255, 255; time: 5}
+	# Super Pause FX
+	helper{
+		helpertype: normal;
+		stateno: 8350;
+		id: 8350;
+		name: "Zero Counter";
+		posType: p1;
+		pos: ceil(42 * const(size.xscale)), ceil(-71 * const(size.yscale));
+		supermovetime: 255;
+		ownpal: 1;
+	}
+	# Super Pause
+	superpause{
+		time: 10;
+		movetime: 10;
+		p2defmul: 1;
+		anim: -1;
+		sound: s0, 750;
+		darken: 0;
+	}
+	# Guard Points
+	guardpointsadd{value: -min((guardpoints - 1), 300)}
+}
+
+# End
+if time >= 15 {
+	changeState{value: ifelse(map(strength) = 1, 2910, 2900)}
+}
+
+#====================<PARRY>====================
+
+#----- STANDING -----
+#============================================================
+# State 760
+#============================================================
+[StateDef 760;
+	type: S;
+	physics: S;
+	moveType: I;
+	anim: 760;
+	velSet: 0, 0;
+	ctrl: 0;
+	sprPriority: 2;
+	powerAdd: 0;
+	facep2: 1;
+]
+
+# HB
+hitBy{value: SCA, AT; time: 1}
+
+# Check Parried Helper
+if !time {
+	mapSet{map: "parry_helper_ID"; value: 0}
+	if getHitVar(playerID)
+	&& playerIDexist(getHitVar(playerID))
+	&& playerID(getHitVar(playerID)), isHelper {
+		mapSet{map: "parry_helper_ID"; value: getHitVar(playerID)}
+	}
+}
+
+# Freeze Parried Helper
+if playerIDexist(map(parry_helper_ID))
+&& playerID(map(parry_helper_ID)), moveType = A
+&& playerID(map(parry_helper_ID)), hitpausetime = 0 {
+	posadd{
+		redirectid: map(parry_helper_ID);
+		x: -1 * playerID(map(parry_helper_ID)), vel x;
+		y: -1 * playerID(map(parry_helper_ID)), vel y;
+	}
+}
+
+# Consecutive Parries
+if !time
+&& map(parry_nowalk) > 0 {
+	posadd{x: -8}
+}
+
+# Freeze
+posfreeze{value: 1}
+# No walking
+mapSet{map: "parry_nowalk"; value: 4}
+
+if !time {
+	# Sound
+	playSnd{value: 4, 2; channel: 0}
+	# Sound
+	playSnd{value: 0, 760}
+	# Flash
+	palFx{add: 0, 64, 255; sinadd: 0, -64, -255, 60; time: 15}
+	# FX
+	explod{
+		anim: 8360;
+		sprPriority: 5;
+		posType: p1;
+		pos: ceil(42 * const(size.xscale)), ceil(-71 * const(size.yscale));
+		pausemovetime: -1;
+		supermovetime: -1;
+		scale: 0.5, 0.5;
+		ownpal: 1;
+	}
+	# Shake
+	envshake{time: 1; ampl: 0}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#----- CROUCHING -----
+
+#============================================================
+# State 761
+#============================================================
+[StateDef 761;
+	type: C;
+	physics: C;
+	moveType: I;
+	anim: 761;
+	velSet: 0, 0;
+	ctrl: 0;
+	sprPriority: 2;
+	powerAdd: 0;
+	facep2: 1;
+]
+
+# HB
+hitBy{value: SCA, AT; time: 1}
+
+# Check Parried Helper
+if !time {
+	mapSet{map: "parry_helper_ID"; value: 0}
+	if getHitVar(playerID)
+	&& playerIDexist(getHitVar(playerID))
+	&& playerID(getHitVar(playerID)), isHelper {
+		mapSet{map: "parry_helper_ID"; value: getHitVar(playerID)}
+	}
+}
+
+# Freeze Parried Helper
+if playerIDexist(map(parry_helper_ID))
+&& playerID(map(parry_helper_ID)), moveType = A
+&& playerID(map(parry_helper_ID)), hitpausetime = 0 {
+	posadd{
+		redirectid: map(parry_helper_ID);
+		x: -1 * playerID(map(parry_helper_ID)), vel x;
+		y: -1 * playerID(map(parry_helper_ID)), vel y;
+	}
+}
+
+# Freeze
+posfreeze{value: 1}
+# No walking
+mapSet{map: "parry_nowalk"; value: 4}
+
+if !time {
+	# Sound
+	playSnd{value: 4, 2; channel: 0}
+	# Sound
+	playSnd{value: 0, 760}
+	# Flash
+	palFx{add: 0, 64, 255; sinadd: 0, -64, -255, 60; time: 15}
+	# FX
+	explod{
+		anim: 8360;
+		sprPriority: 5;
+		posType: p1;
+		pos: ceil(7 * const(size.xscale)), ceil(-48 * const(size.yscale));
+		pausemovetime: -1;
+		supermovetime: -1;
+		scale: 0.5, 0.5;
+		ownpal: 1;
+	}
+	# Shake
+	envshake{time: 1; ampl: 0}
+}
+
+# End
+if !animTime {
+	changeState{value: 11; ctrl: 1}
+}
+
+#----- JUMPING -----
+
+#============================================================
+# State 762
+#============================================================
+[StateDef 762;
+	type: A;
+	physics: N;
+	moveType: I;
+	anim: 762;
+	ctrl: 0;
+	sprPriority: 2;
+	powerAdd: 0;
+	facep2: 1;
+]
+
+# HB
+hitBy{value: SCA, AT; time: 1}
+
+# Check Parried Helper
+if !time {
+	mapSet{map: "parry_helper_ID"; value: 0}
+	if getHitVar(playerID)
+	&& playerIDexist(getHitVar(playerID))
+	&& playerID(getHitVar(playerID)), isHelper {
+		mapSet{map: "parry_helper_ID"; value: getHitVar(playerID)}
+	}
+}
+
+# Freeze Parried Helper
+if playerIDexist(map(parry_helper_ID))
+&& playerID(map(parry_helper_ID)), moveType = A
+&& playerID(map(parry_helper_ID)), hitpausetime = 0 {
+	posadd{
+		redirectid: map(parry_helper_ID);
+		x: -1 * playerID(map(parry_helper_ID)), vel x;
+		y: -1 * playerID(map(parry_helper_ID)), vel y;
+	}
+}
+
+# Freeze
+posfreeze{value: 1}
+
+if !time {
+	# Sound
+	playSnd{value: 4, 2; channel: 0}
+	# Sound
+	playSnd{value: 0, 760}
+	# Flash
+	palFx{add: 0, 64, 255; sinadd: 0, -64, -255, 60; time: 15}
+	# FX
+	explod{
+		anim: 8360;
+		sprPriority: 5;
+		posType: p1;
+		pos: ceil(21 * const(size.xscale)), ceil(-84 * const(size.yscale));
+		pausemovetime: -1;
+		supermovetime: -1;
+		scale: 0.5, 0.5;
+		ownpal: 1;
+	}
+	# Shake
+	envshake{time: 1; ampl: 0}
+}
+
+# End
+if !animTime {
+	changeState{value: 763; ctrl: 1}
+}
+
+#============================================================
+# State 763
+#============================================================
+
+[StateDef 763;
+	type: A;
+	physics: N;
+	moveType: I;
+	anim: 763;
+	ctrl: 1;
+]
+
+# Vel
+if !time {
+	velSet{x: vel x; y: ifelse(vel y < -2.5, vel y, -2.5)}
+}
+
+# Accel
+if time > 0 {
+	gravity{}
+}
+
+# Land
+if vel y > 0
+&& pos y > -vel y {
+	changeState{value: 52}
+}
+
+#----- HELPER -----
+
+#============================================================
+# State 765
+#============================================================
+[StateDef 765;
+	type: A;
+	physics: N;
+	moveType: I;
+	anim: ifelse(root, stateType = C, 766, ifelse(root, stateType = A, 767, 765));
+	velSet: 0, 0;
+	ctrl: 0;
+]
+
+# NHB
+notHitBy{value: SCA}
+# Bind
+bindToRoot{time: -1}
+
+# Anim
+if !time {
+	if (!(root, AIlevel)
+	&& root, command = "D")
+	|| (root, AIlevel
+	&& ((root, stateType != A) && p2stateType = C)) {
+		changeAnim{value: 766}
+	}
+}
+
+# Anim
+if !time {
+	if (!(root, AIlevel)
+	&& root, command = "F")
+	|| (root, AIlevel
+	&& anim != 766) {
+		changeAnim{value: ifelse((root, stateType = A), 767, 765)}
+	}
+}
+
+# Anim
+if anim = 765 || anim = 767 {
+	changeAnim{value: ifelse((root, stateType = A), 767, 765)}
+}
+
+# Disable
+if time >= ifelse((root, stateType = A), 8, 10)
+|| facing != (root, facing)
+|| (!(root, ctrl)
+&& root, stateno != [760, 762]
+&& root, stateno != 5120)
+|| (root, stateno = [120, 155]
+&& root, stateno != 140) {
+	varSet{v: 0; value: 1}
+}
+
+# Disable
+if !var(0)
+&& !(root, AIlevel) {
+	if (root, p2dist x >= 0
+	&& root, command = "holdback")
+	|| (root, p2dist x < 0
+	&& root, command = "holdfwd")
+	|| (time < 5
+	&& root, p2dist x >= 0
+	&& (root, command = "holdfwd" + root, command = "holddown") > 1)
+	|| (time < 5
+	&& root, p2dist x < 0
+	&& (root, command = "holdback" + root, command = "holddown") > 1)
+	|| (time >= 5
+	&& root, p2dist x >= 0
+	&& (root, command = "holdfwd" || root, command = "holddown"))
+	|| (time >= 5
+	&& root, p2dist x < 0
+	&& (root, command = "holdback" || root, command = "holddown"))
+	|| (time >= 1
+	&& (anim = 765 || anim = 767)
+	&& root, command = "D")
+	|| (time >= 1
+	&& anim = 766
+	&& ifelse(root, p2dist x < 0, root, command = "B", root, command = "F")) {
+		varSet{v: 0; value: 1}
+	}
+}
+
+# Disable
+if var(0) = 1 {
+	changeAnim{value: 9999}
+}
+
+# Standing / Air
+if !var(0)
+&& (anim = 765 || anim = 767)
+&& root, hitbyattr(SCA, AA, AP) {
+	reversalDef{
+		reversal.attr: SCA, AA;
+		p1stateno: 766;
+		pausetime: 0, 15;
+		sparkno: -1;
+		numhits: 0;
+	}
+}
+
+# Crouching
+if !var(0)
+&& anim = 766
+&& root, hitbyattr(SC, AA, AP) { # No air
+	reversalDef{
+		reversal.attr: SC, AA;
+		p1stateno: 766;
+		pausetime: 0, 15;
+		sparkno: -1;
+		numhits: 0;
+	}
+}
+
+# Disable
+if var(0) = 1 {
+	reversalDef{
+		reversal.attr: ;
+		pausetime: 0, 0;
+		sparkno: -1;
+		numhits: 0;
+	}
+}
+
+# End
+if time >= 23
+|| root, moveType != I
+|| (root, ctrl = 0
+&& (root, stateno != [760, 762] && root, stateno != 5120))
+|| (root, stateno = [760, 762]
+&& root, time <= 1) {
+	destroySelf{}
+}
+
+#----- Success -----
+
+#============================================================
+# State 766
+#============================================================
+[StateDef 766;
+	moveType: I;
+	ctrl: 0;
+]
+
+# Disable
+varSet{v: 0; value: 1}
+
+# End
+if root, stateno = [760, 762]
+|| time >= 2 {
+	destroySelf{}
+}
+
+#====================<CUSTOM COMBO>====================
+
+#----- GROUND -----
+#============================================================
+# State 900
+#============================================================
+[StateDef 900;
+	type: S;
+	physics: S;
+	moveType: A;
+	anim: 900;
+	velSet: 0, 0;
+	ctrl: 0;
+	sprPriority: 2;
+	powerAdd: -2000;
+]
+
+# NHB
+notHitBy{value: SCA; time: 8}
+# Freeze
+posfreeze{value: 1}
+
+# Var
+if time >= 4 {
+	mapSet{map: "customcombo"; value: 300}
+}
+
+if time = 4 {
+	# Sound
+	playSnd{value: 6, 1; channel: 0}
+	# Super Pause FX
+	helper{
+		helpertype: normal;
+		stateno: 8400;
+		id: 8400;
+		name: "Custom Combo Pause";
+		posType: p1;
+		pos: 19, -44;
+		supermovetime: 255;
+		size.xscale: 1;
+		size.yscale: 1;
+		ownpal: 1;
+	}
+	# Super Pause
+	superpause{
+		time: 30;
+		movetime: 30;
+		anim: -1;
+		sound: s0, 900;
+		p2defmul: 1;
+		darken: 0;
+	}
+}
+
+if !animTime {
+	# Afterimage
+	afterimage{
+		time: 2;
+		timegap: 1;
+		framegap: 4;
+		length: 13;
+		palbright: 0, 0, 0;
+		palcontrast: 64, 128, 192;
+		palpostbright: 0, 0, 0;
+		paladd: 0, 0, 0;
+		palmul: 0.75, 0.75, 0.75;
+		trans: add1;
+	}
+	# End
+	changeState{value: 0; ctrl: 1}
+}
+
+#----- AIR -----
+
+#============================================================
+# State 905
+#============================================================
+[StateDef 905;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 905;
+	ctrl: 0;
+	sprPriority: 2;
+	powerAdd: -2000;
+]
+
+# NHB
+notHitBy{value: SCA; time: 8}
+
+# Var
+if time >= 4 {
+	mapSet{map: "customcombo"; value: 300}
+}
+
+if time = 4 {
+	# Sound
+	playSnd{value: 6, 1; channel: 0}
+	# Super Pause FX
+	helper{
+		helpertype: normal;
+		stateno: 8400;
+		id: 8400;
+		name: "Custom Combo Pause";
+		posType: p1;
+		pos: -17, -71;
+		supermovetime: 255;
+		size.xscale: 1;
+		size.yscale: 1;
+		ownpal: 1;
+	}
+	# Super Pause
+	superpause{
+		time: 30;
+		movetime: 30;
+		anim: -1;
+		sound: s0, 900;
+		p2defmul: 1;
+		darken: 0;
+	}
+}
+
+if !animTime {
+	# Afterimage
+	afterimage{
+		time: 2;
+		timegap: 1;
+		framegap: 4;
+		length: 13;
+		palbright: 0, 0, 0;
+		palcontrast: 64, 128, 192;
+		palpostbright: 0, 0, 0;
+		paladd: 0, 0, 0;
+		palmul: 0.75, 0.75, 0.75;
+		trans: add1;
+	}
+	# End
+	changeState{value: 906; ctrl: 1}
+}
+
+# Freeze
+posfreeze{value: 1}
+
+#============================================================
+# State 906
+#============================================================
+
+[StateDef 906;
+	type: A;
+	physics: N;
+	moveType: I;
+	anim: 906;
+	ctrl: 1;
+]
+
+# Accel
+gravity{}
+
+# Land
+if vel y > 0
+&& pos y > -vel y {
+	changeState{value: 52}
+}
+
+#==========<FALL RECOVERY>==========
+
+#============================================================
+# State 5200
+#============================================================
+[StateDef 5200;
+	type: A;
+	physics: N;
+	moveType: H;
+]
+
+# Anim
+if anim = 5035
+&& !animTime {
+	changeAnim{value: 5050}
+}
+
+# Accel
+if time > 0 {
+	veladd{y: max(0.35, getHitVar(yaccel))}
+}
+
+# End
+if vel y > 0
+&& pos y >= const(movement.air.gethit.groundrecover.groundlevel) {
+	selfState{value: 5201}
+}
+
+#============================================================
+# State 5201
+#============================================================
+
+[StateDef 5201;
+	type: S;
+	physics: N;
+	moveType: I;
+	anim: 5200;
+	ctrl: 0;
+	facep2: 1;
+]
+
+# Pos
+posSet{y: 0}
+
+# Vel
+if !time {
+	velSet{x: -8; y: 0}
+}
+
+# Vel
+velmul{x: 0.9}
+
+if !time {
+	# Sound
+	playSnd{value: 4, 2; channel: 0}
+	# Sound
+	playSnd{value: 0, 5200}
+	# Flash
+	palFx{add: 255, 255, 255; sinadd: -255, -255, -255, 20; time: 5}
+	# FX
+	explod{
+		id: 8200;
+		anim: 8200;
+		posType: p1;
+		pos: 0, ceil(-18 * const(size.yscale));
+		pausemovetime: -1;
+		supermovetime: -1;
+		ownpal: 1;
+		ontop: 1;
+	}
+}
+
+# NHB
+notHitBy{value: SCA; time: 1}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#----- AIR -----
+
+#============================================================
+# State 5210
+#============================================================
+[StateDef 5210;
+	type: A;
+	physics: N;
+	moveType: I;
+	anim: 5210;
+	ctrl: 0;
+]
+
+# Accel
+veladd{y: const(movement.air.gethit.airrecover.yaccel)}
+
+# Vel
+if !time {
+	velmul{
+		x: const(velocity.air.gethit.airrecover.mul.x);
+		y: const(velocity.air.gethit.airrecover.mul.y);
+	}
+	veladd{
+		x: const(velocity.air.gethit.airrecover.add.x);
+		y: const(velocity.air.gethit.airrecover.add.y);
+	}
+}
+
+# Up
+if !time
+&& command = "holdup" {
+	veladd{y: const(velocity.air.gethit.airrecover.up)}
+}
+
+# Down
+if !time
+&& command = "holddown" {
+	veladd{y: const(velocity.air.gethit.airrecover.down)}
+}
+
+# Forward
+if !time
+&& command = "holdfwd" {
+	veladd{x: const(velocity.air.gethit.airrecover.fwd)}
+}
+
+# Back
+if !time
+&& command = "holdback" {
+	veladd{x: const(velocity.air.gethit.airrecover.back)}
+}
+
+# Turn
+if !time
+&& p2dist x < 0 {
+	turn{}
+}
+
+if !time {
+	# Sound
+	playSnd{value: 4, 2; channel: 0}
+	# Sound
+	playSnd{value: 0, 5200}
+	# Flash
+	palFx{add: 255, 255, 255; sinadd: -255, -255, -255, 20; time: 5}
+	# FX
+	explod{
+		id: 8200;
+		anim: 8200;
+		posType: p1;
+		pos: 0, ceil(-66 * const(size.yscale));
+		pausemovetime: -1;
+		supermovetime: -1;
+		ownpal: 1;
+		ontop: 1;
+	}
+}
+
+# NHB
+if time < 14 {
+	notHitBy{value: SCA; time: 1}
+}
+
+# Ctrl
+if time >= 14 {
+	ctrlset{value: 1}
+}
+
+# Land
+if vel y > 0
+&& pos y > -vel y {
+	changeState{value: 52}
+}
+
+#========================<GUARD>========================
+
+#----- START -----
+#============================================================
+# State 120
+#============================================================
+[StateDef 120;
+	type: U;
+	physics: U;
+]
+
+# Do or do not
+assertSpecial{flag: nostandguard; flag2: nocrouchguard; flag3: noairguard}
+
+# AI Tranquilizer
+if AIlevel {
+	assertSpecial{flag: nohardcodedkeys}
+}
+
+# Type
+if !time
+&& stateType = S {
+	stateTypeSet{physics: S}
+}
+
+# Type
+if !time
+&& stateType = C {
+	stateTypeSet{physics: C}
+}
+
+# Type
+if !time
+&& stateType = A {
+	stateTypeSet{physics: A}
+}
+
+# Vel
+if !time
+&& stateType != A {
+	velSet{x: 0; y: 0}
+}
+
+# High to Low
+if stateType = S {
+	if (!AIlevel
+	&& command = "holddown")
+	|| (AIlevel
+	&& !map(ai_blockhigh)) {
+		stateTypeSet{stateType: C; physics: C}
+	}
+}
+
+# Low to High
+if stateType = C {
+	if (!AIlevel
+	&& command != "holddown")
+	|| (AIlevel
+	&& map(ai_blockhigh)) {
+		stateTypeSet{stateType: S; physics: S}
+	}
+}
+
+# Anim
+if !time {
+	changeAnim{value: 120 + (stateType = C) + (stateType = A) * 2}
+}
+
+# End
+if !animTime {
+	changeState{value: 130 + (stateType = C) + (stateType = A) * 2}
+}
+
+# Stop Guarding
+if stateType != A {
+	if !inguarddist
+	|| (!AIlevel
+	&& p2dist x >= 0
+	&& (command != "holdback" || command = "holdfwd"))
+	|| (!AIlevel
+	&& p2dist x < 0
+	&& (command != "holdfwd" || command = "holdback"))
+	|| ((AIlevel && numEnemy)
+	&& p2, hitdefattr = SCA, AT) {
+		changeState{value: 140}
+	}
+}
+
+# No Walking
+if ctrl {
+	if (p2dist x >= 0
+	&& command != "holdfwd")
+	|| (p2dist x < 0
+	&& command != "holdback") {
+		assertSpecial{flag: nowalk}
+	}
+}
+
+#----- STAND GUARD (Guarding) -----
+
+#============================================================
+# State 130
+#============================================================
+[StateDef 130;
+	type: S;
+	physics: S;
+	velSet: ifelse(prevStateNo = 132 && abs(vel x) < 5, 0, vel x), 0;
+]
+
+# Do or do not
+assertSpecial{flag: nostandguard; flag2: nocrouchguard}
+
+# AI Tranquilizer
+if AIlevel {
+	assertSpecial{flag: nohardcodedkeys}
+}
+
+# Anim
+if anim != 130 {
+	changeAnim{value: 130}
+}
+
+# AI fix
+if AIlevel
+&& numEnemy
+&& (time >= 120 || p2, time >= 60)
+&& random < 17 {
+	changeState{value: 40}
+}
+
+if !time
+&& (prevStateNo = 132 || (prevStateNo = [154, 155])) {
+	# Sound
+	playSnd{value: 0, 52}
+	# Dust
+	explod{
+		anim: 8104;
+		sprPriority: -3;
+		posType: p1;
+		scale: 0.5, 0.5;
+		pausemovetime: -1;
+		supermovetime: -1;
+		ownpal: 1;
+	}
+}
+
+# High to Low
+if (!AIlevel
+&& command = "holddown")
+|| (AIlevel
+&& !map(ai_blockhigh)) {
+	changeState{value: 131}
+}
+
+# Stop Guarding
+if !inguarddist
+|| (!AIlevel
+&& p2dist x >= 0
+&& (command != "holdback" || command = "holdfwd"))
+|| (!AIlevel
+&& p2dist x < 0
+&& (command != "holdfwd" || command = "holdback"))
+|| ((AIlevel && numEnemy)
+&& p2, hitdefattr = SCA, AT) {
+	changeState{value: 140}
+}
+
+# No Walking
+if ctrl {
+	if (p2dist x >= 0
+	&& command != "holdfwd")
+	|| (p2dist x < 0
+	&& command != "holdback") {
+		assertSpecial{flag: nowalk}
+	}
+}
+
+#----- CROUCH GUARD (Guarding) -----
+
+#============================================================
+# State 131
+#============================================================
+[StateDef 131;
+	type: C;
+	physics: C;
+	velSet: ifelse(prevStateNo = 132 && abs(vel x) < 5, 0, vel x), 0;
+]
+
+# Do or do not
+assertSpecial{flag: nostandguard; flag2: nocrouchguard}
+
+# AI Tranquilizer
+if AIlevel {
+	assertSpecial{flag: nohardcodedkeys}
+}
+
+# Anim
+if anim != 131 {
+	changeAnim{value: 131}
+}
+
+# Low to High
+if (!AIlevel
+&& command != "holddown")
+|| (AIlevel
+&& map(ai_blockhigh)) {
+	changeState{value: 130}
+}
+
+# AI fix
+if AIlevel
+&& numEnemy
+&& (time >= 120 || p2, time >= 60)
+&& random < 17 {
+	changeState{value: 40}
+}
+
+# Stop Guarding
+if !inguarddist
+|| (!AIlevel
+&& p2dist x >= 0
+&& (command != "holdback" || command = "holdfwd"))
+|| (!AIlevel
+&& p2dist x < 0
+&& (command != "holdfwd" || command = "holdback"))
+|| ((AIlevel && numEnemy)
+&& p2, hitdefattr = SCA, AT) {
+	changeState{value: 140}
+}
+
+#----- AIR GUARD (Guarding) -----
+
+#============================================================
+# State 132
+#============================================================
+[StateDef 132;
+	type: A;
+	physics: N;
+]
+
+# Do or do not
+assertSpecial{flag: noairguard}
+
+# AI Tranquilizer
+if AIlevel {
+	assertSpecial{flag: nohardcodedkeys}
+}
+
+# Anim
+if anim != 132 {
+	changeAnim{value: 132}
+}
+
+# Accel
+veladd{y: const(movement.yaccel)}
+# Var
+varSet{sysv: 0; value: vel y > 0 && (pos y > -vel y)}
+
+if sysvar(0) {
+	# Vel
+	velSet{y: 0}
+	# Pos
+	posSet{y: 0}
+}
+
+# End
+if sysvar(0) && inguarddist {
+	if (!AIlevel
+	&& ifelse(p2dist x < 0, command = "holdfwd", command = "holdback"))
+	|| AIlevel {
+		changeState{value: 130}
+	}
+}
+
+# End
+if sysvar(0) {
+	changeState{value: 52}
+}
+
+#----- GUARD (End) -----
+
+#============================================================
+# State 140
+#============================================================
+[StateDef 140;
+	type: U;
+	physics: U;
+	ctrl: 1;
+]
+
+# Type
+if !time
+&& stateType = S {
+	stateTypeSet{physics: S}
+}
+
+# Type
+if !time
+&& stateType = C {
+	stateTypeSet{physics: C}
+}
+
+# Type
+if !time
+&& stateType = A {
+	stateTypeSet{physics: A}
+}
+
+# High to Low
+if stateType = S {
+	if (!AIlevel
+	&& command = "holddown")
+	|| (AIlevel
+	&& !map(ai_blockhigh)) {
+		stateTypeSet{stateType: C; physics: C}
+	}
+}
+
+# Low to High
+if stateType = C {
+	if (!AIlevel
+	&& command != "holddown")
+	|| (AIlevel
+	&& map(ai_blockhigh)) {
+		stateTypeSet{stateType: S; physics: S}
+	}
+}
+
+# Anim
+if !time {
+	changeAnim{value: 140 + (stateType = C) + (stateType = A) * 2}
+}
+
+# No Walking
+if ctrl {
+	if (p2dist x >= 0
+	&& command != "holdfwd")
+	|| (p2dist x < 0
+	&& command != "holdback") {
+		assertSpecial{flag: nowalk}
+	}
+}
+
+# End
+if !animTime {
+	changeState{value: (stateType = C) * 11 + (stateType = A) * 51}
+}
+
+#----- STAND GUARD HIT (Shaking) -----
+
+#============================================================
+# State 150
+#============================================================
+[StateDef 150;
+	type: S;
+	physics: N;
+	moveType: H;
+	velSet: 0, 0;
+]
+
+# Stop Snd
+if !time {
+	stopsnd{channel: 0}
+}
+
+# Anim
+changeAnim{value: 150}
+
+# End
+if hitshakeover {
+	changeState{
+		value: ifelse((!AIlevel && command = "holddown") || (AIlevel && !map(ai_blockhigh)), 153, 151);
+	}
+}
+
+# High to Low
+if stateType = S {
+	if (!AIlevel
+	&& command = "holddown")
+	|| (AIlevel
+	&& !map(ai_blockhigh)) {
+		stateTypeSet{stateType: C; physics: C}
+	}
+}
+
+# Low to High
+if stateType = C {
+	if (!AIlevel
+	&& command != "holddown")
+	|| (AIlevel
+	&& map(ai_blockhigh)) {
+		stateTypeSet{stateType: S; physics: S}
+	}
+}
+
+# Rumble
+if !time {
+	forcefeedback{waveform: square; time: max(4, getHitVar(hitshaketime) / 2)}
+}
+
+#----- STAND GUARD HIT 2 (Knocked back) -----
+
+#============================================================
+# State 151
+#============================================================
+[StateDef 151;
+	type: S;
+	physics: S;
+	moveType: H;
+	anim: 130;
+]
+
+# Vel
+if !time {
+	hitvelSet{x: 1}
+}
+
+# Vel
+if time = getHitVar(slidetime)
+|| hitover {
+	velSet{x: 0}
+}
+
+# Ctrl
+if time = getHitVar(ctrltime) {
+	ctrlset{value: 1}
+}
+
+# High to Low
+if stateType = S {
+	if (!AIlevel
+	&& command = "holddown")
+	|| (AIlevel
+	&& !map(ai_blockhigh)) {
+		stateTypeSet{stateType: C; physics: C}
+	}
+}
+
+# Low to High
+if stateType = C {
+	if (!AIlevel
+	&& command != "holddown")
+	|| (AIlevel
+	&& map(ai_blockhigh)) {
+		stateTypeSet{stateType: S; physics: S}
+	}
+}
+
+# End
+if hitover {
+	changeState{value: 130; ctrl: 1}
+}
+
+#----- CROUCH GUARD HIT (Shaking) -----
+
+#============================================================
+# State 152
+#============================================================
+[StateDef 152;
+	type: C;
+	physics: N;
+	moveType: H;
+	velSet: 0, 0;
+]
+
+# Stop Snd
+if !time {
+	stopsnd{channel: 0}
+}
+
+# Anim
+changeAnim{value: 151}
+
+# End
+if hitshakeover {
+	changeState{
+		value: ifelse((!AIlevel && command = "holddown") || (AIlevel && !map(ai_blockhigh)), 153, 151);
+	}
+}
+
+# High to Low
+if stateType = S {
+	if (!AIlevel
+	&& command = "holddown")
+	|| (AIlevel
+	&& !map(ai_blockhigh)) {
+		stateTypeSet{stateType: C; physics: C}
+	}
+}
+
+# Low to High
+if stateType = C {
+	if (!AIlevel
+	&& command != "holddown")
+	|| (AIlevel
+	&& map(ai_blockhigh)) {
+		stateTypeSet{stateType: S; physics: S}
+	}
+}
+
+# Rumble
+if !time {
+	forcefeedback{waveform: square; time: max(4, getHitVar(hitshaketime) / 2)}
+}
+
+#----- CROUCH GUARD HIT 2 (Knocked back) -----
+
+#============================================================
+# State 153
+#============================================================
+[StateDef 153;
+	type: C;
+	physics: C;
+	moveType: H;
+	anim: 131;
+]
+
+# Vel
+if !time {
+	hitvelSet{x: 1}
+}
+
+# Vel
+if time = getHitVar(slidetime)
+|| hitover {
+	velSet{x: 0}
+}
+
+# Ctrl
+if time = getHitVar(ctrltime) {
+	ctrlset{value: 1}
+}
+
+# High to Low
+if stateType = S {
+	if (!AIlevel
+	&& command = "holddown")
+	|| (AIlevel
+	&& !map(ai_blockhigh)) {
+		stateTypeSet{stateType: C; physics: C}
+	}
+}
+
+# Low to High
+if stateType = C {
+	if (!AIlevel
+	&& command != "holddown")
+	|| (AIlevel
+	&& map(ai_blockhigh)) {
+		stateTypeSet{stateType: S; physics: S}
+	}
+}
+
+# End
+if hitover {
+	changeState{value: 131; ctrl: 1}
+}
+
+#----- AIR GUARD HIT (Shaking) -----
+
+#============================================================
+# State 154
+#============================================================
+[StateDef 154;
+	type: A;
+	physics: N;
+	moveType: H;
+	velSet: 0, 0;
+]
+
+# Stop Snd
+if !time {
+	stopsnd{channel: 0}
+}
+
+# Anim
+changeAnim{value: 152}
+
+# End
+if hitshakeover {
+	changeState{value: 155}
+}
+
+# Rumble
+if !time {
+	forcefeedback{waveform: square; time: max(4, getHitVar(hitshaketime) / 2)}
+}
+
+#----- AIR GUARD HIT 2 (Knocked away) -----
+
+#============================================================
+# State 155
+#============================================================
+[StateDef 155;
+	type: A;
+	physics: N;
+	moveType: H;
+	anim: 132;
+]
+
+# Vel
+if !time {
+	hitvelSet{x: 1; y: 1}
+}
+
+# Accel
+veladd{y: const(movement.yaccel)}
+
+# Ctrl
+if time = getHitVar(ctrltime) {
+	ctrlset{value: 1}
+}
+
+# Var
+varSet{sysv: 0; value: vel y > 0 && (pos y > -vel y)}
+
+if sysvar(0) {
+	# Vel
+	velSet{y: 0}
+	# Pos
+	posSet{y: 0}
+}
+
+# End
+if sysvar(0) && inguarddist {
+	if (!AIlevel
+	&& ifelse(p2dist x < 0, command = "holdfwd", command = "holdback"))
+	|| AIlevel {
+		changeState{value: 130}
+	}
+}
+
+# End
+if sysvar(0) {
+	changeState{value: 52}
+}
+
+#====================<LOSE>====================
+
+#============================================================
+# State 170
+#============================================================
+[StateDef 170;
+	type: S;
+	ctrl: 0;
+	anim: 170;
+	velSet: 0, 0;
+]
+
+# Wait
+if time < 300 {
+	assertSpecial{flag: roundnotover}
+}
+
+# Sound
+if animElem = 1 {
+	playSnd{value: 5000, 0; channel: 0}
+}
+
+#====================<DRAW GAME>====================
+
+#============================================================
+# State 175
+#============================================================
+[StateDef 175;
+	type: S;
+	ctrl: 0;
+	velSet: 0, 0;
+]
+
+# End
+changeState{value: 170}
+
+#====================<CONTINUE?>====================
+
+#============================================================
+# State 5500
+#============================================================
+[StateDef 5500;
+	type: S;
+	anim: 5300;
+	velSet: 0, 0;
+	ctrl: 0;
+]
+
+# Anim
+if !time {
+	changeAnim{value: 5500}
+}
+
+#====================<INITIALIZE>====================
+
+#----- Before Config -----
+#============================================================
+# State 5900
+#============================================================
+[StateDef 5900;
+	type: S;
+	anim: 9999;
+]
+
+# Var Reset
+if !roundsexisted {
+	varrangeset{value: 0}
+	varrangeset{fvalue: 0}
+}
+
+# Palette
+remappal{source: 1, 1; dest: 1, palno}
+
+# Set PalFX 2 Colors
+if palno = 2 || palno = 6 { # Blue
+	map(palfx2_r) := 0;
+	map(palfx2_g) := 128;
+	map(palfx2_b) := 256;
+} else if palno = 3 || palno = 12 { # Green
+	map(palfx2_r) := 96;
+	map(palfx2_g) := 192;
+	map(palfx2_b) := 0;
+} else if palno = 7 || palno = 8 { # Purple
+	map(palfx2_r) := 128;
+	map(palfx2_g) := 0;
+	map(palfx2_b) := 256;
+} else if palno = 11 { # Teal
+	map(palfx2_r) := 0;
+	map(palfx2_g) := 192;
+	map(palfx2_b) := 192;
+} else { # Fire (Default)
+	map(palfx2_r) := 256;
+	map(palfx2_g) := 96;
+	map(palfx2_b) := 0;
+}
+
+# End
+if time > 0 { # Wait until enemy is initialized
+	changeState{
+		value: 5901; # Config
+	}
+}
+
+#----- After Config -----
+
+#============================================================
+# State 5902
+#============================================================
+[StateDef 5902;
+	type: S;
+]
+
+# Intro VS Morrigan
+if numEnemy
+&& teamleader = playerno
+&& enemy, teamleader = enemy, playerno
+&& (roundno = 1 || !(enemy, roundsexisted)) {
+	if (enemy, name = "Morrigan Aensland" || enemy, name = "Morrigan" || enemy, name = "cvsmorrigan")
+	|| (enemy, name = "Gustavo" && enemy, authorname = "Andres Borghi")
+	|| enemy, name = "Rera" {
+		changeState{value: 6910}
+	}
+}
+
+# Intro VS Evil Chars
+if numEnemy
+&& teamleader = playerno
+&& enemy, teamleader = enemy, playerno
+&& (!roundsexisted || !(enemy, roundsexisted)) {
+	if enemy, name = "Apocalypse"
+	|| (enemy, name = "Broli" || enemy, name = "[Necromancer's] Broli")
+	|| (enemy, name = "Buu" || enemy, name = "Super Boo")
+	|| enemy, name = "Cell"
+	|| enemy, name = "Dr. Doom"
+	|| enemy, name = "Frieza"
+	|| enemy, name = "Gill"
+	|| (enemy, name = "Igniz" || enemy, name = "Igniz By Third")
+	|| enemy, name = "Jedah"
+	|| enemy, name = "Justice"
+	|| (enemy, name = "Kouryu" || enemy, name = "Kouryu By Third")
+	|| (enemy, name = "Magneto" || enemy, name = "Magneto(MC2)")
+	|| ((enemy, name = "M.Bison" && enemy, authorname = "N-Mario") || enemy, name = "[Necromancer's] M. Bison" || (enemy, name = "M. Bison" && enemy, authorname = "VK, Updated by Terry Kuo, adapted by Tenebrous"))
+	|| enemy, name = "Onslaught"
+	|| enemy, name = "Orochi"
+	|| enemy, name = "Pyron"
+	|| enemy, name = "Thanos"
+	|| ((enemy, name = "Vega" && enemy, authorname = "Phantom.of.the.Server") || enemy, name = "cvsvega" || enemy, name = "svcvega") {
+		changeState{value: 6911}
+	}
+}
+
+# Turns Intro
+if teammode = turns
+&& (!roundsexisted && roundno >= 2) {
+	changeState{value: 6900}
+}
+
+# Intro
+if roundno = 1 {
+	changeState{value: 190 + (random % 4)}
+}
+
+# End
+changeState{value: 0}
+
+#====================<INTRO 1>====================
+
+#============================================================
+# State 190
+#============================================================
+[StateDef 190;
+	type: S;
+	physics: S;
+	anim: 190;
+]
+
+# Intro
+assertSpecial{flag: intro}
+
+# Wait
+if roundState = 0 {
+	assertSpecial{flag: animfreeze}
+}
+
+# Mamahaha
+if !numHelper(10000) {
+	helper{
+		helpertype: normal;
+		stateno: 10030;
+		id: 10000;
+		name: "Mamahaha";
+		posType: p1;
+		ownpal: 1;
+	}
+}
+
+# Sound
+if animElem = 3 {
+	playSnd{value: 6, 3; channel: 0}
+}
+
+# End
+if !animTime {
+	changeState{value: 0}
+}
+
+#====================<INTRO 2>====================
+
+#============================================================
+# State 191
+#============================================================
+[StateDef 191;
+	type: S;
+	physics: S;
+	anim: 191;
+]
+
+# Intro
+assertSpecial{flag: intro}
+
+# Wait
+if roundState = 0 {
+	assertSpecial{flag: animfreeze}
+}
+
+# Mamahaha
+if !numHelper(10000) {
+	helper{
+		helpertype: normal;
+		stateno: 10000;
+		id: 10000;
+		name: "Mamahaha";
+		posType: p1;
+		pos: 0, -154;
+		ownpal: 1;
+	}
+}
+
+# Manari
+if !time
+&& !numHelper(6100) {
+	helper{
+		helpertype: normal;
+		stateno: 6100;
+		id: 6100;
+		name: "Manari";
+		posType: p1;
+		pos: -30, 0;
+		ownpal: 1;
+	}
+}
+
+# End
+if !animTime {
+	changeState{value: 0}
+}
+
+#====================<INTRO 3>====================
+
+#============================================================
+# State 192
+#============================================================
+[StateDef 192;
+	type: S;
+	physics: S;
+	anim: 192;
+]
+
+# Intro
+assertSpecial{flag: intro}
+
+# Wait
+if roundState = 0 {
+	assertSpecial{flag: animfreeze}
+}
+
+# Mamahaha
+if !numHelper(10000) {
+	helper{
+		helpertype: normal;
+		stateno: 10035;
+		id: 10000;
+		name: "Mamahaha";
+		posType: p1;
+		ownpal: 1;
+	}
+}
+
+# End
+if !animTime {
+	changeState{value: 0}
+}
+
+#====================<INTRO 4>====================
+
+#============================================================
+# State 193
+#============================================================
+[StateDef 193;
+	type: S;
+	physics: S;
+	anim: 193;
+]
+
+# Intro
+assertSpecial{flag: intro}
+
+# Wait
+if roundState = 0 {
+	assertSpecial{flag: animfreeze}
+}
+
+# Mamahaha
+if !numHelper(10000) {
+	helper{
+		helpertype: normal;
+		stateno: 10005;
+		id: 10000;
+		name: "Mamahaha";
+		posType: back;
+		pos: -320, -304;
+		ownpal: 1;
+	}
+}
+
+# Sound
+if animElem = 6 {
+	playSnd{value: 5000, 0; channel: 0}
+}
+
+# End
+if !animTime {
+	changeState{value: 0}
+}
+
+#====================<TURNS INTRO>====================
+
+#============================================================
+# State 6900
+#============================================================
+[StateDef 6900;
+	type: A;
+	anim: 6900;
+	velSet: 0, 0;
+	ctrl: 0;
+]
+
+# Intro
+assertSpecial{flag: intro}
+
+# Wait
+if roundState = 0 {
+	assertSpecial{flag: animfreeze}
+}
+
+# Bound
+screenBound{value: 0}
+
+# Camera
+if !numHelper(8999) {
+	helper{
+		helpertype: normal;
+		stateno: 8999;
+		id: 8999;
+		name: "Camera";
+		posType: p1;
+	}
+}
+
+# Pos
+if !time {
+	posSet{x: (-320 + abs(pos x)) * facing}
+}
+
+# Vel
+persistent(0) if roundState != 0 {
+	velSet{x: (helper(8999), rootdist x) / -40.0; y: -10.25}
+}
+
+# Accel
+if roundState != 0 {
+	veladd{y: 0.5}
+}
+
+# Mamahaha
+if !numHelper(10000) {
+	helper{
+		helpertype: normal;
+		stateno: 10005;
+		id: 10000;
+		name: "Mamahaha";
+		posType: back;
+		pos: -320, -304;
+		ownpal: 1;
+	}
+}
+
+# End
+if time
+&& vel y > 0
+&& pos y > -vel y {
+	changeState{value: 6901}
+}
+
+#----- LAND -----
+
+#============================================================
+# State 6901
+#============================================================
+[StateDef 6901;
+	type: S;
+	physics: S;
+	anim: 6901;
+	velSet: 0, 0;
+]
+
+# Intro
+assertSpecial{flag: intro}
+
+# Pos
+if !time
+&& numHelper(8999) {
+	posSet{x: helper(8999), pos x}
+}
+
+if !time {
+	# Pos
+	posSet{y: 0}
+	# Sound
+	playSnd{value: 0, 52}
+	# Dust
+	explod{
+		anim: 8104;
+		sprPriority: -3;
+		posType: p1;
+		scale: 0.5, 0.5;
+		pausemovetime: -1;
+		supermovetime: -1;
+		ownpal: 1;
+	}
+}
+
+# End
+if !animTime {
+	changeState{value: 0}
+}
+
+#====================<INTRO vs MORRIGAN>====================
+
+#============================================================
+# State 6910
+#============================================================
+[StateDef 6910;
+	type: S;
+	physics: S;
+	anim: 0;
+]
+
+# Intro
+assertSpecial{flag: intro}
+
+# Wait
+if anim != 6910
+&& roundState != 0 {
+	if !numEnemy
+	|| (numEnemy
+	&& enemy, animElemTime(1) >= 30)
+	|| time >= 300 {
+		changeAnim{value: 6910}
+	}
+}
+
+# NHB
+notHitBy{value: SCA; time: 1}
+# Push
+playerPush{value: 0}
+
+# Mamahaha
+if !numHelper(10000) {
+	helper{
+		helpertype: normal;
+		stateno: 10005;
+		id: 10000;
+		name: "Mamahaha";
+		posType: p1;
+		pos: 0, -154;
+		ownpal: 1;
+	}
+}
+
+# Sound
+if animElemTime(1) = 5
+&& anim = 6910 {
+	playSnd{value: 5000, 0; channel: 0}
+}
+
+# End
+if !animTime
+&& anim = 6910 {
+	changeState{value: 0}
+}
+
+#====================<INTRO vs EVIL CHARS>====================
+
+#============================================================
+# State 6911
+#============================================================
+[StateDef 6911;
+	type: S;
+	physics: S;
+	anim: 6911;
+]
+
+# Intro
+assertSpecial{flag: intro}
+
+# Wait
+if roundState = 0 {
+	assertSpecial{flag: animfreeze}
+}
+
+# Mamahaha
+if !numHelper(10000) {
+	helper{
+		helpertype: normal;
+		stateno: 10005;
+		id: 10000;
+		name: "Mamahaha";
+		posType: p1;
+		pos: -200, -244;
+		ownpal: 1;
+	}
+}
+
+# Sound
+if animElem = 5 {
+	playSnd{value: 6, 4; channel: 0}
+}
+
+# End
+if !animTime {
+	changeState{value: 0}
+}
+
+#====================<WIN POSE DECIDER>====================
+
+#============================================================
+# State 180
+#============================================================
+[StateDef 180;
+	type: S;
+	ctrl: 0;
+	velSet: 0, 0;
+]
+
+# Win by Zetsumei
+if prevStateNo = 4131 {
+	changeState{value: 4131}
+}
+
+# Win
+if command = "/y" || command = "/z" {
+	changeState{value: ifelse(command = "/z", 182, 181)}
+}
+
+# Win
+if command = "/a" || command = "/b" || command = "/c" {
+	changeState{value: ifelse(command = "/c", 184, ifelse(command = "/b", 185, 186))}
+}
+
+# Win
+if (random < 167 || command = "/x")
+&& numHelper(10000) {
+	changeState{value: 183}
+}
+
+# Win
+changeState{
+	value: ifelse(random < 200, 181, ifelse(random < 250, 182, ifelse(random < 333, 184, ifelse(random < 500, 185, 186))));
+}
+
+#====================<WIN 1 - TWIRL>====================
+
+#============================================================
+# State 181
+#============================================================
+[StateDef 181;
+	type: S;
+	physics: S;
+	anim: 181;
+	ctrl: 0;
+	velSet: 0, 0;
+]
+
+# Wait
+if time < 300 {
+	assertSpecial{flag: roundnotover}
+}
+
+# Sound
+if animElem = 4 {
+	playSnd{value: 7, 2; channel: 0}
+}
+
+#====================<WIN 2>====================
+
+#============================================================
+# State 182
+#============================================================
+[StateDef 182;
+	type: S;
+	physics: S;
+	anim: 182;
+	ctrl: 0;
+	velSet: 0, 0;
+]
+
+# Wait
+if time < 300 {
+	assertSpecial{flag: roundnotover}
+}
+
+# Sound
+if animElem = 2 {
+	playSnd{value: 1, 5; volumescale: 75}
+}
+
+# Sound
+if animElem = 4 {
+	playSnd{value: 6, 1; channel: 0}
+}
+
+#====================<WIN 3 - MAMAHAHA>====================
+
+#============================================================
+# State 183
+#============================================================
+[StateDef 183;
+	type: S;
+	physics: S;
+	anim: 183;
+	ctrl: 0;
+	velSet: 0, 0;
+]
+
+# Wait
+if time < 300 {
+	assertSpecial{flag: roundnotover}
+}
+
+# Sound
+if animElem = 3 {
+	playSnd{value: 1, 0; volumescale: 75}
+}
+
+# Sound
+if animElem = 8 {
+	playSnd{value: 6, 0; channel: 0}
+}
+
+#====================<WIN 4>====================
+
+#============================================================
+# State 184
+#============================================================
+[StateDef 184;
+	type: S;
+	physics: S;
+	anim: 184;
+	ctrl: 0;
+	velSet: 0, 0;
+]
+
+# Wait
+if time < 300 {
+	assertSpecial{flag: roundnotover}
+}
+
+# Turn
+if !time
+&& frontedgedist < backedgedist {
+	turn{}
+}
+
+# Manari
+if !time
+&& !numHelper(6100) {
+	helper{
+		helpertype: normal;
+		stateno: 6110;
+		id: 6100;
+		name: "Manari";
+		posType: front;
+		pos: 60, 0;
+		ownpal: 1;
+	}
+}
+
+# Anim
+if animElemTime(2) < 0 {
+	changeAnim{value: 184; elem: 1}
+}
+
+# Anim
+if numHelper(6100)
+&& animElemTime(2) < 0
+&& helper(6100), stateno = 6111 {
+	changeAnim{value: 184; elem: 2}
+}
+
+#====================<WIN 5>====================
+
+#============================================================
+# State 185
+#============================================================
+[StateDef 185;
+	type: S;
+	physics: S;
+	anim: 185;
+	ctrl: 0;
+	velSet: 0, 0;
+]
+
+# Wait
+if time < 300 {
+	assertSpecial{flag: roundnotover}
+}
+
+if animElem = 3 {
+	# Blade
+	helper{
+		helpertype: normal;
+		stateno: 6090;
+		id: 6090;
+		name: "Blade";
+		posType: p1;
+		size.xscale: 0.5;
+		size.yscale: 0.5;
+		ownpal: 1;
+	}
+	# Sound
+	playSnd{value: 7, 7}
+}
+
+# Sound
+if animElem = 19 {
+	playSnd{value: 4, 0; channel: 0}
+}
+
+#====================<WIN 6>====================
+
+#============================================================
+# State 186
+#============================================================
+[StateDef 186;
+	type: S;
+	physics: S;
+	anim: 186;
+	ctrl: 0;
+	velSet: 0, 0;
+]
+
+# Wait
+if time < 300 {
+	assertSpecial{flag: roundnotover}
+}
+
+# Sound
+if animElem = 7 {
+	playSnd{value: 7, 3}
+}
+
+# Particles
+if !(animElemTime(7) % 2)
+&& (animElemTime(7) >= 0 && animElemTime(7) < 16) {
+	explod{
+		anim: 8161;
+		id: 8161;
+		sprPriority: ifelse(random < 750, 5, -1);
+		posType: p1;
+		pos: ceil(11 + (1.6875 * animElemTime(7))), ceil(-83 + (0.8125 * animElemTime(7)));
+		random: 16, 16;
+		vel: (random / 1000.0), -2 -(random / 500.0);
+		accel: 0, 0.25;
+		scale: ifelse(random < 500, 0.5, -0.5), ifelse(random < 500, 0.5, -0.5);
+		removetime: 32;
+		pausemovetime: -1;
+		supermovetime: -1;
+		ownpal: 1;
+	}
+}
+
+#====================<TAUNT>====================
+
+#============================================================
+# State 195
+#============================================================
+[StateDef 195;
+	type: S;
+	physics: S;
+	moveType: I;
+	anim: 195;
+	velSet: 0, 0;
+	ctrl: 0;
+	sprPriority: 1;
+]
+
+# Give power
+if time = 1
+&& numEnemy {
+	powerAdd{redirectid: p2, ID; value: min(ceil(p2, powerMax / 9.0), 334)}
+}
+
+# Sound
+if animElem = 2 {
+	playSnd{value: 6, 2; channel: 0}
+}
+
+# Sound
+if !numHelper(10000)
+&& animElem = 4 {
+	playSnd{
+		value: 8, 1;
+		volumescale: 50;
+		abspan: 320 * facing;
+		freqmul: 0.95 + (random / 10000.0);
+	}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#====================<TAUNT>====================
+
+#============================================================
+# State 196
+#============================================================
+[StateDef 196;
+	type: S;
+	physics: S;
+	moveType: I;
+	anim: 196;
+	velSet: 0, 0;
+	ctrl: 0;
+	sprPriority: 1;
+]
+
+# Give power
+if time = 1
+&& numEnemy {
+	powerAdd{redirectid: p2, ID; value: min(ceil(p2, powerMax / 9.0), 334)}
+}
+
+# Sound
+if animElem = 5 {
+	playSnd{value: 6, 4; channel: 0}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#====================<S.D. TAUNT>====================
+
+#============================================================
+# State 197
+#============================================================
+[StateDef 197;
+	type: S;
+	physics: S;
+	moveType: I;
+	anim: 197;
+	velSet: 0, 0;
+	ctrl: 0;
+	sprPriority: 1;
+]
+
+# Give power
+if time = 1
+&& numEnemy {
+	powerAdd{redirectid: p2, ID; value: min(ceil(p2, powerMax / 9.0), 334)}
+}
+
+if !time || time = 72 {
+	# Sound
+	playSnd{value: 7, 9}
+	# Dust
+	explod{
+		anim: 6200;
+		sprPriority: 2;
+		posType: p1;
+		scale: 1, 1;
+		pausemovetime: -1;
+		supermovetime: -1;
+		ownpal: 1;
+	}
+}
+
+# End
+if time >= 72 {
+	changeState{value: 0; ctrl: 1}
+}
+
+#==========<CHEAP K.O.>==========
+
+#============================================================
+# State 5950
+#============================================================
+[StateDef 5950;
+	type: S;
+	moveType: H;
+	physics: S;
+	anim: 5950;
+	velSet: 0, 0;
+]
+
+# NHB
+notHitBy{value: SCA}
+# Pos
+posSet{y: 0}
+# Assert
+assertSpecial{
+	flag: nokosnd;
+	flag2: nomakedust;
+	flag3: sizepushonly; # because anim has no Clsn2
+}
+
+# KO snd
+if !time
+&& !alive {
+	stopsnd{channel: 0}
+}
+
+# KO snd
+if animElem = 2
+&& !alive {
+	playSnd{value: 11, 1}
+}
+
+if animElem = 7 {
+	# Pos
+	posadd{x: -8 * const(size.xscale)}
+	# Sound
+	playSnd{value: F 7, 0}
+	# FX
+	explod{
+		anim: F 60;
+		posType: p1;
+		pos: 0, 0;
+		ownpal: 1;
+		sprPriority: -10;
+	}
+}
+
+# End
+if !animTime {
+	changeState{value: ifelse(alive, 5110, 5150)}
+}
+
+#====================<LIE DEAD>====================
+
+#============================================================
+# State 5150
+#============================================================
+[StateDef 5150;
+	type: L;
+	physics: N;
+	moveType: H;
+	sprPriority: -3;
+]
+
+# Anim
+if !time
+&& selfanimexist(5140) {
+	if ((anim != [5111, 5119]) && (anim != [5171, 5179]))
+	|| !selfanimexist(5140 + (anim % 10)) {
+		changeAnim{value: 5140}
+	}
+}
+
+# Anim
+if !time {
+	if ((anim = [5111, 5119]) || (anim = [5171, 5179]))
+	&& selfanimexist(5140 + (anim % 10)) {
+		changeAnim{value: 5140 + (anim % 10)}
+	}
+}
+
+# Anim
+if !time
+&& matchover
+&& anim = [5140, 5149]
+&& selfanimexist(anim + 10) {
+	changeAnim{value: anim + 10}
+}
+
+# Anim
+if !time
+&& anim != [5140, 5159]
+&& anim != [5110, 5119] {
+	changeAnim{value: 5110}
+}
+
+# Suicide
+if anim != 9999
+&& prevStateNo = 4000
+&& !inCustomState {
+	changeAnim{value: 9999}
+}
+
+# Vel
+velmul{x: 0.85}
+
+# Vel
+if abs(vel x) < 0.05 {
+	velSet{x: 0}
+}
+
+# NHB
+notHitBy{time: 1; value: SCA}
+
+#========================<TARGET OTG OVERRIDE>========================
+
+#============================================================
+# State 1115080
+#============================================================
+[StateDef 1115080;
+	type: L;
+	physics: N;
+	moveType: H;
+	velSet: 0, 0;
+]
+
+# Pos
+posSet{y: 0}
+# Anim
+changeAnim{value: 5080}
+
+# End
+if hitshakeover {
+	changeState{value: 1115081}
+}
+
+#============================================================
+# State 1115081
+#============================================================
+
+[StateDef 1115081;
+	type: L;
+	physics: C;
+	moveType: H;
+	velSet: 0, 0;
+]
+
+# Var
+if !time {
+	varSet{sysv: 0; value: 1}
+}
+
+# End
+if time >= 18 {
+	selfState{value: 5110}
+}

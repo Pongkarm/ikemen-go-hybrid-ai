@@ -1,0 +1,2756 @@
+# ___________________________________
+#| Nakoruru by Phantom.of.the.Server |
+# ¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯
+#==============================================================================================
+#=======================================<HELPER STATES>========================================
+#==============================================================================================
+
+#========================<BLADE>=============================
+
+#============================================================
+# State 6000
+#============================================================
+[StateDef 6000;
+	type: A;
+	physics: N;
+	anim: 9999;
+	sprPriority: 3;
+	ctrl: 0;
+]
+
+# Bind
+bindToRoot{facing: 1}
+
+# Trans
+ignoreHitPause {
+	trans{trans: addAlpha; alpha: 256, 256}
+}
+
+# movevar
+if !time {
+	varSet{v: 0; value: (root, stateno)}
+}
+
+# movevar
+if !(root, hitpausetime) {
+	varSet{v: 1; value: (root, animElemno(0))}
+}
+
+# SfMP
+if root, stateno = 210 {
+	changeAnim{value: 6000; elem: (root, animElemno(0))}
+}
+
+# ScMP
+if root, stateno = 211 {
+	changeAnim{value: 6001; elem: (root, animElemno(0))}
+}
+
+# SfHP
+if root, stateno = 220 {
+	changeAnim{value: 6002; elem: (root, animElemno(0))}
+}
+
+# ScHP
+if root, stateno = 221 {
+	changeAnim{value: 6003; elem: (root, animElemno(0))}
+}
+
+# CMP
+if root, stateno = 410 {
+	changeAnim{value: 6010; elem: (root, animElemno(0))}
+}
+
+# CHP
+if root, stateno = 420 {
+	changeAnim{value: 6011; elem: (root, animElemno(0))}
+}
+
+# CHP2
+if root, stateno = 425 {
+	changeAnim{value: 6012; elem: (root, animElemno(0))}
+}
+
+# AMP
+if root, stateno = 610 {
+	changeAnim{value: 6020; elem: (root, animElemno(0))}
+}
+
+# AHP
+if root, stateno = 620 {
+	changeAnim{value: 6021; elem: (root, animElemno(0))}
+}
+
+# MLP
+if root, stateno = 670 {
+	changeAnim{value: 6030; elem: (root, animElemno(0))}
+}
+
+# MMP
+if root, stateno = 675 {
+	changeAnim{value: 6031; elem: (root, animElemno(0))}
+}
+
+# MHP
+if root, stateno = 660 {
+	changeAnim{value: 6032; elem: (root, animElemno(0))}
+}
+
+# Throw
+if root, stateno = 830 {
+	changeAnim{value: 6009; elem: (root, animElemno(0))}
+}
+
+# Issen
+if root, stateno = 2900 {
+	changeAnim{value: 6040; elem: (root, animElemno(0))}
+}
+
+# super
+if root, stateno = 3410 {
+	changeAnim{value: 6050; elem: (root, animElemno(0))}
+}
+
+# Sprite Priority
+sprPriority{value: (root, sprPriority) + 1}
+
+# End
+if (root, stateno) != var(0)
+|| anim != [6000, 6099] {
+	destroySelf{}
+}
+
+#----- Win Pose 5 -----
+
+#============================================================
+# State 6090
+#============================================================
+[StateDef 6090;
+	type: A;
+	physics: N;
+	anim: 6090;
+	sprPriority: 2;
+	ctrl: 0;
+]
+
+# Bind
+bindToRoot{pos: -2, -60; facing: 1}
+
+# Trans
+ignoreHitPause {
+	trans{trans: addAlpha; alpha: 256, 256}
+}
+
+# Angle
+angleDraw{value: 22.5 * time}
+
+# End
+if root, stateno != 185
+|| (root, stateno = 185 && root, animElemTime(19) >= 0) {
+	destroySelf{}
+}
+
+#========================<KAMUI RIMSE REFLECTION>=============================
+
+#============================================================
+# State 1250
+#============================================================
+[StateDef 1250;
+	type: A;
+	physics: N;
+	moveType: I;
+	anim: 1250;
+	ctrl: 0;
+	velSet: 0, 0;
+]
+
+ignoreHitPause {
+	# Override
+	hitOverride{
+		attr: SCA, AA, AT, HP;
+		time: -1;
+		slot: 0;
+		stateno: 1253;
+	}
+	# Override
+	hitOverride{
+		attr: SCA, NP, SP;
+		time: -1;
+		slot: 1;
+		stateno: 1251;
+	}
+	# HB
+	hitBy{value: SCA, NP, SP; time: -1}
+}
+
+# Bind
+bindToRoot{facing: 1}
+
+# End
+if root, moveType = H
+|| (root, stateno != 1200 && root, stateno != 1220 && root, stateno != 3500)
+|| ((root, stateno = 1200 && (root, animElemTime(5) < 0 || root, animElemTime(7) >= 0)))
+|| (root, stateno = 1220
+&& (root, animElemTime(5) < 0 || (root, animElemTime(7) >= 0 && root, animElemTime(12) < 0) || (root, animElemTime(14) >= 0 && root, animElemTime(19) < 0) || root, animElemTime(21) >= 0))
+|| (root, stateno = 3500
+&& (root, animElemTime(7) < 0 || (root, animElemTime(9) >= 0 && root, animElemTime(14) < 0) || (root, animElemTime(16) >= 0 && root, animElemTime(22) < 0) || (root, animElemTime(24) >= 0 && root, animElemTime(26) < 0) || (root, animElemTime(28) >= 0 && root, animElemTime(34) < 0) || root, animElemTime(36) >= 0)) {
+	destroySelf{}
+}
+
+#----- Hit by Projectile -----
+
+#============================================================
+# State 1251
+#============================================================
+[StateDef 1251;
+	type: A;
+	moveType: H;
+	ctrl: 0;
+	anim: 1250;
+	velSet: 0, 0;
+]
+
+# Cancelled
+if root, time <= 1
+&& root, moveType = H {
+	destroySelf{}
+}
+
+# End
+if hitshakeover
+|| (parent, moveContact != 1
+&& inguarddist = 0
+&& root, inguarddist = 0)
+|| time >= 16 {
+	changeState{value: 1252}
+}
+
+# Protect Root
+notHitBy{redirectid: root, ID; value: , NP, SP; time: 1}
+
+#----- Fire Back Projectile -----
+
+#============================================================
+# State 1252
+#============================================================
+[StateDef 1252;
+	type: A;
+	physics: N;
+	moveType: I;
+	anim: 1250;
+	ctrl: 0;
+	velSet: 0, 0;
+]
+
+if !time {
+	# Sound
+	playSnd{value: 7, 3; channel: 2}
+	# Reflected
+	helper{
+		helpertype: normal; # projectile
+		stateno: 1260;
+		id: 1260;
+		name: "Reflected Projectile";
+		posType: p1;
+		pos: 80, -55;
+		size.xscale: 0.5;
+		size.yscale: 0.5;
+		ownpal: 1;
+	}
+}
+
+# End
+destroySelf{}
+
+#----- Nullified -----
+
+#============================================================
+# State 1253
+#============================================================
+[StateDef 1253;
+	type: A;
+	moveType: I;
+	anim: 9999;
+	ctrl: 0;
+]
+
+# End
+destroySelf{}
+
+#========================<REFLECTED FIREBALL>=============================
+
+#============================================================
+# State 1260
+#============================================================
+[StateDef 1260;
+	type: S;
+	physics: N;
+	moveType: A;
+	ctrl: 0;
+	sprPriority: 3;
+]
+
+ignoreHitPause {
+	# Override
+	hitOverride{attr: SCA, AA, AP, AT; time: -1; stateno: 1261}
+	# HB
+	hitBy{value: SCA, NP, SP, HP; time: -1}
+}
+
+# Anim
+if anim != 1260 {
+	changeAnim{value: 1260}
+}
+
+# Vel
+velSet{x: 5; y: 0}
+# Angle
+angleadd{value: -9}
+# Angle
+angleDraw{}
+
+# Trans
+ignoreHitPause {
+	trans{trans: addAlpha; alpha: 256, 256}
+}
+
+# Sparkles
+if !(time % 2) {
+	explod{
+		anim: 8160;
+		sprPriority: 3;
+		posType: p1;
+		pos: 0, 0;
+		random: 32, 32;
+		accel: 0, 0.125;
+		facing: ifelse(random < 500, -1, 1);
+		vfacing: ifelse(random < 500, -1, 1);
+		angle: 90 * (random % 4);
+		scale: 0.5, 0.5;
+		ownpal: 1;
+	}
+}
+
+# Hit
+hitdef{
+	#id: stateNo;
+	attr: S, SP;
+	hitflag: MAF;
+	guardflag: MA;
+	priority: 4, Hit;
+	air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 99);
+	damage: 60, 15;
+	dizzypoints: 100 * !(root, map(customcombo));
+	getpower: 0, 0;
+	givepower: 40, 40;
+	pausetime: 0, 4;
+	guard.pausetime: 0, 4;
+	animtype: Hard;
+	air.animtype: Hard;
+	fall.animtype: Hard;
+	ground.type: High;
+	air.type: High;
+	ground.hittime: 1 + 18; # + 2 * map(counterhit_buffer);
+	ground.slidetime: 18;
+	guard.hittime: 1 + 16;
+	guard.ctrltime: 1 + 16;
+	guard.slidetime: 16;
+	air.hittime: 120;
+	airguard.ctrltime: 1 + 16;
+	ground.velocity: -10.52, 0;
+	ground.cornerpush.veloff: 0;
+	guard.velocity: -10.52;
+	guard.cornerpush.veloff: 0;
+	air.velocity: -4.31, -7.27;
+	air.cornerpush.veloff: 0;
+	airguard.velocity: -6.00, -1.00;
+	airguard.cornerpush.veloff: 0;
+	guard.dist: const(size.proj.attack.dist);
+	yaccel: 0.4850;
+	fall: 0;
+	air.fall: 1;
+	fall.recover: 1;
+	fall.recovertime: 120;
+	forcestand: 1;
+	hitsound: -1;
+	guardsound: s3, 0;
+	guardsound.channel: 2;
+	sparkno: -1 + 0 * (map(sparkno) := 8013);
+	guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8001);
+	sparkxy: -10 + 0 * (map(sparkx.min) := -30) * (map(sparkx.max) := 0), map(sparky) := 0;
+}
+
+# Connected
+ignoreHitPause if moveContact || moveReversed {
+	changeState{value: 1261}
+}
+
+# End
+if frontedgedist < -80 || backedgedist < -80 {
+	destroySelf{}
+}
+
+#----- Hitpause -----
+
+#============================================================
+# State 1261
+#============================================================
+[StateDef 1261;
+	type: A;
+	physics: N;
+	moveType: A;
+	ctrl: 0;
+	sprPriority: 3;
+	moveHitpersist: 1;
+]
+
+# Freeze
+posfreeze{value: 1}
+
+# Getpower
+ignoreHitPause if moveContact = 1 && numTarget {
+	powerAdd{value: ifelse(moveguarded, 25, 50) * root, map(meterscaling)}
+}
+
+# HitSound
+ignoreHitPause if moveHit = 1 || moveReversed = 1 {
+	playSnd{value: ifelse(numTarget, 2, 3), ifelse(numTarget, 11, 0); channel: 2}
+}
+
+# ProjContact
+ignoreHitPause if (moveContact = 1 && numEnemy)
+&& p2, getHitVar(frame)
+&& (p2, getHitVar(playerID) = ID || moveHitVar(playerID) = p2, ID) {
+	mapSet{map: "projcontact"; value: 1}
+}
+
+# End
+if time >= 0 {
+	changeState{value: 1262}
+}
+
+#----- Disappear -----
+
+#============================================================
+# State 1262
+#============================================================
+[StateDef 1262;
+	type: A;
+	physics: N;
+	moveType: A;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 3;
+	moveHitpersist: 1;
+]
+
+# Trade Sound
+if !time
+&& (hitoverridden || prevmoveType = H) {
+	playSnd{value: 3, 0; channel: 2; volumescale: 33}
+}
+
+# NHB
+ignoreHitPause {
+	notHitBy{value: SCA; time: -1}
+}
+
+# Sound
+angleadd{value: -9}
+angleDraw{scale: 1 + (0.045 * time), 1 + (0.045 * time)}
+
+# Trans
+ignoreHitPause {
+	trans{trans: addAlpha; alpha: 256 -floor(11.6 * time), 256}
+}
+
+# End
+if time >= 22 {
+	destroySelf{}
+}
+
+#========================<ANNU MUTSUBE>=============================
+
+#----- Main -----
+#============================================================
+# State 1005
+#============================================================
+[StateDef 1005;
+	type: A;
+	physics: N;
+	anim: 1005;
+	sprPriority: 3;
+	ctrl: 0;
+]
+
+# Forward
+if !time
+&& (root, stateno = 1000 || root, stateno = 1020) {
+	varSet{v: 0; value: 0}
+}
+
+# Upward
+if !time
+&& (root, stateno = 1100 || root, stateno = 1120) {
+	varSet{v: 0; value: 1}
+}
+
+# Downward
+if !time
+&& (root, stateno = 1550 || root, stateno = 1560 || root, stateno = 3010) {
+	varSet{v: 0; value: 2}
+}
+
+# Bind
+if var(0) = 0 {
+	bindToRoot{pos: 56, -16}
+}
+
+# Bind
+if var(0) = 1 {
+	bindToRoot{pos: 60, -60}
+}
+
+# Bind
+if var(0) = 2 {
+	bindToRoot{pos: 27, -4}
+}
+
+# Angle
+angleset{value: ifelse(var(0) = 2, 315, ifelse(var(0) = 1, 45, 0))}
+# Scale
+angleDraw{
+	scale: 0.5 + (0.15 * time), ifelse(time <= 2, 0.5 + (0.25 * time), 1.0 * 0.75 ** (time - 2));
+}
+
+# Trans
+ignoreHitPause {
+	trans{trans: addAlpha; alpha: ifelse(time < 6, 256, 256 - 64 * (time - 6)), 256}
+}
+
+# Circle
+if !time {
+	explod{
+		id: 1006;
+		anim: 1006;
+		posType: p1;
+		pos: 0, 0;
+		angle: angle;
+		sprPriority: 3;
+		removetime: -2;
+		pausemovetime: -1;
+		supermovetime: -1;
+		removeongethit: 1;
+		ownpal: 1;
+	}
+}
+
+# Sparkles
+if !(time % 2) {
+	explod{
+		anim: 8160;
+		sprPriority: 3;
+		posType: p1;
+		pos: -10, -10;
+		random: 20, 20;
+		facing: ifelse(random < 500, -1, 1);
+		vfacing: ifelse(random < 500, -1, 1);
+		angle: 90 * (random % 4);
+		scale: 0.5, 0.5;
+		ownpal: 1;
+	}
+}
+
+# End
+if time >= 10
+|| root, moveType = H {
+	destroySelf{}
+}
+
+#========================<IRUSUKA YATORO LISE GLOW>=============================
+
+#============================================================
+# State 3305
+#============================================================
+[StateDef 3305;
+	type: A;
+	physics: N;
+	anim: 3305;
+	sprPriority: 3;
+	ctrl: 0;
+]
+
+# Bind
+if root, anim = 3300 && root, animElemTime(7) >= 0 && root, animElemTime(8) < 0 {
+	bindToRoot{pos: -15, -101}
+}
+
+# Bind
+if root, anim = 3300 && root, animElemTime(8) >= 0 {
+	bindToRoot{pos: 18, -52}
+}
+
+# Sparkles
+if !(time % 2) {
+	explod{
+		anim: 8160;
+		sprPriority: 3;
+		posType: p1;
+		pos: 0, 0;
+		random: 40, 40;
+		facing: ifelse(random < 500, -1, 1);
+		vfacing: ifelse(random < 500, -1, 1);
+		angle: 90 * (random % 4);
+		scale: 0.33, 0.33;
+		ownpal: 1;
+	}
+}
+
+# Scale
+varSet{fv: 0; value: 0.5 + (random / 2000.0)}
+# Angle
+angleadd{value: 6}
+# Scale
+angleDraw{scale: fvar(0), fvar(0)}
+
+# Trans
+ignoreHitPause {
+	trans{trans: addAlpha; alpha: 192 + ceil(64 * random / 1000.0), 256}
+}
+
+# End
+if root, stateno != 3300 || root, moveType = H {
+	destroySelf{}
+}
+
+#========================<GANSO LELA MUTSUBE FX>=============================
+
+#============================================================
+# State 3405
+#============================================================
+[StateDef 3405;
+	type: A;
+	physics: N;
+	anim: 3405;
+	sprPriority: 3;
+	ctrl: 0;
+]
+
+# Trans
+ignoreHitPause {
+	trans{trans: addAlpha; alpha: 256, 256}
+}
+
+# Sparkles
+if !(time % 2) {
+	explod{
+		anim: 8160;
+		sprPriority: 3;
+		posType: p1;
+		pos: -10, -10;
+		random: 20, 20;
+		facing: ifelse(random < 500, -1, 1);
+		vfacing: ifelse(random < 500, -1, 1);
+		angle: 90 * (random % 4);
+		scale: 0.5, 0.5;
+		ownpal: 1;
+	}
+}
+
+# Bind
+bindToRoot{pos: 56, -16}
+
+# End
+if (root, stateno != 3400 || root, moveType = H)
+|| (root, stateno = 3400
+&& (root, animElemTime(10) < 0 || root, animElemTime(12) >= 0)) {
+	destroySelf{}
+}
+
+#====================<AMUBE YATORO FX>====================
+
+#============================================================
+# State 10205
+#============================================================
+[StateDef 10205;
+	type: A;
+	velSet: 0, 0;
+	anim: 10205;
+	sprPriority: 3;
+]
+
+# Bind
+bindtoparent{pos: 8, -6; facing: 1}
+
+# Sprite Priority
+if parentExist {
+	sprPriority{value: (parent, sprPriority) + 1}
+}
+
+# Trans
+if time < 8 {
+	trans{trans: addAlpha; alpha: (time * 24), 256}
+}
+
+# Trans
+if time >= 8 {
+	trans{trans: addAlpha; alpha: 192 - 32 * (gametime % 3), 256}
+}
+
+# Flames
+explod{
+	anim: 8150;
+	sprPriority: 3;
+	posType: p1;
+	pos: -6, -6;
+	random: 12, 12;
+	vel: -5 + (random / 100.0), -(random / 200.0);
+	scale: 0.5, 0.5;
+	facing: ifelse(random < 500, -1, 1);
+	vfacing: ifelse(random < 500, -1, 1);
+	angle: 90 * (random % 4);
+	trans: addAlpha;
+	alpha: 128, 256;
+	ownpal: 0;
+}
+
+# End
+if parent, moveType = H
+|| parent, stateno != [10200, 10201] {
+	destroySelf{}
+}
+
+#========================<SHICHIKAPU KAMUI IRUSHIKA FX>=============================
+
+#============================================================
+# State 10415
+#============================================================
+[StateDef 10415;
+	type: A;
+	physics: N;
+	anim: 9999;
+	ctrl: 0;
+]
+
+# End
+if !parentExist {
+	changeState{value: 10416}
+}
+
+# End
+if parentExist {
+	if parent, moveType != A
+	|| parent, stateno != [10410, 10411] {
+		changeState{value: 10416}
+	}
+}
+
+# Bind
+bindtoparent{pos: 16, -21}
+
+# FX
+if !numexplod(104150) {
+	explod{
+		anim: 10415;
+		id: 104150;
+		sprPriority: 3;
+		posType: p1;
+		bindtime: -1;
+		removetime: -1;
+		pausemovetime: -1;
+		supermovetime: -1;
+		ownpal: 0;
+	}
+}
+
+# FX
+if !numexplod(104151) {
+	explod{
+		anim: 10415;
+		id: 104151;
+		sprPriority: 3;
+		posType: p1;
+		bindtime: -1;
+		removetime: -1;
+		pausemovetime: -1;
+		supermovetime: -1;
+		ownpal: 0;
+	}
+}
+
+# Scale
+if numexplod(104150) {
+	modifyexplod{
+		id: 104150;
+		scale: 0.33, 0.20 + (random / 2500.0);
+		trans: addAlpha;
+		alpha: ifelse(time <= 4, 48 * (time + 1), 128), 256;
+	}
+}
+
+# Scale
+if numexplod(104151) {
+	modifyexplod{
+		id: 104151;
+		scale: 0.33, 0.20 + (random / 2500.0);
+		trans: addAlpha;
+		alpha: ifelse(time <= 4, 48 * (time + 1), 128), 256;
+	}
+}
+
+#----- Fading -----
+
+#============================================================
+# State 10416
+#============================================================
+[StateDef 10416;
+	type: A;
+	physics: N;
+	anim: 9999;
+	ctrl: 0;
+]
+
+# Bind
+if parentExist {
+	bindtoparent{pos: 16, -21}
+}
+
+# Scale
+if numexplod(104150) {
+	modifyexplod{
+		id: 104150;
+		scale: 0.33 + (0.0375 * time), (1 - 0.0625 * time) * (0.25 + random / 2000.0);
+		trans: addAlpha;
+		alpha: 128 - 8 * time, 256;
+	}
+}
+
+# Scale
+if numexplod(104151) {
+	modifyexplod{
+		id: 104151;
+		scale: 0.33 + (0.0375 * time), (1 - 0.0625 * time) * (0.25 + random / 2000.0);
+		trans: addAlpha;
+		alpha: 128 - 8 * time, 256;
+	}
+}
+
+# End
+if time >= 16 {
+	removeexplod{}
+	destroySelf{}
+}
+
+#====================<IRUSUKA YATORO LISE MAMAHAHA FX>====================
+
+#============================================================
+# State 10615
+#============================================================
+[StateDef 10615;
+	type: A;
+	velSet: 0, 0;
+	anim: 10615;
+	sprPriority: 3;
+]
+
+# End
+if !parentExist {
+	changeState{value: 10616}
+}
+
+# End
+if parentExist {
+	if parent, moveType != A
+	|| parent, stateno != [10610, 10611] {
+		changeState{value: 10616}
+	}
+}
+
+# Bind
+bindtoparent{pos: 8, -6; facing: 1}
+# Trans
+angleDraw{scale: 1 + 0.05 * (gametime % 5), 1 + 0.05 * (gametime % 5)}
+
+# Trans
+if time < 4 {
+	trans{trans: addAlpha; alpha: (time * 64), 256}
+}
+
+# Trans
+if time >= 4 {
+	trans{trans: addAlpha; alpha: 256, 256}
+}
+
+# Flames
+explod{
+	anim: 8150;
+	sprPriority: 3;
+	posType: p1;
+	pos: -40, -50;
+	random: 80, 100;
+	vel: -5 + (random / 100.0), -(random / 200.0);
+	scale: 0.5, 0.5;
+	facing: ifelse(random < 500, -1, 1);
+	vfacing: ifelse(random < 500, -1, 1);
+	angle: 90 * (random % 4);
+	trans: addAlpha;
+	alpha: 128, 256;
+	ownpal: 1;
+}
+
+#----- Fading -----
+
+#============================================================
+# State 10616
+#============================================================
+[StateDef 10616;
+	type: A;
+	physics: N;
+	anim: 10615;
+	ctrl: 0;
+]
+
+# Bind
+if parentExist
+&& parent, stateno != [10610, 10611] {
+	bindtoparent{pos: 8, -6}
+}
+
+# Trans
+angleDraw{scale: 1 + 0.05 * (gametime % 5), 1 + 0.05 * (gametime % 5)}
+trans{trans: addAlpha; alpha: 256 - (time * 32), 256}
+
+# End
+if time >= 8 {
+	destroySelf{}
+}
+
+#----- Fire Pillar -----
+
+#============================================================
+# State 10625
+#============================================================
+[StateDef 10625;
+	type: A;
+	physics: N;
+	anim: 9999;
+	ctrl: 0;
+]
+
+# Pos
+posSet{y: 0}
+
+# FX
+if !time {
+	playSnd{value: 7, 8}
+	explod{
+		anim: 10625;
+		id: 10625;
+		sprPriority: 4;
+		posType: p1;
+		pos: 0, -pos y;
+		facing: ifelse(random < 500, -1, 1);
+		scale: 0.5, 0.5;
+		ownpal: 1;
+	}
+	explod{
+		anim: 8105;
+		sprPriority: -3;
+		posType: p1;
+		pos: 0, -pos y;
+		scale: 0.5, 0.5;
+		ownpal: 1;
+	}
+}
+
+# Flames
+if time >= 4 {
+	explod{
+		anim: 8150;
+		sprPriority: 3;
+		posType: p1;
+		pos: -40, -120;
+		random: 80, 240;
+		vel: -2 + (random / 250.0), -(random / 200.0);
+		scale: 0.5, 0.5;
+		facing: ifelse(random < 500, -1, 1);
+		vfacing: ifelse(random < 500, -1, 1);
+		angle: 90 * (random % 4);
+		trans: addAlpha;
+		alpha: 128, 256;
+		ownpal: 1;
+	}
+}
+
+# End
+if time >= 16 {
+	destroySelf{}
+}
+
+#========================<HEALING FX>=============================
+
+#============================================================
+# State 3210
+#============================================================
+[StateDef 3210;
+	type: A;
+	physics: N;
+	moveType: I;
+	anim: 3210;
+	ctrl: 0;
+	sprPriority: 4;
+]
+
+# Bind
+bindToRoot{pos: -6, 0}
+
+# Sound
+if !time {
+	playSnd{value: 7, 5; channel: 0}
+}
+
+# bottom
+if !numexplod(3211) {
+	explod{
+		anim: 3211;
+		id: 3211;
+		sprPriority: 4;
+		posType: p1;
+		scale: 0.5, 0.5;
+		bindtime: -1;
+		removetime: -1;
+		pausemovetime: -1;
+		supermovetime: -1;
+	}
+}
+
+# Scale
+angleDraw{scale: 0.75 + (0.25 * sin(time / 16.0 * pi)), 1}
+# Trans
+trans{trans: addAlpha; alpha: 160 + ceil(-sin(time / 16.0 * pi) * 32), 256}
+
+# bottom
+if numexplod(3211) {
+	modifyexplod{
+		id: 3211;
+		scale: 0.375 + (0.125 * sin(time / 16.0 * pi)), 0.5;
+		trans: addAlpha;
+		alpha: 160 + ceil(-sin(time / 16.0 * pi) * 32), 256;
+	}
+}
+
+# sphere
+if !numexplod(3212) {
+	explod{
+		anim: 3212;
+		id: 3212;
+		sprPriority: 4;
+		posType: p1;
+		scale: 0.5, 0.5;
+		facing: ifelse(random < 500, -1, 1);
+		bindtime: -1;
+		removetime: -1;
+		pausemovetime: -1;
+		supermovetime: -1;
+		ownpal: 1;
+	}
+}
+
+# Particles
+explod{
+	anim: 8161;
+	id: 8161;
+	sprPriority: ifelse(random < 750, 5, -1);
+	posType: p1;
+	pos: -45 + (random % 90), -(random % 480);
+	vel: 0, -1 -(random / 1000.0);
+	scale: ifelse(random < 500, 0.5, -0.5), ifelse(random < 500, 0.5, -0.5);
+	removetime: 32;
+	pausemovetime: -1;
+	supermovetime: -1;
+	ownpal: 1;
+}
+
+# End
+ignoreHitPause if root, stateno != 3201 || root, moveType = H {
+	changeState{value: 3211}
+}
+
+#============================================================
+# State 3211
+#============================================================
+
+[StateDef 3211;
+	type: A;
+	physics: N;
+	moveType: I;
+	ctrl: 0;
+	anim: 3210;
+	velSet: 0, 0;
+	sprPriority: 5;
+]
+
+# Shrink
+angleDraw{scale: 1 -(time / 16.0), 1}
+# Trans
+trans{trans: addAlpha; alpha: 128 -(time * 8), 256}
+
+# bottom
+if numexplod(3211) {
+	modifyexplod{
+		id: 3211;
+		scale: 0.5 -(time / 32.0), 0.5;
+		trans: addAlpha;
+		alpha: 128 -(time * 8), 256;
+	}
+}
+
+# sphere
+if numexplod(3212) {
+	modifyexplod{id: 3212; trans: addAlpha; alpha: 256 - (time * 16), 256}
+}
+
+# Particles
+if numexplod(8161) {
+	modifyexplod{id: 8161; trans: addAlpha; alpha: 256 - (time * 16), 256}
+}
+
+if time >= 16 {
+	# Sound
+	stopsnd{channel: 0}
+	# End
+	removeexplod{}
+	# End
+	destroySelf{}
+}
+
+#----- Finish -----
+
+#============================================================
+# State 3215
+#============================================================
+[StateDef 3215;
+	type: A;
+	physics: N;
+	moveType: I;
+	anim: 3215;
+	sprPriority: 3;
+]
+
+# Bind
+bindToRoot{pos: 4, -68}
+
+if !time {
+	# Sound
+	playSnd{value: 7, 6; channel: 0}
+	# Scale
+	angleset{value: 9 * (random % 40)}
+}
+
+# Scale
+angleadd{value: 9}
+# Scale
+angleDraw{scale: 1 -(time / 20.0), 1 -(time / 20.0)}
+# Trans
+trans{trans: addAlpha; alpha: 256, 256}
+
+# End
+if time >= 20
+|| (root, stateno != 3202 || root, moveType = H) {
+	destroySelf{}
+}
+
+#========================<SOUL>=============================
+
+#============================================================
+# State 4005
+#============================================================
+[StateDef 4005;
+	type: A;
+	physics: N;
+	anim: 4005;
+	sprPriority: 1;
+	ctrl: 0;
+]
+
+# Trans
+ignoreHitPause if time < 60 {
+	trans{trans: addAlpha; alpha: ceil(4.27 * time), 256 -ceil(4.27 * time)}
+}
+
+# Trans
+ignoreHitPause if time = [60, 120] {
+	trans{trans: addAlpha; alpha: 256 -ceil(4.27 * (time -30)), ceil(4.27 * (time -30))}
+}
+
+# Accel
+if vel y > -2 {
+	veladd{y: -0.05}
+}
+
+# End
+if time >= 120 {
+	destroySelf{}
+}
+
+#========================<STABBED BLADE>=============================
+
+#============================================================
+# State 4121
+#============================================================
+[StateDef 4121;
+	type: A;
+	physics: N;
+	anim: 4121;
+	sprPriority: -4;
+	ctrl: 0;
+]
+
+# Bind
+bindToRoot{facing: 1}
+
+# End
+if root, moveType = H
+|| (root, stateno != 4120 && root, stateno != 4130 && root, stateno != 4131)
+|| ((root, stateno = 4120 && root, anim = 4120)
+&& (root, animElemTime(4) < 0 || (root, animElemTime(6) >= 0 && root, animElemTime(8) < 0) || (root, animElemTime(10) >= 0 && root, animElemTime(12) < 0) || root, animElemTime(16) >= 0))
+|| (root, stateno = 4130
+&& (root, anim = 4130 && root, animElemTime(20) < 0)) {
+	destroySelf{}
+}
+
+#====================<MANARI>====================
+
+#----- Intro -----
+#============================================================
+# State 6100
+#============================================================
+[StateDef 6100;
+	type: S;
+	physics: S;
+	anim: 6100;
+	velSet: 0, 0;
+	ctrl: 0;
+	sprPriority: 1;
+]
+
+# Wait
+if roundState = 0 {
+	assertSpecial{flag: animfreeze}
+}
+
+# End
+if !animTime {
+	changeState{value: 6101}
+}
+
+#============================================================
+# State 6101
+#============================================================
+
+[StateDef 6101;
+	type: S;
+	physics: N;
+	anim: 6101;
+	velSet: 0, 0;
+	ctrl: 0;
+	sprPriority: -1;
+]
+
+# Turn
+if !time {
+	turn{}
+}
+
+# Vel
+velSet{x: 3}
+
+# Steps
+if animElem = 3 || animElem = 6 {
+	playSnd{
+		value: 0, ifelse((animElem = 3), 103, 106);
+		volumescale: ifelse(time <= 10, 100, ifelse(time <= 25, 75, ifelse(time <= 40, 50, 25)));
+	}
+}
+
+# End
+if (frontedgedist < -160 || backedgedist < -160)
+|| time >= 300 {
+	destroySelf{}
+}
+
+#----- Win Pose -----
+
+#============================================================
+# State 6110
+#============================================================
+[StateDef 6110;
+	type: S;
+	physics: N;
+	anim: 6101;
+	velSet: 0, 0;
+	ctrl: 0;
+	sprPriority: -1;
+]
+
+# Turn
+if rootdist x < 0 {
+	turn{}
+}
+
+# Vel
+velSet{x: 3}
+
+# step
+if animElem = 3 || animElem = 6 {
+	playSnd{value: 0, ifelse((animElem = 3), 103, 106)}
+}
+
+# End
+if rootdist x < 160 {
+	changeState{value: 6111}
+}
+
+#============================================================
+# State 6111
+#============================================================
+
+[StateDef 6111;
+	type: S;
+	physics: N;
+	anim: 6111;
+	velSet: 0, 0;
+	ctrl: 0;
+	sprPriority: 1;
+]
+
+if animElem = 2 {
+	# Pos
+	posadd{x: 40}
+	# Vel
+	velSet{x: 4}
+}
+
+if animElem = 4 {
+	# Vel
+	velSet{x: 0}
+	# Sound
+	playSnd{value: 0, 5100}
+	# Dust
+	explod{
+		anim: 8105;
+		sprPriority: -3;
+		posType: p1;
+		pos: 0, 0;
+		scale: 0.5, 0.5;
+		ownpal: 1;
+	}
+}
+
+#========================<DUST>=============================
+#----- Jump -----
+
+#============================================================
+# State 8100
+#============================================================
+[StateDef 8100;
+	type: S;
+	velSet: 0, 0;
+	anim: 9999;
+]
+
+# Pos
+if !time {
+	posSet{y: 0}
+}
+
+# Bind
+if time {
+	bindtoparent{}
+}
+
+# Dust
+if !time {
+	explod{
+		anim: 8100;
+		sprPriority: 3;
+		posType: p1;
+		pos: 0, ceil(pos y);
+		scale: 0.5, 0.5;
+		pausemovetime: -1;
+		supermovetime: -1;
+		ownpal: 1;
+	}
+}
+
+# Dust
+if !time || time = 2 || time = 6 {
+	explod{
+		anim: 8101;
+		sprPriority: 3;
+		posType: p1;
+		scale: 0.5, 0.5;
+		pausemovetime: -1;
+		supermovetime: -1;
+		ownpal: 1;
+	}
+}
+
+# End
+if !numexplod
+|| time >= 60 {
+	destroySelf{}
+}
+
+#----- Dash -----
+
+#============================================================
+# State 8102
+#============================================================
+[StateDef 8102;
+	type: A;
+	anim: 9999;
+	velSet: 0, 0;
+	sprPriority: 5;
+]
+
+# Pos
+if !time = 0 {
+	posSet{y: 0}
+}
+
+# Dust
+if time = 0 || time = 3 || time = 6 {
+	explod{
+		anim: 8102;
+		id: ifelse((time = 6), 3, ifelse((time = 3), 2, 1));
+		posType: p1;
+		pos: 0, -4;
+		random: 8, 8;
+		vel: -3 -(random / 1000.0), -2 -(random / 2000.0);
+		facing: ifelse(random < 500, -1, 1);
+		vfacing: ifelse(random < 500, -1, 1);
+		angle: 90 * (random % 4);
+		removetime: 16;
+		sprPriority: 3;
+		pausemovetime: -1;
+		supermovetime: -1;
+	}
+}
+
+# Scale
+if numexplod(1) {
+	modifyexplod{
+		id: 1;
+		scale: 0.1 + (0.025 * time), 0.1 + (0.025 * time);
+		trans: addAlpha;
+		alpha: 256 - (16 * time), 256;
+	}
+}
+
+# Scale
+if numexplod(2) {
+	modifyexplod{
+		id: 2;
+		scale: 0.1 + (0.025 * (time -3)), 0.1 + (0.025 * (time -3));
+		trans: addAlpha;
+		alpha: 256 - (16 * (time -3)), 256;
+	}
+}
+
+# Scale
+if numexplod(3) {
+	modifyexplod{
+		id: 3;
+		scale: 0.1 + (0.025 * (time -6)), 0.1 + (0.025 * (time -6));
+		trans: addAlpha;
+		alpha: 256 - (16 * (time -6)), 256;
+	}
+}
+
+# End
+if time >= 22 {
+	removeexplod{}
+}
+
+# End
+if !numexplod {
+	destroySelf{}
+}
+
+#----- Impact -----
+
+#============================================================
+# State 8110
+#============================================================
+[StateDef 8110;
+	type: A;
+	anim: 9999;
+	velSet: 0, 0;
+]
+
+if !time {
+	# Pos
+	posSet{y: 0}
+	# FX Ground
+	explod{
+		anim: 8110;
+		id: 1;
+		posType: p1;
+		removetime: 12;
+		sprPriority: -10;
+		pausemovetime: -1;
+		supermovetime: -1;
+	}
+	# FX Back
+	explod{
+		anim: 8111;
+		id: 2;
+		posType: p1;
+		removetime: 8;
+		sprPriority: -10;
+		pausemovetime: -1;
+		supermovetime: -1;
+	}
+}
+
+# Scale
+if numexplod(1) {
+	modifyexplod{
+		id: 1;
+		scale: 0.25 + (0.03125 * time), 0.25 + (0.03125 * time);
+		trans: addAlpha;
+		alpha: 256 - (23 * time), 256;
+	}
+}
+
+# Scale
+if numexplod(2) {
+	modifyexplod{
+		id: 2;
+		scale: 0.25 + (0.03125 * time), 0.25 + (0.03125 * time);
+		trans: addAlpha;
+		alpha: 256 - (32 * time), 256;
+	}
+}
+
+# End
+if time >= 12 {
+	removeexplod{}
+}
+
+# End
+if !numexplod {
+	destroySelf{}
+}
+
+#========================<FLAMES>=============================
+
+#============================================================
+# State 8150
+#============================================================
+[StateDef 8150;
+	type: A;
+	velSet: 0, 0;
+	anim: 9999;
+]
+
+# Timer
+if time > 0 {
+	mapAdd{map: "timer"; value: -1}
+}
+
+# End
+if map(timer) <= 0
+|| !playerIDexist(map(target))
+|| (time > 0
+&& playerID(map(target)), palfxvar(time) = 0) {
+	destroySelf{}
+}
+
+# Pos
+if playerIDexist(map(target)) {
+	posSet{
+		x: ceil(playerID(map(target)), pos x);
+		y: ceil(playerID(map(target)), pos y) + (playerID(map(target)), const(size.mid.pos.y));
+	}
+}
+
+# Pos
+if playerIDexist(map(target))
+&& (playerID(map(target)), stateType = L || (playerID(map(target)), anim = [5080, 5119]))
+&& playerID(map(target)), stateno != [5020, 5050] {
+	posSet{x: ceil(playerID(map(target)), pos x); y: ceil(playerID(map(target)), pos y) - 20}
+}
+
+# Turn
+if playerIDexist(map(target))
+&& facing != (playerID(map(target)), facing) {
+	turn{}
+}
+
+# Sound
+persistent(0) if playerIDexist(map(target))
+&& playerID(map(target)), hitshakeover {
+	playSnd{value: 7, 10}
+}
+
+# Flames
+if playerIDexist(map(target)) {
+	explod{
+		anim: 8150;
+		sprPriority: playerID(map(target)), sprPriority + 1;
+		posType: p1;
+		pos: 0, 0;
+		random: 0.33 * (playerID(map(target)), const(size.head.pos.y)), 0.33 * (playerID(map(target)), const(size.head.pos.y));
+		vel: (random / 1000.0), -2.0 - (random / 500.0);
+		facing: ifelse(random < 500, -1, 1);
+		vfacing: ifelse(random < 500, -1, 1);
+		angle: 90 * (random % 4);
+		scale: 0.5, 0.5;
+		ownpal: 1;
+	}
+	explod{
+		anim: 8150;
+		sprPriority: playerID(map(target)), sprPriority - 1;
+		posType: p1;
+		pos: 0, 0;
+		random: 0.66 * (playerID(map(target)), const(size.head.pos.y)), 0.66 * (playerID(map(target)), const(size.head.pos.y));
+		vel: (random / 1000.0), -2.0 - (random / 500.0);
+		facing: ifelse(random < 500, -1, 1);
+		vfacing: ifelse(random < 500, -1, 1);
+		angle: 90 * (random % 4);
+		scale: 0.5, 0.5;
+		ownpal: 1;
+	}
+}
+
+#========================<SPARKLES>=============================
+
+#============================================================
+# State 8160
+#============================================================
+[StateDef 8160;
+	type: A;
+	velSet: 0, 0;
+	anim: 9999;
+]
+
+# Timer
+if time > 0 {
+	mapAdd{map: "timer"; value: -1}
+}
+
+# End
+if map(timer) <= 0
+|| !playerIDexist(map(target))
+|| (time > 0
+&& playerID(map(target)), palfxvar(time) = 0) {
+	destroySelf{}
+}
+
+# Pos
+if playerIDexist(map(target)) {
+	posSet{
+		x: ceil(playerID(map(target)), pos x);
+		y: ceil(playerID(map(target)), pos y) + (playerID(map(target)), const(size.mid.pos.y));
+	}
+}
+
+# Pos
+if playerIDexist(map(target))
+&& (playerID(map(target)), stateType = L || (playerID(map(target)), anim = [5080, 5119]))
+&& playerID(map(target)), stateno != [5020, 5050] {
+	posSet{x: ceil(playerID(map(target)), pos x); y: ceil(playerID(map(target)), pos y) - 20}
+}
+
+# Turn
+if playerIDexist(map(target))
+&& facing != (playerID(map(target)), facing) {
+	turn{}
+}
+
+# Sound
+persistent(0) if playerIDexist(map(target))
+&& playerID(map(target)), hitshakeover {
+	playSnd{value: 7, 3}
+}
+
+# Sparkles
+if playerIDexist(map(target))
+&& !(time % 2) {
+	explod{
+		anim: 8160;
+		sprPriority: playerID(map(target)), sprPriority + 1;
+		posType: p1;
+		pos: 0, 0;
+		random: 0.66 * (playerID(map(target)), const(size.head.pos.y)), 0.66 * (playerID(map(target)), const(size.head.pos.y));
+		facing: ifelse(random < 500, -1, 1);
+		vfacing: ifelse(random < 500, -1, 1);
+		angle: 90 * (random % 4);
+		scale: 0.5, 0.5;
+		ownpal: 1;
+	}
+}
+
+#====================<POWER CHARGE>====================
+
+#----- MAIN FX -----
+#============================================================
+# State 8330
+#============================================================
+[StateDef 8330;
+	type: S;
+	anim: 9999;
+	velSet: 0, 0;
+	ctrl: 0;
+]
+
+# Bind
+if root, stateno = 730 {
+	bindToRoot{pos: 0, 0}
+}
+
+# Sound
+if !time {
+	playSnd{value: 0, 730; channel: 0}
+}
+
+# Sound
+playSnd{
+	value: 0, 731;
+	channel: 1;
+	lowpriority: 1;
+	volumescale: ifelse(time < 180, (time * 0.277), 50);
+}
+
+# Aura
+if !numexplod(8330) {
+	explod{
+		id: 8330;
+		anim: 8330;
+		sprPriority: 3;
+		posType: p1;
+		bindtime: -1;
+		removetime: -1;
+		scale: 0.5, 0.5;
+		pausemovetime: -1;
+		supermovetime: -1;
+		ownpal: 1;
+	}
+}
+
+# Dust
+if !(time % 6) {
+	explod{
+		anim: 8105;
+		sprPriority: -3;
+		posType: p1;
+		pos: 0, -pos y;
+		scale: 0.5, 0.5;
+		pausemovetime: -1;
+		supermovetime: -1;
+		ownpal: 1;
+	}
+}
+
+# FX
+if numexplod(8330)
+&& root, time <= 60 {
+	modifyexplod{id: 8330; scale: 0.5, 0.125}
+}
+
+# FX
+if numexplod(8330)
+&& root, time = [61, 119] {
+	modifyexplod{id: 8330; scale: 0.5, 0.1 + ((root, time - 60) * 0.00625)}
+}
+
+# FX
+if numexplod(8330)
+&& root, time >= 120 {
+	modifyexplod{id: 8330; scale: 0.5, 0.5}
+}
+
+# End
+if root, stateno != 730
+|| root, moveType = H {
+	stopsnd{channel: 0}
+	stopsnd{channel: 1}
+	removeexplod{}
+	destroySelf{}
+}
+
+#----- PARTICLES -----
+
+#============================================================
+# State 8332
+#============================================================
+[StateDef 8332;
+	type: S;
+	anim: 9999;
+	velSet: 0, 0;
+	ctrl: 0;
+]
+
+# Bind
+if !(time % 8) {
+	bindToRoot{pos: ceil(-145 + (random / 3.125)), ceil(106 -(random / 3.125))}
+}
+
+# Particle
+if (time % 8) = 1 {
+	explod{
+		anim: 8332;
+		sprPriority: ifelse(random < 750, 5, -1);
+		posType: p1;
+		vel: ((rootdist x +15) / 32.0), ((rootdist y -54) / 32.0);
+		scale: ifelse(random < 500, 0.5, -0.5), ifelse(random < 500, 0.5, -0.5);
+		pausemovetime: -1;
+		supermovetime: -1;
+		ownpal: 1;
+	}
+}
+
+# End
+if root, stateno != 730 {
+	removeexplod{}
+	destroySelf{}
+}
+
+#====================<GUARD CANCEL CHARGE>====================
+
+#============================================================
+# State 8350
+#============================================================
+[StateDef 8350;
+	type: S;
+	anim: 9999;
+	velSet: 0, 0;
+]
+
+# BG PalFX
+bgPalFx{time: 1; color: 16 * time; mul: 16 * time, 16 * time, 16 * time}
+
+# Circle
+if !time {
+	explod{
+		anim: 8351;
+		id: 8351;
+		sprPriority: 3;
+		posType: p1;
+		removetime: 15;
+		supermovetime: -1;
+		ownpal: 1;
+	}
+}
+
+# Circle
+if numexplod(8351) {
+	modifyexplod{
+		id: 8351;
+		scale: 0.0556 * (time + 1), 0.0556 * (time + 1);
+		trans: addAlpha;
+		alpha: 256 - (16 * time), 256;
+	}
+}
+
+# Lightning
+if !time {
+	explod{
+		anim: 8350;
+		id: 8350;
+		sprPriority: -2;
+		posType: p1;
+		pos: 0, -pos y;
+		supermovetime: -1;
+		ownpal: 1;
+	}
+}
+
+# No Shadow
+assertSpecial{flag: invisible; flag2: noshadow}
+
+# End
+if time >= 16 {
+	destroySelf{}
+}
+
+#========================<CUSTOM COMBO>=============================
+
+#============================================================
+# State 8400
+#============================================================
+[StateDef 8400;
+	type: A;
+	physics: N;
+	moveType: I;
+	anim: 8400;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 5;
+]
+
+# No Shadow
+assertSpecial{flag: noshadow}
+
+# BG PalFX
+if time <= 25 {
+	bgPalFx{time: 1; mul: 128, 128, 128}
+}
+
+# Rotate
+if !time {
+	angleset{value: 6 * (random % 60)}
+}
+
+# Rotate
+angleadd{value: -6}
+
+# Scale
+if time < 8 {
+	angleDraw{scale: 0.0556 * (time + 1), 0.0556 * (time + 1)}
+}
+
+# Scale
+if time >= 8 {
+	angleDraw{scale: 0.5, 0.5}
+}
+
+# Trans
+if time < 16 {
+	trans{trans: addAlpha; alpha: 256, 256}
+}
+
+# Trans
+if time >= 16 {
+	trans{trans: addAlpha; alpha: ceil(256 - 25.6 * (time -16)), 256}
+}
+
+# Lines
+if !time {
+	explod{
+		anim: 8402;
+		id: 1;
+		sprPriority: 5;
+		posType: p1;
+		facing: ifelse(random < 500, -1, 1);
+		vfacing: ifelse(random < 500, -1, 1);
+		angle: 90 * (random % 4);
+		removetime: 16;
+		supermovetime: -1;
+	}
+}
+
+# Scale
+if numexplod(1) {
+	modifyexplod{
+		id: 1;
+		scale: 2 -(0.125 * time), 2 -(0.125 * time);
+		trans: addAlpha;
+		alpha: ifelse(time < 3, 64 * (time + 1), 256), 256;
+	}
+}
+
+# Circle
+if time = 16 {
+	explod{
+		anim: 8401;
+		id: 2;
+		sprPriority: 5;
+		posType: p1;
+		removetime: 32;
+		supermovetime: -1;
+	}
+}
+
+# Scale
+if numexplod(2) {
+	modifyexplod{
+		id: 2;
+		scale: (0.1 * (time -16)), (0.1 * (time -16));
+		trans: addAlpha;
+		alpha: ceil(256 - 25.6 * (time -16)), 256;
+	}
+}
+
+if time >= 26 {
+	# Safety
+	removeexplod{}
+	# End
+	destroySelf{}
+}
+
+#========================<SUPERPAUSE FX>=============================
+
+#----- Level 1 -----
+#============================================================
+# State 8500
+#============================================================
+[StateDef 8500;
+	type: A;
+	velSet: 0, 0;
+	anim: 8500;
+	sprPriority: 5;
+]
+
+# Bind
+if !time {
+	varSet{fv: 24; value: -rootdist x}
+	varSet{fv: 25; value: -rootdist y}
+}
+
+# Bind
+bindToRoot{pos: fvar(24), fvar(25)}
+# No Shadow
+assertSpecial{flag: noshadow}
+
+# BG PalFX
+if time <= 39 {
+	bgPalFx{time: 1; color: 0; mul: 0, 0, 256}
+}
+
+# Rotate
+if !time {
+	angleset{value: 6 * (random % 60)}
+}
+
+# Rotate
+angleadd{value: -6}
+# Scale
+angleDraw{scale: (0.0177 * time) ** 2, (0.0177 * time) ** 2}
+# Trans
+trans{trans: addAlpha; alpha: 256, 256}
+
+# Lines
+if time = 0 || time = 8 || time = 16 || time = 24 {
+	explod{
+		anim: 8501;
+		id: ifelse(time = 24, 4, ifelse(time = 16, 3, ifelse(time = 8, 2, 1)));
+		sprPriority: 5;
+		posType: p1;
+		facing: ifelse(random < 500, -1, 1);
+		vfacing: ifelse(random < 500, -1, 1);
+		angle: 90 * (random % 4);
+		bindtime: -1;
+		removetime: 16;
+		supermovetime: -1;
+	}
+}
+
+# Scale
+if numexplod(1) {
+	modifyexplod{
+		id: 1;
+		scale: 1 -(0.0625 * time), 1 -(0.0625 * time);
+		trans: addAlpha;
+		alpha: ifelse(time < 3, 64 * (time + 1), 256), 256;
+	}
+}
+
+# Scale
+if numexplod(2) {
+	modifyexplod{
+		id: 2;
+		scale: 1 -(0.0625 * (time -8)), 1 -(0.0625 * (time -8));
+		trans: addAlpha;
+		alpha: ifelse((time -8) < 4, 64 * (time -8), 256), 256;
+	}
+}
+
+# Scale
+if numexplod(3) {
+	modifyexplod{
+		id: 3;
+		scale: 1 -(0.0625 * (time -16)), 1 -(0.0625 * (time -16));
+		trans: addAlpha;
+		alpha: ifelse((time -16) < 4, 64 * (time -16), 256), 256;
+	}
+}
+
+# Scale
+if numexplod(4) {
+	modifyexplod{
+		id: 4;
+		scale: 1 -(0.0625 * (time -24)), 1 -(0.0625 * (time -24));
+		trans: addAlpha;
+		alpha: ifelse((time -24) < 4, 64 * (time -24), 256), 256;
+	}
+}
+
+# Circle
+if time = 24 {
+	explod{
+		anim: 8502;
+		id: 10;
+		sprPriority: 5;
+		posType: p1;
+		facing: ifelse(random < 500, -1, 1);
+		vfacing: ifelse(random < 500, -1, 1);
+		angle: 90 * (random % 4);
+		bindtime: -1;
+		removetime: 32;
+		supermovetime: -1;
+	}
+}
+
+# Scale
+if numexplod(10) {
+	modifyexplod{
+		id: 10;
+		scale: 2 -(0.125 * (time -24)), 2 -(0.125 * (time -24));
+		trans: addAlpha;
+		alpha: ifelse((time -24) < 4, 64 * (time -24), 256), 256;
+	}
+}
+
+if time >= 40 {
+	# Safety
+	removeexplod{}
+	# End
+	destroySelf{}
+}
+
+#----- Level 2 -----
+
+#============================================================
+# State 8510
+#============================================================
+[StateDef 8510;
+	type: A;
+	velSet: 0, 0;
+	anim: 8510;
+	sprPriority: 5;
+]
+
+# Bind
+if !time {
+	varSet{fv: 24; value: -rootdist x}
+	varSet{fv: 25; value: -rootdist y}
+}
+
+# Bind
+bindToRoot{pos: fvar(24), fvar(25)}
+# No Shadow
+assertSpecial{flag: noshadow}
+
+# BG PalFX
+if time <= 39 {
+	bgPalFx{time: 1; color: 0; mul: 192, 0, 256}
+}
+
+# Rotate
+if !time {
+	angleset{value: 6 * (random % 60)}
+}
+
+# Rotate
+angleadd{value: -6}
+# Scale
+angleDraw{scale: (0.0177 * time) ** 2, (0.0177 * time) ** 2}
+# Trans
+trans{trans: addAlpha; alpha: 256, 256}
+
+# Lines
+if time = 0 || time = 8 || time = 16 || time = 24 {
+	explod{
+		anim: 8511;
+		id: ifelse(time = 24, 4, ifelse(time = 16, 3, ifelse(time = 8, 2, 1)));
+		sprPriority: 5;
+		posType: p1;
+		facing: ifelse(random < 500, -1, 1);
+		vfacing: ifelse(random < 500, -1, 1);
+		angle: 90 * (random % 4);
+		bindtime: -1;
+		removetime: 16;
+		supermovetime: -1;
+	}
+}
+
+# Scale
+if numexplod(1) {
+	modifyexplod{
+		id: 1;
+		scale: 1 -(0.0625 * time), 1 -(0.0625 * time);
+		trans: addAlpha;
+		alpha: ifelse(time < 3, 64 * (time + 1), 256), 256;
+	}
+}
+
+# Scale
+if numexplod(2) {
+	modifyexplod{
+		id: 2;
+		scale: 1 -(0.0625 * (time -8)), 1 -(0.0625 * (time -8));
+		trans: addAlpha;
+		alpha: ifelse((time -8) < 4, 64 * (time -8), 256), 256;
+	}
+}
+
+# Scale
+if numexplod(3) {
+	modifyexplod{
+		id: 3;
+		scale: 1 -(0.0625 * (time -16)), 1 -(0.0625 * (time -16));
+		trans: addAlpha;
+		alpha: ifelse((time -16) < 4, 64 * (time -16), 256), 256;
+	}
+}
+
+# Scale
+if numexplod(4) {
+	modifyexplod{
+		id: 4;
+		scale: 1 -(0.0625 * (time -24)), 1 -(0.0625 * (time -24));
+		trans: addAlpha;
+		alpha: ifelse((time -24) < 4, 64 * (time -24), 256), 256;
+	}
+}
+
+# Circle
+if time = 24 {
+	explod{
+		anim: 8512;
+		id: 10;
+		sprPriority: 5;
+		posType: p1;
+		facing: ifelse(random < 500, -1, 1);
+		vfacing: ifelse(random < 500, -1, 1);
+		angle: 90 * (random % 4);
+		bindtime: -1;
+		removetime: 32;
+		supermovetime: -1;
+	}
+}
+
+# Scale
+if numexplod(10) {
+	modifyexplod{
+		id: 10;
+		scale: 2 -(0.125 * (time -24)), 2 -(0.125 * (time -24));
+		trans: addAlpha;
+		alpha: ifelse((time -24) < 4, 64 * (time -24), 256), 256;
+	}
+}
+
+if time >= 40 {
+	# Safety
+	removeexplod{}
+	# End
+	destroySelf{}
+}
+
+#----- Level 3 -----
+
+#============================================================
+# State 8520
+#============================================================
+[StateDef 8520;
+	type: A;
+	velSet: 0, 0;
+	anim: 8520;
+	sprPriority: 5;
+]
+
+# Bind
+if !time {
+	varSet{fv: 24; value: -rootdist x}
+	varSet{fv: 25; value: -rootdist y}
+}
+
+# Bind
+bindToRoot{pos: fvar(24), fvar(25)}
+
+if time < 40 {
+	# No Shadow
+	assertSpecial{flag: globalnoshadow}
+	# Assert
+	assertSpecial{flag: nobardisplay; flag2: noBG; flag3: noFG}
+}
+
+# Rotate
+if !time {
+	angleset{value: 6 * (random % 60)}
+}
+
+# Rotate
+angleadd{value: -6}
+# Scale
+angleDraw{scale: (0.0177 * time) ** 2, (0.0177 * time) ** 2}
+# Trans
+trans{trans: addAlpha; alpha: 256, 256}
+
+# Portrait
+if !time {
+	explod{
+		anim: 8525;
+		id: 20;
+		sprPriority: -16;
+		posType: back;
+		bindtime: -1;
+		removetime: 40;
+		supermovetime: -1;
+	}
+	explod{
+		anim: 8525;
+		id: 21;
+		sprPriority: -16;
+		posType: back;
+		bindtime: -1;
+		removetime: 40;
+		supermovetime: -1;
+	}
+}
+
+# Scale
+if numexplod(20) && time < 16 {
+	modifyexplod{
+		id: 20;
+		posType: back;
+		pos: 160, ifelse((gamewidth / gameheight) > 1.55, 100, 120);
+		scale: 1 - (0.03125 * time), 1 - (0.03125 * time);
+		trans: addAlpha;
+		alpha: (8 * time), 256;
+	}
+}
+
+# Scale
+if numexplod(21) && time < 16 {
+	modifyexplod{
+		id: 21;
+		posType: back;
+		pos: 160, ifelse((gamewidth / gameheight) > 1.55, 100, 120);
+		scale: 2 - (0.09375 * time), 2 - (0.09375 * time);
+		trans: addAlpha;
+		alpha: (8 * time), 256;
+	}
+}
+
+# Scale
+if numexplod(20) && (time = [16, 32]) {
+	modifyexplod{
+		id: 20;
+		posType: back;
+		pos: 160, ifelse((gamewidth / gameheight) > 1.55, 100, 120);
+		scale: 0.5, 0.5;
+		trans: addAlpha;
+		alpha: 256, 256;
+	}
+}
+
+# Scale
+if numexplod(21) && (time = [16, 32]) {
+	modifyexplod{id: 21; scale: 0, 0}
+}
+
+# Scale
+if numexplod(20) && time >= 32 {
+	modifyexplod{
+		id: 20;
+		posType: back;
+		pos: 160 + (8 * (time -32)), ifelse((gamewidth / gameheight) > 1.55, 100, 120);
+		scale: 0.5, 0.5;
+		trans: addAlpha;
+		alpha: 128 - 16 * (time -32), 256;
+	}
+}
+
+# Scale
+if numexplod(21) && time >= 32 {
+	modifyexplod{
+		id: 21;
+		posType: back;
+		pos: 160 - (8 * (time -32)), ifelse((gamewidth / gameheight) > 1.55, 100, 120);
+		scale: 0.5, 0.5;
+		trans: addAlpha;
+		alpha: 128 - 16 * (time -32), 256;
+	}
+}
+
+# Lines
+if time = 0 || time = 8 || time = 16 || time = 24 {
+	explod{
+		anim: 8521;
+		id: ifelse(time = 24, 4, ifelse(time = 16, 3, ifelse(time = 8, 2, 1)));
+		sprPriority: 5;
+		posType: p1;
+		facing: ifelse(random < 500, -1, 1);
+		vfacing: ifelse(random < 500, -1, 1);
+		angle: 90 * (random % 4);
+		bindtime: -1;
+		removetime: 16;
+		supermovetime: -1;
+	}
+}
+
+# Scale
+if numexplod(1) {
+	modifyexplod{
+		id: 1;
+		scale: 1 -(0.0625 * time), 1 -(0.0625 * time);
+		trans: addAlpha;
+		alpha: ifelse(time < 3, 64 * (time + 1), 256), 256;
+	}
+}
+
+# Scale
+if numexplod(2) {
+	modifyexplod{
+		id: 2;
+		scale: 1 -(0.0625 * (time -8)), 1 -(0.0625 * (time -8));
+		trans: addAlpha;
+		alpha: ifelse((time -8) < 4, 64 * (time -8), 256), 256;
+	}
+}
+
+# Scale
+if numexplod(3) {
+	modifyexplod{
+		id: 3;
+		scale: 1 -(0.0625 * (time -16)), 1 -(0.0625 * (time -16));
+		trans: addAlpha;
+		alpha: ifelse((time -16) < 4, 64 * (time -16), 256), 256;
+	}
+}
+
+# Scale
+if numexplod(4) {
+	modifyexplod{
+		id: 4;
+		scale: 1 -(0.0625 * (time -24)), 1 -(0.0625 * (time -24));
+		trans: addAlpha;
+		alpha: ifelse((time -24) < 4, 64 * (time -24), 256), 256;
+	}
+}
+
+# Circle
+if time = 24 {
+	explod{
+		anim: 8522;
+		id: 10;
+		sprPriority: 5;
+		posType: p1;
+		facing: ifelse(random < 500, -1, 1);
+		vfacing: ifelse(random < 500, -1, 1);
+		angle: 90 * (random % 4);
+		bindtime: -1;
+		removetime: 32;
+		supermovetime: -1;
+	}
+}
+
+# Scale
+if numexplod(10) {
+	modifyexplod{
+		id: 10;
+		scale: 2 -(0.125 * (time -24)), 2 -(0.125 * (time -24));
+		trans: addAlpha;
+		alpha: ifelse((time -24) < 4, 64 * (time -24), 256), 256;
+	}
+}
+
+if time >= 40 {
+	# Safety
+	removeexplod{}
+	# End
+	destroySelf{}
+}
+
+#========================<SUPER FINISH>=============================
+
+#============================================================
+# State 8600
+#============================================================
+[StateDef 8600;
+	type: A;
+	velSet: 0, 0;
+	anim: 9999;
+]
+
+# Bind
+posSet{x: 0; y: ceil(pos y -screenpos y) + 120}
+
+# Sound
+if !time {
+	playSnd{value: 0, 8600; channel: 1}
+}
+
+# Sound
+if time <= 80 {
+	sndpan{channel: 1; abspan: ceil(sin(gametime / 20.0 * pi) * 160)}
+	assertSpecial{flag: nomusic}
+}
+
+# BG PalFX
+if time < 10 {
+	bgPalFx{time: 1; mul: 0, 0, 0}
+}
+
+# BG PalFX
+if time = [10, 20] {
+	bgPalFx{time: 1; mul: (time -10) * 25, (time -10) * 25, (time -10) * 25}
+}
+
+# Text
+if !time
+&& root, map(superfinish) = [3010, 3020] {
+	varSet{v: 0; value: 1}
+}
+
+# Text
+if !time
+&& root, map(superfinish) = 3100 {
+	varSet{v: 0; value: 2}
+}
+
+# Text
+if !time
+&& root, map(superfinish) = 3300 {
+	varSet{v: 0; value: 3}
+}
+
+# Text
+if !time
+&& root, map(superfinish) = 3500 {
+	varSet{v: 0; value: 4}
+}
+
+# Text
+if !time
+&& root, map(superfinish) = [4100, 4131] {
+	varSet{v: 0; value: 5}
+}
+
+# Text
+if !time
+&& root, map(superfinish) = [3400, 3411] {
+	varSet{v: 0; value: 6}
+}
+
+# Text
+if !time
+&& var(0) {
+	explod{
+		anim: 8610 + var(0);
+		id: 8610;
+		ontop: 1;
+		posType: left;
+		pos: 160, ifelse((gamewidth / gameheight) > 1.55, 90, 120);
+		scale: 0.5, 0.5 * (1.3333333 * gameheight / gamewidth);
+		bindtime: -1;
+		removetime: 20;
+		pausemovetime: -1;
+		supermovetime: -1;
+	}
+}
+
+# Fade
+if numexplod(8610) {
+	modifyexplod{
+		id: 8610;
+		trans: addAlpha;
+		alpha: ifelse(time < 10, 256, ceil(256 -(time -10) * 25.6)), ifelse(time < 10, 0, ceil((time -10) * 25.6));
+	}
+}
+
+# MvC
+if !time {
+	explod{
+		anim: 8600;
+		id: 8600;
+		ontop: 1;
+		posType: left;
+		pos: 0, 0;
+		scale: 1, (1.3333333 * gameheight / gamewidth);
+		bindtime: -1;
+		removetime: 20;
+		pausemovetime: -1;
+		supermovetime: -1;
+	}
+}
+
+# Fade
+if numexplod(8600) {
+	modifyexplod{
+		id: 8600;
+		trans: addAlpha;
+		alpha: ifelse(time < 10, 256, ceil(256 -(time -10) * 25.6)), 256;
+	}
+}
+
+# Circle
+if !time {
+	explod{
+		anim: 8601;
+		id: 8601;
+		sprPriority: -255;
+		posType: left;
+		pos: 160, ifelse((gamewidth / gameheight) > 1.55, 90, 120);
+		bindtime: -1;
+		removetime: 20;
+		pausemovetime: -1;
+		supermovetime: -1;
+	}
+}
+
+# Scale
+if numexplod(8601) {
+	modifyexplod{
+		id: 8601;
+		scale: (0.25 * time) * (1.3333333 * gameheight / gamewidth), (0.25 * time) * (1.3333333 * gameheight / gamewidth);
+		trans: addAlpha;
+		alpha: ceil(256 -12.8 * time), 256;
+	}
+}
+
+# Assert
+if time <= 20 {
+	assertSpecial{flag: nobardisplay}
+}
+
+# Stop Shake
+if numexplod {
+	envshake{time: 1; ampl: 0}
+}
+
+# End
+if numexplod
+&& time > 20
+&& roundState != 3 {
+	removeexplod{}
+}
+
+# End
+if time > 20
+&& roundState != 3 {
+	destroySelf{}
+}
+
+#========================<EXCEL FINISH>=============================
+
+#============================================================
+# State 8650
+#============================================================
+[StateDef 8650;
+	type: A;
+	velSet: 0, 0;
+	anim: 9999;
+]
+
+# Bind
+posSet{x: 0; y: ceil(pos y -screenpos y) + 120}
+
+# Sound
+if !time {
+	playSnd{value: 0, 8600; channel: 1}
+}
+
+# Sound
+if time <= 80 {
+	sndpan{channel: 1; abspan: ceil(sin(gametime / 20.0 * pi) * 160)}
+	assertSpecial{flag: nomusic}
+}
+
+# BG PalFX
+if time < 10 {
+	bgPalFx{time: 1; mul: 0, 0, 0}
+}
+
+# BG PalFX
+if time = [10, 20] {
+	bgPalFx{time: 1; mul: (time -10) * 25, (time -10) * 25, (time -10) * 25}
+}
+
+# MvC
+if !time {
+	explod{
+		anim: 8650;
+		id: 8650;
+		sprPriority: 5;
+		posType: left;
+		pos: 0, 0;
+		scale: 1, (1.3333333 * gameheight / gamewidth);
+		bindtime: -1;
+		removetime: 20;
+		pausemovetime: -1;
+		supermovetime: -1;
+		ontop: 1;
+	}
+}
+
+# Fade
+if numexplod(8650) {
+	modifyexplod{
+		id: 8650;
+		scale: 1, 1;
+		trans: addAlpha;
+		alpha: ifelse(time < 10, 256, ceil(256 -(time -10) * 25.6)), 256;
+	}
+}
+
+# Circle
+if !time {
+	explod{
+		anim: 8651;
+		id: 8651;
+		sprPriority: -5;
+		posType: left;
+		pos: 160, ifelse((gamewidth / gameheight) > 1.55, 90, 120);
+		bindtime: -1;
+		removetime: 20;
+		pausemovetime: -1;
+		supermovetime: -1;
+	}
+}
+
+# Shrink
+if numexplod(8651) {
+	modifyexplod{
+		id: 8651;
+		scale: (0.25 * time) * (1.3333333 * gameheight / gamewidth), (0.25 * time) * (1.3333333 * gameheight / gamewidth);
+		trans: addAlpha;
+		alpha: ceil(256 -12.8 * time), 256;
+	}
+}
+
+# Assert
+if time <= 20 {
+	assertSpecial{flag: nobardisplay; flag2: noFG}
+}
+
+# Stop Shake
+if numexplod {
+	envshake{time: 1; ampl: 0}
+}
+
+# End
+if numexplod
+&& time > 20
+&& roundState != 3 {
+	removeexplod{}
+}
+
+# End
+if time > 20
+&& roundState != 3 {
+	destroySelf{}
+}
+
+#========================<CAMERA CONTROL>=============================
+
+#============================================================
+# State 8999
+#============================================================
+[StateDef 8999;
+	type: S;
+	velSet: 0, 0;
+	anim: 9999;
+]
+
+# Bound
+screenBound{value: 0; movecamera: 1, 1}
+
+# End
+if roundState = 2 {
+	destroySelf{}
+}

@@ -1,0 +1,5349 @@
+# ___________________________________
+#| Nakoruru by Phantom.of.the.Server |
+# ¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯
+#============================================================================================
+#======================================<NORMAL MOVES>========================================
+#============================================================================================
+
+#=======================<Standing Far Light Punch>========================
+
+#============================================================
+# State 200
+#============================================================
+[StateDef 200;
+	type: S;
+	physics: S;
+	moveType: A;
+	anim: 200;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	powerAdd: 0;
+	facep2: 1;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Sound
+if animElem = 1 && random < 200 {
+	playSnd{value: 4, ifelse(random < 500, 0, 2); channel: 0}
+}
+
+if animElem = 2 {
+	# Sound
+	playSnd{value: 1, 0; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+	# Hit
+	hitdef{
+		#id: stateNo;
+		attr: S, NA;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 20, 0;
+		dizzypoints: 50 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 50) * map(meterscaling), 25 * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 8, 8;
+		guard.pausetime: 8, 8;
+		animtype: Light;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: Low;
+		air.type: Low;
+		ground.hittime: 1 + 12; # + 2 * map(counterhit_buffer);
+		ground.slidetime: 12;
+		guard.hittime: 1 + 10;
+		guard.ctrltime: 1 + 10;
+		guard.slidetime: 10;
+		air.hittime: 120;
+		ground.velocity: ifelse(map(customcombo), -2.66, -4.49), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -2.66, -4.49);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 0;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8010);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 30) * (map(sparkx.max) := 62), map(sparky) := -60;
+	}
+}
+
+# Anim
+ignoreHitPause if anim = 200
+&& hitpausetime = [1, 6]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(2) >= 0 && animElemTime(3) <= 0) {
+	changeAnim{value: 200; elem: 3}
+}
+
+# Anim
+ignoreHitPause if anim = 200
+&& hitpausetime = [1, 3]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(3) >= 0 && animElemTime(4) <= 0) {
+	changeAnim{value: 200; elem: 4}
+}
+
+# Idle
+persistent(0) if animElemTime(4) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#=======================<Standing Close Light Punch>========================
+
+#============================================================
+# State 201
+#============================================================
+[StateDef 201;
+	type: S;
+	physics: S;
+	moveType: A;
+	anim: 201;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	powerAdd: 0;
+	facep2: 1;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Sound
+if animElem = 1 && random < 200 {
+	playSnd{value: 4, ifelse(random < 500, 0, 2); channel: 0}
+}
+
+if animElem = 2 {
+	# Sound
+	playSnd{value: 1, 0; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+	# Hit
+	hitdef{
+		#id: stateNo;
+		attr: S, NA;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 25, 0;
+		dizzypoints: 50 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 50) * map(meterscaling), 25 * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 8, 8;
+		guard.pausetime: 8, 8;
+		animtype: Light;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: High;
+		air.type: Low;
+		ground.hittime: 1 + 12; # + 2 * map(counterhit_buffer);
+		ground.slidetime: 12;
+		guard.hittime: 1 + 10;
+		guard.ctrltime: 1 + 10;
+		guard.slidetime: 10;
+		air.hittime: 120;
+		ground.velocity: ifelse(map(customcombo), -2.66, -4.49), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -2.66, -4.49);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 0;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8010);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 30) * (map(sparkx.max) := 50), map(sparky) := -73;
+	}
+}
+
+# Anim
+ignoreHitPause if anim = 201
+&& hitpausetime = [1, 6]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(2) >= 0 && animElemTime(3) <= 0) {
+	changeAnim{value: 201; elem: 3}
+}
+
+# Idle
+persistent(0) if animElemTime(4) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#=======================<Standing Far Medium Punch>========================
+
+#============================================================
+# State 210
+#============================================================
+[StateDef 210;
+	type: S;
+	physics: S;
+	moveType: A;
+	anim: 210;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	powerAdd: 0;
+	facep2: 1;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Target Combo
+if !time
+&& !map(customcombo)
+&& prevStateNo = 241 {
+	changeAnim{value: 210; elem: 2}
+}
+
+# Sound
+if animElem = 3 && random < 350 {
+	playSnd{value: 4, ifelse(random < 500, 0, 1); channel: 0}
+}
+
+# Sound
+if animElem = 3 {
+	playSnd{value: 1, 7; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# FX
+if !numHelper(6000) {
+	helper{
+		helpertype: normal;
+		stateno: 6000;
+		id: 6000;
+		name: "Blade";
+		posType: p1;
+		size.xscale: 0.5;
+		size.yscale: 0.5;
+		ownpal: 1;
+	}
+}
+
+# Hit
+if animElem = 4 {
+	hitdef{
+		#id: stateNo;
+		attr: S, NA;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 55, 0;
+		dizzypoints: 100 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 100) * map(meterscaling), ifelse(moveguarded, 25, 50) * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 10, 10;
+		guard.pausetime: 10, 10;
+		animtype: Medium;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: High;
+		air.type: Low;
+		ground.hittime: 1 + 15; # + 3 * map(counterhit_buffer);
+		ground.slidetime: 15;
+		guard.hittime: 1 + 13;
+		guard.ctrltime: 1 + 13;
+		guard.slidetime: 13;
+		air.hittime: 120;
+		ground.velocity: ifelse(map(customcombo), -4.30, -7.51), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -4.30, -7.51);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 7;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8021);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 45) * (map(sparkx.max) := 84), map(sparky) := -46;
+	}
+}
+
+# Anim
+ignoreHitPause if anim = 210
+&& hitpausetime = [1, 8]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(4) >= 0 && animElemTime(5) <= 0) {
+	changeAnim{value: 210; elem: 5}
+}
+
+# Sound
+if !animTime {
+	playSnd{value: 7, 0; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# Idle
+persistent(0) if animElemTime(6) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#=======================<Standing Close Medium Punch>========================
+
+#============================================================
+# State 211
+#============================================================
+[StateDef 211;
+	type: S;
+	physics: S;
+	moveType: A;
+	anim: 211;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	powerAdd: 0;
+	facep2: 1;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Sound
+if animElem = 2 && random < 350 {
+	playSnd{value: 4, ifelse(random < 500, 0, 1); channel: 0}
+}
+
+# Sound
+if animElem = 3 {
+	playSnd{value: 1, 7; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# FX
+if !numHelper(6000) {
+	helper{
+		helpertype: normal;
+		stateno: 6000;
+		id: 6000;
+		name: "Blade";
+		posType: p1;
+		size.xscale: 0.5;
+		size.yscale: 0.5;
+		ownpal: 1;
+	}
+}
+
+# Hit
+if animElem = 3 {
+	hitdef{
+		#id: stateNo;
+		attr: S, NA;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 55, 0;
+		dizzypoints: 100 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 100) * map(meterscaling), ifelse(moveguarded, 25, 50) * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 10, 10;
+		guard.pausetime: 10, 10;
+		animtype: Medium;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: Low;
+		air.type: Low;
+		ground.hittime: 1 + 15; # + 3 * map(counterhit_buffer);
+		ground.slidetime: 15;
+		guard.hittime: 1 + 13;
+		guard.ctrltime: 1 + 13;
+		guard.slidetime: 13;
+		air.hittime: 120;
+		ground.velocity: ifelse(map(customcombo), -4.30, -7.51), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -4.30, -7.51);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 7;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8021);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 40) * (map(sparkx.max) := 76), map(sparky) := -50;
+	}
+}
+
+# Anim
+ignoreHitPause if anim = 211
+&& hitpausetime = [1, 8]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(3) >= 0 && animElemTime(4) <= 0) {
+	changeAnim{value: 211; elem: 4}
+}
+
+# Anim
+ignoreHitPause if anim = 211
+&& hitpausetime = [1, 5]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(4) >= 0 && animElemTime(5) <= 0) {
+	changeAnim{value: 211; elem: 5}
+}
+
+# Sound
+if !animTime {
+	playSnd{value: 7, 0; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# Idle
+persistent(0) if animElemTime(6) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#=======================<Standing Far Hard Punch>========================
+
+#============================================================
+# State 220
+#============================================================
+[StateDef 220;
+	type: S;
+	physics: S;
+	moveType: A;
+	anim: 220;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	powerAdd: 0;
+	facep2: 1;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Sound
+if animElem = 5 && random < 500 {
+	playSnd{value: 4, ifelse(random < 500, 0, 1); channel: 0}
+}
+
+# Sound
+if animElem = 7 {
+	playSnd{value: 1, 8; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# FX
+if !numHelper(6000) {
+	helper{
+		helpertype: normal;
+		stateno: 6000;
+		id: 6000;
+		name: "Blade";
+		posType: p1;
+		size.xscale: 0.5;
+		size.yscale: 0.5;
+		ownpal: 1;
+	}
+}
+
+# Hit
+if animElem = 8 {
+	hitdef{
+		#id: stateNo;
+		attr: S, NA;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 80, 0;
+		dizzypoints: 200 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 200) * map(meterscaling), ifelse(moveguarded, 25, 100) * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 12, 12;
+		guard.pausetime: 12, 12;
+		animtype: Hard;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: Low;
+		air.type: Low;
+		ground.hittime: 1 + 18; # + 4 * map(counterhit_buffer);
+		ground.slidetime: 18;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		ground.velocity: ifelse(map(customcombo), -5.77, -10.52), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -5.77, -10.52);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 8;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8022);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 30) * (map(sparkx.max) := 80), map(sparky) := -22;
+	}
+}
+
+# Anim
+ignoreHitPause if anim = 220
+&& hitpausetime = [1, 10]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(8) >= 0 && animElemTime(9) <= 0) {
+	changeAnim{value: 220; elem: 9}
+}
+
+# Anim
+ignoreHitPause if anim = 220
+&& hitpausetime = [1, 8]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(9) >= 0 && animElemTime(10) <= 0) {
+	changeAnim{value: 220; elem: 10}
+}
+
+# Sound
+if !animTime {
+	playSnd{value: 7, 0; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# Idle
+persistent(0) if animElemTime(11) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#=======================<Standing Close Hard Punch>========================
+
+#============================================================
+# State 221
+#============================================================
+[StateDef 221;
+	type: S;
+	physics: S;
+	moveType: A;
+	anim: 221;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	powerAdd: 0;
+	facep2: 1;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Sound
+if (animElem = 2 || animElem = 6) && random < 500 {
+	playSnd{value: 4, ifelse(random < 500, 0, 1); channel: 0}
+}
+
+# Sound
+if animElem = 2 || animElem = 6 {
+	playSnd{value: 1, 8; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# FX
+if !numHelper(6000) {
+	helper{
+		helpertype: normal;
+		stateno: 6000;
+		id: 6000;
+		name: "Blade";
+		posType: p1;
+		size.xscale: 0.5;
+		size.yscale: 0.5;
+		ownpal: 1;
+	}
+}
+
+# Hit
+if animElem = 3 {
+	hitdef{
+		#id: stateNo;
+		attr: S, NA;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 40, 0;
+		dizzypoints: 100 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 200) * map(meterscaling), ifelse(moveguarded, 25, 100) * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 12, 12;
+		guard.pausetime: 12, 12;
+		animtype: Hard;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: High;
+		air.type: Low;
+		ground.hittime: 1 + 18; # + 4 * map(counterhit_buffer);
+		ground.slidetime: 18;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		ground.velocity: ifelse(map(customcombo), -2.66, -4.49), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -2.66, -4.49);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		forcestand: 1;
+		hitsound: s2, 8;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8022);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 20) * (map(sparkx.max) := 52), map(sparky) := -81;
+	}
+}
+
+# Hit
+if animElem = 7 {
+	hitdef{
+		#id: stateNo;
+		attr: S, NA;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 50, 0;
+		dizzypoints: 100 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 200) * map(meterscaling), ifelse(moveguarded, 25, 100) * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 12, 12;
+		guard.pausetime: 12, 12;
+		animtype: Hard;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: Low;
+		air.type: Low;
+		ground.hittime: 1 + 18; # + 4 * map(counterhit_buffer);
+		ground.slidetime: 18;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		ground.velocity: ifelse(map(customcombo), -5.77, -10.52), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -5.77, -10.52);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 8;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8022);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 40) * (map(sparkx.max) := 90), map(sparky) := -60;
+	}
+}
+
+# Anim
+ignoreHitPause if anim = 221
+&& hitpausetime = [1, 10]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(3) >= 0 && animElemTime(4) <= 0) {
+	changeAnim{value: 221; elem: 4}
+}
+
+# Anim
+ignoreHitPause if anim = 221
+&& hitpausetime = [1, 8]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(4) >= 0 && animElemTime(5) <= 0) {
+	changeAnim{value: 221; elem: 5}
+}
+
+# Anim
+ignoreHitPause if anim = 221
+&& hitpausetime = [1, 9]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(7) >= 0 && animElemTime(8) <= 0) {
+	changeAnim{value: 221; elem: 8}
+}
+
+# Anim
+ignoreHitPause if anim = 221
+&& hitpausetime = [1, 7]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(8) >= 0 && animElemTime(9) <= 0) {
+	changeAnim{value: 221; elem: 9}
+}
+
+# Sound
+if !animTime {
+	playSnd{value: 7, 0; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# Idle
+persistent(0) if animElemTime(10) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#=======================<Standing Light Kick>========================
+
+#============================================================
+# State 230
+#============================================================
+[StateDef 230;
+	type: S;
+	physics: S;
+	moveType: A;
+	anim: 230;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	powerAdd: 0;
+	facep2: 1;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Sound
+if animElem = 1 && random < 200 {
+	playSnd{value: 4, ifelse(random < 500, 0, 2); channel: 0}
+}
+
+if animElem = 2 {
+	# Sound
+	playSnd{value: 1, 3; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+	# Hit
+	hitdef{
+		#id: stateNo;
+		attr: S, NA;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 30, 0;
+		dizzypoints: 50 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 50) * map(meterscaling), 25 * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 8, 8;
+		guard.pausetime: 8, 8;
+		animtype: Light;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: High;
+		air.type: Low;
+		ground.hittime: 1 + 12; # + 2 * map(counterhit_buffer);
+		ground.slidetime: 12;
+		guard.hittime: 1 + 10;
+		guard.ctrltime: 1 + 10;
+		guard.slidetime: 10;
+		air.hittime: 120;
+		ground.velocity: ifelse(map(customcombo), -2.66, -4.49), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -2.66, -4.49);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 3;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8010);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 10) * (map(sparkx.max) := 58), map(sparky) := -66;
+	}
+}
+
+# Idle
+persistent(0) if animElemTime(4) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#=======================<Standing Far Medium Kick>========================
+
+#============================================================
+# State 240
+#============================================================
+[StateDef 240;
+	type: S;
+	physics: S;
+	moveType: A;
+	anim: 240;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	powerAdd: 0;
+	facep2: 1;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Sound
+if animElem = 4 && random < 350 {
+	playSnd{value: 4, ifelse(random < 500, 0, 1); channel: 0}
+}
+
+# Sound
+if animElem = 4 {
+	playSnd{value: 1, 4; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# Hit
+if animElem = 5 {
+	hitdef{
+		#id: stateNo;
+		attr: S, NA;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 50, 0;
+		dizzypoints: 100 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 100) * map(meterscaling), ifelse(moveguarded, 25, 50) * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 10, 10;
+		guard.pausetime: 10, 10;
+		animtype: Medium;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: High;
+		air.type: Low;
+		ground.hittime: 1 + 15; # + 3 * map(counterhit_buffer);
+		ground.slidetime: 15;
+		guard.hittime: 1 + 13;
+		guard.ctrltime: 1 + 13;
+		guard.slidetime: 13;
+		air.hittime: 120;
+		ground.velocity: ifelse(map(customcombo), -4.30, -7.51), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -4.30, -7.51);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 4;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8011);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 30) * (map(sparkx.max) := 70), map(sparky) := -64;
+	}
+}
+
+# Anim
+ignoreHitPause if anim = 240
+&& hitpausetime = [1, 8]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(5) >= 0 && animElemTime(6) <= 0) {
+	changeAnim{value: 240; elem: 6}
+}
+
+if animElem = 10 {
+	# Pos
+	posadd{x: 8}
+	# Sound
+	playSnd{value: 0, 103}
+}
+
+# Idle
+persistent(0) if animElemTime(7) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#=======================<Standing Close Medium Kick>========================
+
+#============================================================
+# State 241
+#============================================================
+[StateDef 241;
+	type: S;
+	physics: S;
+	moveType: A;
+	anim: 241;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	powerAdd: 0;
+	facep2: 1;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Sound
+if animElem = 2 && random < 350 {
+	playSnd{value: 4, ifelse(random < 500, 0, 1); channel: 0}
+}
+
+if animElem = 2 {
+	# Sound
+	playSnd{value: 1, 4; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+	# Hit
+	hitdef{
+		#id: stateNo;
+		attr: S, NA;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 50, 0;
+		dizzypoints: 100 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 100) * map(meterscaling), ifelse(moveguarded, 25, 50) * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 10, 10;
+		guard.pausetime: 10, 10;
+		animtype: Medium;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: Low;
+		air.type: Low;
+		ground.hittime: 1 + 15; # + 3 * map(counterhit_buffer);
+		ground.slidetime: 15;
+		guard.hittime: 1 + 13;
+		guard.ctrltime: 1 + 13;
+		guard.slidetime: 13;
+		air.hittime: 120;
+		ground.velocity: ifelse(map(customcombo), -4.30, -7.51), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -4.30, -7.51);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 4;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8011);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 45) * (map(sparkx.max) := 68), map(sparky) := -56;
+	}
+}
+
+# Anim
+ignoreHitPause if anim = 241
+&& hitpausetime = [1, 7]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(2) >= 0 && animElemTime(3) <= 0) {
+	changeAnim{value: 241; elem: 3}
+}
+
+# Target Combo
+if time > 0
+&& prevStateNo != 710
+&& (moveContact + moveReversed) = [1, 2] {
+	if (!AIlevel
+	&& map(cmd_y)
+	&& command != "holddown")
+	|| (AILevel && random < 500) {
+		changeState{value: 210}
+	}
+}
+
+# Idle
+persistent(0) if animElemTime(4) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#=======================<Standing Far Hard Kick>========================
+
+#============================================================
+# State 250
+#============================================================
+[StateDef 250;
+	type: S;
+	physics: S;
+	moveType: A;
+	anim: 250;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	powerAdd: 0;
+	facep2: 1;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Sound
+if animElem = 4 && random < 500 {
+	playSnd{value: 4, ifelse(random < 500, 0, 1); channel: 0}
+}
+
+# Sound
+if animElem = 5 {
+	playSnd{value: 1, 5; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# Hit
+if animElem = 6 {
+	hitdef{
+		#id: stateNo;
+		attr: S, NA;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 75, 0;
+		dizzypoints: 200 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 200) * map(meterscaling), ifelse(moveguarded, 25, 100) * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 12, 12;
+		guard.pausetime: 12, 12;
+		animtype: Hard;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: High;
+		air.type: Low;
+		ground.hittime: 1 + 18; # + 4 * map(counterhit_buffer);
+		ground.slidetime: 18;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		ground.velocity: ifelse(map(customcombo), -5.77, -10.52), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -5.77, -10.52);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 5;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8012);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 45) * (map(sparkx.max) := 82), map(sparky) := -62;
+	}
+}
+
+# Hit
+if animElem = 6
+&& prevStateNo = 700 {
+	hitdef{
+		#id: stateNo;
+		attr: S, NA;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 75, 0;
+		dizzypoints: 200 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 200) * map(meterscaling), ifelse(moveguarded, 25, 100) * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 12, 12;
+		guard.pausetime: 12, 12;
+		animtype: Hard;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: Low;
+		air.type: Low;
+		ground.hittime: 1 + 18; # + 4 * map(counterhit_buffer);
+		ground.slidetime: 18;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		ground.velocity: -5.30, -5.30;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -5.77, -10.52);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -5.30, -5.30;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 1;
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 5;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8012);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 45) * (map(sparkx.max) := 82), map(sparky) := -62;
+	}
+}
+
+# Idle
+persistent(0) if animElemTime(7) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#=======================<Standing Close Hard Kick>========================
+
+#============================================================
+# State 251
+#============================================================
+[StateDef 251;
+	type: S;
+	physics: S;
+	moveType: A;
+	anim: 251;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	powerAdd: 0;
+	facep2: 1;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Sound
+if (animElem = 3 || animElem = 6) && random < 500 {
+	playSnd{value: 4, ifelse(random < 500, 0, 1); channel: 0}
+}
+
+# Sound
+if animElem = 3 || animElem = 6 {
+	playSnd{value: 1, 5; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# Hit
+if animElem = 3 {
+	hitdef{
+		#id: stateNo;
+		attr: S, NA;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 40, 0;
+		dizzypoints: 100 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 200) * map(meterscaling), ifelse(moveguarded, 25, 100) * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 12, 12;
+		guard.pausetime: 12, 12;
+		animtype: Hard;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: Low;
+		air.type: Low;
+		ground.hittime: 1 + 18; # + 4 * map(counterhit_buffer);
+		ground.slidetime: 18;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		ground.velocity: ifelse(map(customcombo), -2.66, -4.49), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -2.66, -4.49);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 5;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8012);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 55) * (map(sparkx.max) := 92), map(sparky) := -58;
+	}
+}
+
+# Hit
+if animElem = 6 {
+	hitdef{
+		#id: stateNo;
+		attr: S, NA;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 55, 0;
+		dizzypoints: 100 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 200) * map(meterscaling), ifelse(moveguarded, 25, 100) * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 12, 12;
+		guard.pausetime: 12, 12;
+		animtype: Hard;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: High;
+		air.type: Low;
+		ground.hittime: 1 + 18; # + 4 * map(counterhit_buffer);
+		ground.slidetime: 18;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		ground.velocity: ifelse(map(customcombo), -5.77, -10.52), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -5.77, -10.52);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		forcestand: 1;
+		hitsound: s2, 5;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8012);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 55) * (map(sparkx.max) := 94), map(sparky) := -78;
+	}
+}
+
+if animElem = 12 {
+	# Sound
+	playSnd{value: 0, 52}
+	# Dust
+	explod{
+		anim: 8104;
+		sprPriority: -3;
+		posType: p1;
+		scale: 0.5, 0.5;
+		pausemovetime: -1;
+		supermovetime: -1;
+		ownpal: 1;
+	}
+}
+
+# Idle
+persistent(0) if animElemTime(7) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#=======================<Crouching Light Punch>========================
+
+#============================================================
+# State 400
+#============================================================
+[StateDef 400;
+	type: C;
+	physics: C;
+	moveType: A;
+	anim: 400;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	powerAdd: 0;
+	facep2: 1;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Sound
+if animElem = 1 && random < 200 {
+	playSnd{value: 4, ifelse(random < 500, 0, 2); channel: 0}
+}
+
+if animElem = 2 {
+	# Sound
+	playSnd{value: 1, 0; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+	# Hit
+	hitdef{
+		#id: stateNo;
+		attr: C, NA;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 20, 0;
+		dizzypoints: 50 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 50) * map(meterscaling), 25 * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 8, 8;
+		guard.pausetime: 8, 8;
+		animtype: Light;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: Low;
+		air.type: Low;
+		ground.hittime: 1 + 12; # + 2 * map(counterhit_buffer);
+		ground.slidetime: 12;
+		guard.hittime: 1 + 10;
+		guard.ctrltime: 1 + 10;
+		guard.slidetime: 10;
+		air.hittime: 120;
+		ground.velocity: ifelse(map(customcombo), -2.66, -4.49), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -2.66, -4.49);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 0;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8010);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 20) * (map(sparkx.max) := 54), map(sparky) := -40;
+	}
+}
+
+# Anim
+ignoreHitPause if anim = 400
+&& hitpausetime = [1, 7]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(2) >= 0 && animElemTime(3) <= 0) {
+	changeAnim{value: 400; elem: 3}
+}
+
+# Idle
+persistent(0) if animElemTime(4) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# End
+if !animTime {
+	changeState{value: 11; ctrl: 1}
+}
+
+#=======================<Crouching Medium Punch>========================
+
+#============================================================
+# State 410
+#============================================================
+[StateDef 410;
+	type: C;
+	physics: C;
+	moveType: A;
+	anim: 410;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	powerAdd: 0;
+	facep2: 1;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Sound
+if animElem = 2 && random < 350 {
+	playSnd{value: 4, ifelse(random < 500, 0, 1); channel: 0}
+}
+
+# Sound
+if animElem = 3 {
+	playSnd{value: 1, 7; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# FX
+if !numHelper(6000) {
+	helper{
+		helpertype: normal;
+		stateno: 6000;
+		id: 6000;
+		name: "Blade";
+		posType: p1;
+		size.xscale: 0.5;
+		size.yscale: 0.5;
+		ownpal: 1;
+	}
+}
+
+# Hit
+if animElem = 3 {
+	hitdef{
+		#id: stateNo;
+		attr: C, NA;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 55, 0;
+		dizzypoints: 100 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 100) * map(meterscaling), ifelse(moveguarded, 25, 50) * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 10, 10;
+		guard.pausetime: 10, 10;
+		animtype: Medium;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: Low;
+		air.type: Low;
+		ground.hittime: 1 + 15; # + 3 * map(counterhit_buffer);
+		ground.slidetime: 15;
+		guard.hittime: 1 + 13;
+		guard.ctrltime: 1 + 13;
+		guard.slidetime: 13;
+		air.hittime: 120;
+		ground.velocity: ifelse(map(customcombo), -4.30, -7.51), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -4.30, -7.51);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 7;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8021);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 35) * (map(sparkx.max) := 74), map(sparky) := -34;
+	}
+}
+
+# Anim
+ignoreHitPause if anim = 410
+&& hitpausetime = [1, 9]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(3) >= 0 && animElemTime(4) <= 0) {
+	changeAnim{value: 410; elem: 4}
+}
+
+# Anim
+ignoreHitPause if anim = 410
+&& hitpausetime = [1, 7]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(4) >= 0 && animElemTime(5) <= 0) {
+	changeAnim{value: 410; elem: 5}
+}
+
+# Sound
+if !animTime {
+	playSnd{value: 7, 0; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# Idle
+persistent(0) if animElemTime(6) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# End
+if !animTime {
+	changeState{value: 11; ctrl: 1}
+}
+
+#=======================<Crouching Hard Punch>========================
+
+#============================================================
+# State 420
+#============================================================
+[StateDef 420;
+	type: C;
+	physics: C;
+	moveType: A;
+	anim: 420;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	powerAdd: 0;
+	facep2: 1;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Sound
+if animElem = 2 && random < 500 {
+	playSnd{value: 4, ifelse(random < 500, 0, 1); channel: 0}
+}
+
+# Sound
+if animElem = 2 {
+	playSnd{value: 1, 8; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# FX
+if !numHelper(6000) {
+	helper{
+		helpertype: normal;
+		stateno: 6000;
+		id: 6000;
+		name: "Blade";
+		posType: p1;
+		size.xscale: 0.5;
+		size.yscale: 0.5;
+		ownpal: 1;
+	}
+}
+
+# Hit
+if animElem = 3 {
+	hitdef{
+		#id: stateNo;
+		attr: C, NA;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 70, 0;
+		dizzypoints: 200 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 200) * map(meterscaling), ifelse(moveguarded, 25, 100) * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 12, 12;
+		guard.pausetime: 12, 12;
+		animtype: Hard;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: High;
+		air.type: Low;
+		ground.hittime: 1 + 18; # + 4 * map(counterhit_buffer);
+		ground.slidetime: 18;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		ground.velocity: ifelse(map(customcombo), -5.77, -10.52), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -5.77, -10.52);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		forcestand: 1;
+		hitsound: s2, 8;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8022);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 30) * (map(sparkx.max) := 56), map(sparky) := -58;
+	}
+}
+
+# Hit
+if animElem = 4
+&& (!moveContact && !moveReversed) {
+	hitdef{
+		#id: stateNo;
+		attr: C, NA;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 50, 0;
+		dizzypoints: 200 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 200) * map(meterscaling), ifelse(moveguarded, 25, 100) * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 12, 12;
+		guard.pausetime: 12, 12;
+		animtype: Hard;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: High;
+		air.type: Low;
+		ground.hittime: 1 + 18; # + 4 * map(counterhit_buffer);
+		ground.slidetime: 18;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		ground.velocity: ifelse(map(customcombo), -5.77, -10.52), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -5.77, -10.52);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 8;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8022);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 0) * (map(sparkx.max) := 30), map(sparky) := -106;
+	}
+}
+
+# Anim
+ignoreHitPause if anim = 420
+&& hitpausetime = [1, 10]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(3) >= 0 && animElemTime(4) <= 0) {
+	changeAnim{value: 420; elem: 4}
+}
+
+# Anim
+ignoreHitPause if anim = 420
+&& hitpausetime = [1, 7]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(4) >= 0 && animElemTime(5) <= 0) {
+	changeAnim{value: 420; elem: 5}
+}
+
+# Sound
+if animElem = 8 {
+	playSnd{value: 7, 0; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# Idle
+persistent(0) if animElemTime(6) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# End
+if !animTime {
+	changeState{value: 11; ctrl: 1}
+}
+
+#=======================<Rolling Hard Punch>========================
+
+#============================================================
+# State 425
+#============================================================
+[StateDef 425;
+	type: C;
+	physics: N;
+	moveType: A;
+	anim: 425;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	powerAdd: 0;
+	facep2: 1;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Vel
+if animElem = 2 {
+	velSet{x: 3.875}
+}
+
+# Vel
+if animElem = 10 {
+	velSet{x: 0}
+}
+
+# Sound
+if animElem = 2 {
+	playSnd{value: 4, ifelse(random < 500, 0, 1); channel: 0}
+	playSnd{value: 1, 8; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# FX
+if !numHelper(6000) {
+	helper{
+		helpertype: normal;
+		stateno: 6000;
+		id: 6000;
+		name: "Blade";
+		posType: p1;
+		size.xscale: 0.5;
+		size.yscale: 0.5;
+		ownpal: 1;
+	}
+}
+
+# Hit
+if animElem = 4 {
+	hitdef{
+		#id: stateNo;
+		attr: C, NA;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 70, 0;
+		dizzypoints: 200 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 200) * map(meterscaling), ifelse(moveguarded, 25, 100) * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 12, 12;
+		guard.pausetime: 12, 12;
+		animtype: Hard;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: Low;
+		air.type: Low;
+		ground.hittime: 1 + 18; # + 4 * map(counterhit_buffer);
+		ground.slidetime: 18;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		ground.velocity: -10.52, 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: -10.52;
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 8;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8022);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := -10) * (map(sparkx.max) := 36), map(sparky) := -38;
+	}
+}
+
+# Anim
+ignoreHitPause if anim = 425
+&& hitpausetime > 0
+&& (hitpausetime % 3) = 1
+&& (moveContact = 1 || moveReversed = 1)
+&& animElemTime(4) >= 0
+&& animElemTime(10) < 0 {
+	changeAnim{value: 425; elem: animElemno(0) + 1}
+}
+
+# Sound
+if !animTime {
+	playSnd{value: 7, 0; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# Idle
+persistent(0) if animElemTime(8) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# End
+if !animTime {
+	changeState{value: 11; ctrl: 1}
+}
+
+#=======================<Crouching Light Kick>========================
+
+#============================================================
+# State 430
+#============================================================
+[StateDef 430;
+	type: C;
+	physics: C;
+	moveType: A;
+	anim: 430;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	powerAdd: 0;
+	facep2: 1;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Sound
+if animElem = 1 && random < 200 {
+	playSnd{value: 4, ifelse(random < 500, 0, 2); channel: 0}
+}
+
+if animElem = 2 {
+	# Sound
+	playSnd{value: 1, 3; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+	# Hit
+	hitdef{
+		#id: stateNo;
+		attr: C, NA;
+		hitflag: MAF;
+		guardflag: L;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 20, 0;
+		dizzypoints: 50 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 50) * map(meterscaling), 25 * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 8, 8;
+		guard.pausetime: 8, 8;
+		animtype: Light;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: Low;
+		air.type: Low;
+		ground.hittime: 1 + 12; # + 2 * map(counterhit_buffer);
+		ground.slidetime: 12;
+		guard.hittime: 1 + 10;
+		guard.ctrltime: 1 + 10;
+		guard.slidetime: 10;
+		air.hittime: 120;
+		ground.velocity: ifelse(map(customcombo), -2.66, -4.49), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -2.66, -4.49);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 3;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8010);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 20) * (map(sparkx.max) := 56), map(sparky) := -6;
+	}
+}
+
+# Anim
+ignoreHitPause if anim = 430
+&& hitpausetime = [1, 6]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(2) >= 0 && animElemTime(3) <= 0) {
+	changeAnim{value: 430; elem: 3}
+}
+
+# Idle
+persistent(0) if animElemTime(4) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# End
+if !animTime {
+	changeState{value: 11; ctrl: 1}
+}
+
+#=======================<Crouching Medium Kick>========================
+
+#============================================================
+# State 440
+#============================================================
+[StateDef 440;
+	type: C;
+	physics: C;
+	moveType: A;
+	anim: 440;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	powerAdd: 0;
+	facep2: 1;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Sound
+if animElem = 2 && random < 350 {
+	playSnd{value: 4, ifelse(random < 500, 0, 1); channel: 0}
+}
+
+if animElem = 2 {
+	# Sound
+	playSnd{value: 1, 4; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+	# Hit
+	hitdef{
+		#id: stateNo;
+		attr: C, NA;
+		hitflag: MAF;
+		guardflag: L;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 50, 0;
+		dizzypoints: 100 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 100) * map(meterscaling), ifelse(moveguarded, 25, 50) * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 10, 10;
+		guard.pausetime: 10, 10;
+		animtype: Medium;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: Low;
+		air.type: Low;
+		ground.hittime: 1 + 15; # + 3 * map(counterhit_buffer);
+		ground.slidetime: 15;
+		guard.hittime: 1 + 13;
+		guard.ctrltime: 1 + 13;
+		guard.slidetime: 13;
+		air.hittime: 120;
+		ground.velocity: ifelse(map(customcombo), -4.30, -7.51), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -4.30, -7.51);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 4;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8011);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 30) * (map(sparkx.max) := 64), map(sparky) := -14;
+	}
+}
+
+# Anim
+ignoreHitPause if anim = 440
+&& hitpausetime = [1, 6]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(2) >= 0 && animElemTime(3) <= 0) {
+	changeAnim{value: 440; elem: 3}
+}
+
+# Idle
+persistent(0) if animElemTime(4) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# End
+if !animTime {
+	changeState{value: 11; ctrl: 1}
+}
+
+#=======================<Crouching Hard Kick>========================
+
+#============================================================
+# State 450
+#============================================================
+[StateDef 450;
+	type: C;
+	physics: C;
+	moveType: A;
+	anim: 450;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	powerAdd: 0;
+	facep2: 1;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Sound
+if animElem = 3 && random < 500 {
+	playSnd{value: 4, ifelse(random < 500, 0, 1); channel: 0}
+}
+
+# Sound
+if animElem = 2 {
+	playSnd{value: 1, 5; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# Hit
+if animElem = 4 {
+	hitdef{
+		#id: stateNo;
+		attr: C, NA;
+		hitflag: MAF;
+		guardflag: L;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 75, 0;
+		dizzypoints: 200 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 200) * map(meterscaling), ifelse(moveguarded, 25, 100) * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 12, 12;
+		guard.pausetime: 12, 12;
+		animtype: Hard;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: Trip;
+		air.type: Trip;
+		ground.hittime: 1 + 18; # + 4 * map(counterhit_buffer);
+		ground.slidetime: 18;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		ground.velocity: -1.0, -8.0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -5.77, -10.52);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -1.0, -8.0;
+		yaccel: 0.695;
+		fall: 1;
+		fall.recover: !map(counterhit_buffer);
+		fall.recovertime: 120;
+		hitsound: s2, 5;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8012);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 45) * (map(sparkx.max) := 86), map(sparky) := -28;
+	}
+}
+
+# Anim
+ignoreHitPause if anim = 450
+&& hitpausetime = [1, 10]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(4) >= 0 && animElemTime(5) <= 0) {
+	changeAnim{value: 450; elem: 5}
+}
+
+# Idle
+persistent(0) if animElemTime(6) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# End
+if !animTime {
+	changeState{value: 11; ctrl: 1}
+}
+
+#=======================<Jumping Light Punch>========================
+
+#============================================================
+# State 600
+#============================================================
+[StateDef 600;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 600;
+	ctrl: 0;
+	sprPriority: 2;
+	powerAdd: 0;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Sound
+if animElem = 1 && random < 200 {
+	playSnd{value: 4, ifelse(random < 500, 0, 2); channel: 0}
+}
+
+if animElem = 2 {
+	# Sound
+	playSnd{value: 1, 0; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+	# Hit
+	hitdef{
+		#id: stateNo;
+		attr: A, NA;
+		hitflag: MAF;
+		guardflag: HA;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 30, 0;
+		dizzypoints: 50 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 50) * map(meterscaling), 25 * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 8, 8;
+		guard.pausetime: 8, 8;
+		animtype: Light;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: High;
+		air.type: Low;
+		ground.hittime: 1 + 12; # + 2 * map(counterhit_buffer);
+		ground.slidetime: 12;
+		guard.hittime: 1 + 10;
+		guard.ctrltime: 1 + 10;
+		guard.slidetime: 10;
+		air.hittime: 120;
+		airguard.ctrltime: 1 + 16;
+		ground.velocity: ifelse(map(customcombo), -2.66, -4.49), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -2.66, -4.49);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		airguard.velocity: -6.00, -1.00;
+		airguard.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 0;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8010);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 10) * (map(sparkx.max) := 36), map(sparky) := -48;
+	}
+}
+
+# Anim
+ignoreHitPause if anim = 600
+&& hitpausetime = [1, 6]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(2) >= 0 && animElemTime(3) <= 0) {
+	changeAnim{value: 600; elem: 3}
+}
+
+# Idle
+persistent(0) if animElemTime(4) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# Accel
+gravity{}
+
+# End
+if vel y > 0
+&& pos y > -vel y {
+	changeState{value: 52}
+}
+
+#=======================<Jumping Medium Punch>========================
+
+#============================================================
+# State 610
+#============================================================
+[StateDef 610;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 610;
+	ctrl: 0;
+	sprPriority: 2;
+	powerAdd: 0;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Sound
+if animElem = 2 && random < 350 {
+	playSnd{value: 4, ifelse(random < 500, 0, 1); channel: 0}
+}
+
+# Sound
+if animElem = 3 {
+	playSnd{value: 1, 7; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# FX
+if !numHelper(6000) {
+	helper{
+		helpertype: normal;
+		stateno: 6000;
+		id: 6000;
+		name: "Blade";
+		posType: p1;
+		size.xscale: 0.5;
+		size.yscale: 0.5;
+		ownpal: 1;
+	}
+}
+
+# Hit
+if animElem = 3 {
+	hitdef{
+		#id: stateNo;
+		attr: A, NA;
+		hitflag: MAF;
+		guardflag: HA;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 55, 0;
+		dizzypoints: 100 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 100) * map(meterscaling), ifelse(moveguarded, 25, 50) * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 10, 10;
+		guard.pausetime: 10, 10;
+		animtype: Medium;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: High;
+		air.type: Low;
+		ground.hittime: 1 + 12; # + 3 * map(counterhit_buffer);
+		ground.slidetime: 12;
+		guard.hittime: 1 + 13;
+		guard.ctrltime: 1 + 13;
+		guard.slidetime: 13;
+		air.hittime: 120;
+		airguard.ctrltime: 1 + 16;
+		ground.velocity: ifelse(map(customcombo), -2.66, -4.49), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -4.30, -7.51);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		airguard.velocity: -6.00, -1.00;
+		airguard.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 7;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8021);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 30) * (map(sparkx.max) := 64), map(sparky) := -68;
+	}
+}
+
+# Anim
+ignoreHitPause if anim = 610
+&& hitpausetime = [1, 9]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(3) >= 0 && animElemTime(4) <= 0) {
+	changeAnim{value: 610; elem: 4}
+}
+
+# Anim
+ignoreHitPause if anim = 610
+&& hitpausetime = [1, 7]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(4) >= 0 && animElemTime(5) <= 0) {
+	changeAnim{value: 610; elem: 5}
+}
+
+# Idle
+persistent(0) if animElemTime(5) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# Accel
+gravity{}
+
+# End
+if vel y > 0
+&& pos y > -vel y {
+	changeState{value: 52}
+}
+
+#=======================<Jumping Hard Punch>========================
+
+#============================================================
+# State 620
+#============================================================
+[StateDef 620;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 620;
+	ctrl: 0;
+	sprPriority: 2;
+	powerAdd: 0;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Sound
+if animElem = 2 && random < 500 {
+	playSnd{value: 4, ifelse(random < 500, 0, 1); channel: 0}
+}
+
+# Sound
+if animElem = 2 {
+	playSnd{value: 1, 8; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# FX
+if !numHelper(6000) {
+	helper{
+		helpertype: normal;
+		stateno: 6000;
+		id: 6000;
+		name: "Blade";
+		posType: p1;
+		size.xscale: 0.5;
+		size.yscale: 0.5;
+		ownpal: 1;
+	}
+}
+
+# Hit
+if animElem = 3 {
+	hitdef{
+		#id: stateNo;
+		attr: A, NA;
+		hitflag: MAF;
+		guardflag: HA;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 70, 0;
+		dizzypoints: 200 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 200) * map(meterscaling), ifelse(moveguarded, 25, 100) * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 12, 12;
+		guard.pausetime: 12, 12;
+		animtype: Hard;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: High;
+		air.type: Low;
+		ground.hittime: 1 + 12; # + 4 * map(counterhit_buffer);
+		ground.slidetime: 12;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		airguard.ctrltime: 1 + 16;
+		ground.velocity: ifelse(map(customcombo), -2.66, -4.49), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -5.77, -10.52);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		airguard.velocity: -6.00, -1.00;
+		airguard.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 8;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8022);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 30) * (map(sparkx.max) := 56), map(sparky) := -82;
+	}
+}
+
+# Hit
+if animElem = 4
+&& (!moveContact && !moveReversed) {
+	hitdef{
+		#id: stateNo;
+		attr: A, NA;
+		hitflag: MAF;
+		guardflag: HA;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 50, 0;
+		dizzypoints: 200 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 200) * map(meterscaling), ifelse(moveguarded, 25, 100) * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 12, 12;
+		guard.pausetime: 12, 12;
+		animtype: Hard;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: High;
+		air.type: Low;
+		ground.hittime: 1 + 12; # + 4 * map(counterhit_buffer);
+		ground.slidetime: 12;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		airguard.ctrltime: 1 + 16;
+		ground.velocity: ifelse(map(customcombo), -2.66, -4.49), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -5.77, -10.52);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		airguard.velocity: -6.00, -1.00;
+		airguard.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 8;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8022);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 0) * (map(sparkx.max) := 30), map(sparky) := -122;
+	}
+}
+
+# Anim
+ignoreHitPause if anim = 620
+&& hitpausetime = [1, 10]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(3) >= 0 && animElemTime(4) <= 0) {
+	changeAnim{value: 620; elem: 4}
+}
+
+# Anim
+ignoreHitPause if anim = 620
+&& hitpausetime = [1, 7]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(4) >= 0 && animElemTime(5) <= 0) {
+	changeAnim{value: 620; elem: 5}
+}
+
+# Sound
+if animElem = 8 {
+	playSnd{value: 7, 0; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# Idle
+persistent(0) if animElemTime(6) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# Accel
+gravity{}
+
+# End
+if vel y > 0
+&& pos y > -vel y {
+	changeState{value: 52}
+}
+
+#=======================<Jumping Light Kick>========================
+
+#============================================================
+# State 630
+#============================================================
+[StateDef 630;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 630;
+	ctrl: 0;
+	sprPriority: 2;
+	powerAdd: 0;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Sound
+if animElem = 1 && random < 200 {
+	playSnd{value: 4, ifelse(random < 500, 0, 2); channel: 0}
+}
+
+if animElem = 2 {
+	# Sound
+	playSnd{value: 1, 3; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+	# Hit
+	hitdef{
+		#id: stateNo;
+		attr: A, NA;
+		hitflag: MAF;
+		guardflag: HA;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 30, 0;
+		dizzypoints: 50 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 50) * map(meterscaling), 25 * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 8, 8;
+		guard.pausetime: 8, 8;
+		animtype: Light;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: High;
+		air.type: Low;
+		ground.hittime: 1 + 12; # + 2 * map(counterhit_buffer);
+		ground.slidetime: 12;
+		guard.hittime: 1 + 10;
+		guard.ctrltime: 1 + 10;
+		guard.slidetime: 10;
+		air.hittime: 120;
+		airguard.ctrltime: 1 + 16;
+		ground.velocity: ifelse(map(customcombo), -2.66, -4.49), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -2.66, -4.49);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		airguard.velocity: -6.00, -1.00;
+		airguard.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 3;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8010);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := -20) * (map(sparkx.max) := 66), map(sparky) := -44;
+	}
+}
+
+# Anim
+ignoreHitPause if anim = 630
+&& hitpausetime = [1, 6]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(2) >= 0 && animElemTime(3) <= 0) {
+	changeAnim{value: 630; elem: 3}
+}
+
+# Idle
+persistent(0) if animElemTime(4) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# Accel
+gravity{}
+
+# End
+if vel y > 0
+&& pos y > -vel y {
+	changeState{value: 52}
+}
+
+#=======================<Jumping Medium Kick>========================
+
+#============================================================
+# State 640
+#============================================================
+[StateDef 640;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 640;
+	ctrl: 0;
+	sprPriority: 2;
+	powerAdd: 0;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Sound
+if animElem = 2 && random < 350 {
+	playSnd{value: 4, ifelse(random < 500, 0, 1); channel: 0}
+}
+
+if animElem = 2 {
+	# Sound
+	playSnd{value: 1, 4; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+	# Hit
+	hitdef{
+		#id: stateNo;
+		attr: A, NA;
+		hitflag: MAF;
+		guardflag: HA;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 50, 0;
+		dizzypoints: 100 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 100) * map(meterscaling), ifelse(moveguarded, 25, 50) * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 10, 10;
+		guard.pausetime: 10, 10;
+		animtype: Medium;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: High;
+		air.type: Low;
+		ground.hittime: 1 + 12; # + 3 * map(counterhit_buffer);
+		ground.slidetime: 12;
+		guard.hittime: 1 + 13;
+		guard.ctrltime: 1 + 13;
+		guard.slidetime: 13;
+		air.hittime: 120;
+		airguard.ctrltime: 1 + 16;
+		ground.velocity: ifelse(map(customcombo), -2.66, -4.49), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -4.30, -7.51);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		airguard.velocity: -6.00, -1.00;
+		airguard.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 4;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8011);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 20) * (map(sparkx.max) := 66), map(sparky) := -44;
+	}
+}
+
+# Anim
+ignoreHitPause if anim = 640
+&& hitpausetime = [1, 8]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(2) >= 0 && animElemTime(3) <= 0) {
+	changeAnim{value: 640; elem: 3}
+}
+
+# Idle
+persistent(0) if animElemTime(4) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# Accel
+gravity{}
+
+# End
+if vel y > 0
+&& pos y > -vel y {
+	changeState{value: 52}
+}
+
+#=======================<Jumping Hard Kick>========================
+
+#============================================================
+# State 650
+#============================================================
+[StateDef 650;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 650;
+	ctrl: 0;
+	sprPriority: 2;
+	powerAdd: 0;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Sound
+if animElem = 2 && random < 500 {
+	playSnd{value: 4, ifelse(random < 500, 0, 1); channel: 0}
+}
+
+if animElem = 2 {
+	# Sound
+	playSnd{value: 1, 5; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+	# Hit
+	hitdef{
+		#id: stateNo;
+		attr: A, NA;
+		hitflag: MAF;
+		guardflag: HA;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 70, 0;
+		dizzypoints: 200 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 200) * map(meterscaling), ifelse(moveguarded, 25, 100) * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 12, 12;
+		guard.pausetime: 12, 12;
+		animtype: Hard;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: High;
+		air.type: Low;
+		ground.hittime: 1 + 12; # + 4 * map(counterhit_buffer);
+		ground.slidetime: 12;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		airguard.ctrltime: 1 + 16;
+		ground.velocity: ifelse(map(customcombo), -2.66, -4.49), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -5.77, -10.52);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		airguard.velocity: -6.00, -1.00;
+		airguard.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 5;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8012);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 10) * (map(sparkx.max) := 52), map(sparky) := -36;
+	}
+}
+
+# Anim
+ignoreHitPause if anim = 650
+&& hitpausetime = [1, 10]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(2) >= 0 && animElemTime(3) <= 0) {
+	changeAnim{value: 650; elem: 3}
+}
+
+# Idle
+persistent(0) if animElemTime(4) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# Accel
+gravity{}
+
+# End
+if vel y > 0
+&& pos y > -vel y {
+	changeState{value: 52}
+}
+
+#=======================<Kamui Fumu Kesupu>========================
+
+#============================================================
+# State 655
+#============================================================
+[StateDef 655;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 655;
+	ctrl: 0;
+	sprPriority: 2;
+	powerAdd: 0;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Vel
+if !time
+&& vel y > 0 {
+	velSet{y: 0}
+}
+
+# Sound
+if animElem = 6 {
+	playSnd{value: 4, ifelse(random < 500, 0, 1); channel: 0}
+	playSnd{value: 1, 5; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# Hit
+if animElem = 7 {
+	hitdef{
+		id: 655;
+		attr: A, NA;
+		hitflag: MAF;
+		guardflag: HA;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 70, 0;
+		dizzypoints: 200 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 200) * map(meterscaling), ifelse(moveguarded, 25, 100) * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 12, 12;
+		guard.pausetime: 12, 12;
+		animtype: Hard;
+		air.animtype: Hard;
+		fall.animtype: Hard;
+		ground.type: Low;
+		air.type: Low;
+		ground.hittime: 1 + 12; # + 4 * map(counterhit_buffer);
+		ground.slidetime: 12;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		airguard.ctrltime: 1 + 16;
+		ground.velocity: 0, 25;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -5.77, -10.52);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -4, 8;
+		air.cornerpush.veloff: 0;
+		airguard.velocity: -6.00, -1.00;
+		airguard.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 1;
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 5;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8012);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 30) * (map(sparkx.max) := 48), map(sparky) := -58;
+	}
+}
+
+# Idle
+persistent(0) if animElemTime(8) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# Accel
+gravity{}
+
+# End
+if vel y > 0
+&& pos y > -vel y {
+	changeState{value: 52}
+}
+
+#----- Target Slammed Against Ground -----
+
+#============================================================
+# State 5980
+#============================================================
+[StateDef 5980;
+	type: A;
+	physics: N;
+	moveType: H;
+	velSet: 0, 0;
+]
+
+# Anim
+changeAnim{value: ifelse(selfanimexist(5420), 5420, 5012)}
+
+# End
+if hitshakeover
+&& pos y < 0 {
+	selfState{value: 5030}
+}
+
+# End
+if hitshakeover
+&& pos y >= 0 {
+	changeState{value: 5981}
+}
+
+#============================================================
+# State 5981
+#============================================================
+
+[StateDef 5981;
+	type: L;
+	physics: N;
+	moveType: H;
+	velSet: 0, 0;
+]
+
+# Anim
+if !time {
+	changeAnim{value: ifelse(selfanimexist(5101), 5101, 5100)}
+}
+
+# Pos
+posSet{y: 0}
+
+if !time {
+	# Damage
+	hitfalldamage{}
+	# Shake
+	envshake{
+		time: 24;
+		freq: 180;
+		ampl: -4;
+		decay: 1.0;
+	}
+	# Sound
+	playSnd{value: F 7, 2}
+	# FX
+	explod{
+		anim: F 62;
+		posType: p1;
+		pos: 0, 0;
+		ownpal: 1;
+		sprPriority: 10;
+	}
+}
+
+# End
+if !animTime {
+	changeState{value: 5982}
+}
+
+#============================================================
+# State 5982
+#============================================================
+
+[StateDef 5982;
+	type: L;
+	physics: N;
+	moveType: H;
+]
+
+if !time {
+	# Anim
+	changeAnim{value: ifelse(selfanimexist(5161), 5161, 5160)}
+	# Pos
+	posSet{y: const(movement.down.bounce.offset.y)}
+	# Vel
+	velSet{y: -3.5}
+}
+
+# Accel
+if time > 0 {
+	veladd{y: 0.5}
+}
+
+# End
+if vel y > 0
+&& pos y >= const(movement.down.bounce.groundlevel) {
+	selfState{value: 5110}
+}
+
+#=======================<Mamahaha Light Punch>========================
+
+#============================================================
+# State 670
+#============================================================
+[StateDef 670;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 670;
+	ctrl: 0;
+	sprPriority: 2;
+	powerAdd: 0;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# timer
+if time {
+	varAdd{v: 46; value: -1}
+}
+
+# Vel
+velSet{x: 0; y: sin(gametime / 16.0 * pi) * 0.5}
+
+# Sound
+if animElem = 2 && random < 350 {
+	playSnd{value: 4, ifelse(random < 500, 0, 1); channel: 0}
+}
+
+# Sound
+if animElem = 3 {
+	playSnd{value: 1, 6; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# FX
+if !numHelper(6000) {
+	helper{
+		helpertype: normal;
+		stateno: 6000;
+		id: 6000;
+		name: "Blade";
+		posType: p1;
+		size.xscale: 0.5;
+		size.yscale: 0.5;
+		ownpal: 1;
+	}
+}
+
+# Hit
+if animElem = 2 {
+	hitdef{
+		#id: stateNo;
+		attr: A, NA;
+		hitflag: MAF;
+		guardflag: HA;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 35, 0;
+		dizzypoints: 50 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 50) * map(meterscaling), 25 * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 8, 8;
+		guard.pausetime: 8, 8;
+		animtype: Light;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: High;
+		air.type: Low;
+		ground.hittime: 1 + 12; # + 2 * map(counterhit_buffer);
+		ground.slidetime: 12;
+		guard.hittime: 1 + 10;
+		guard.ctrltime: 1 + 10;
+		guard.slidetime: 10;
+		air.hittime: 120;
+		airguard.ctrltime: 1 + 16;
+		ground.velocity: ifelse(map(customcombo), -2.66, -4.49), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -2.66, -4.49);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		airguard.velocity: -6.00, -1.00;
+		airguard.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 6;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8020);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 30) * (map(sparkx.max) := 64), map(sparky) := -68;
+	}
+}
+
+# Anim
+ignoreHitPause if anim = 670
+&& hitpausetime = [1, 8]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(3) >= 0 && animElemTime(4) <= 0) {
+	changeAnim{value: 670; elem: 4}
+}
+
+# Anim
+ignoreHitPause if anim = 670
+&& hitpausetime = [1, 6]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(4) >= 0 && animElemTime(5) <= 0) {
+	changeAnim{value: 670; elem: 5}
+}
+
+# Idle
+persistent(0) if animElemTime(5) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# End
+if !animTime {
+	changeState{value: 1510}
+}
+
+#=======================<Mamahaha Medium Punch>========================
+
+#============================================================
+# State 675
+#============================================================
+[StateDef 675;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 675;
+	ctrl: 0;
+	sprPriority: 2;
+	powerAdd: 0;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# timer
+if time {
+	varAdd{v: 46; value: -1}
+}
+
+# Vel
+velSet{x: 0; y: sin(gametime / 16.0 * pi) * 0.5}
+
+# Sound
+if animElem = 2 && random < 350 {
+	playSnd{value: 4, ifelse(random < 500, 0, 1); channel: 0}
+}
+
+# Sound
+if animElem = 3 {
+	playSnd{value: 1, 8; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# FX
+if !numHelper(6000) {
+	helper{
+		helpertype: normal;
+		stateno: 6000;
+		id: 6000;
+		name: "Blade";
+		posType: p1;
+		size.xscale: 0.5;
+		size.yscale: 0.5;
+		ownpal: 1;
+	}
+}
+
+# Hit
+if animElem = 3 {
+	hitdef{
+		#id: stateNo;
+		attr: A, NA;
+		hitflag: MAF;
+		guardflag: HA;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 55, 0;
+		dizzypoints: 100 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 100) * map(meterscaling), ifelse(moveguarded, 25, 50) * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 10, 10;
+		guard.pausetime: 10, 10;
+		animtype: Medium;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: High;
+		air.type: Low;
+		ground.hittime: 1 + 12; # + 3 * map(counterhit_buffer);
+		ground.slidetime: 12;
+		guard.hittime: 1 + 13;
+		guard.ctrltime: 1 + 13;
+		guard.slidetime: 13;
+		air.hittime: 120;
+		airguard.ctrltime: 1 + 16;
+		ground.velocity: ifelse(map(customcombo), -2.66, -4.49), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -4.30, -7.51);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		airguard.velocity: -6.00, -1.00;
+		airguard.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 7;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8021);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 30) * (map(sparkx.max) := 50), map(sparky) := -68;
+	}
+}
+
+# Anim
+ignoreHitPause if anim = 675
+&& hitpausetime = [1, 8]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(3) >= 0 && animElemTime(4) <= 0) {
+	changeAnim{value: 675; elem: 4}
+}
+
+# Anim
+ignoreHitPause if anim = 675
+&& hitpausetime = [1, 6]
+&& (moveContact = 1 || moveReversed = 1)
+&& (animElemTime(4) >= 0 && animElemTime(5) <= 0) {
+	changeAnim{value: 675; elem: 5}
+}
+
+# Idle
+persistent(0) if animElemTime(5) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# End
+if !animTime {
+	changeState{value: 1510}
+}
+
+#=======================<Mamahaha Hard Punch (Yatoro Pokku)>========================
+
+#============================================================
+# State 660
+#============================================================
+[StateDef 660;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 660;
+	ctrl: 0;
+	sprPriority: 2;
+	powerAdd: 0;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Sound
+if time = 2 && random < 500 {
+	playSnd{value: 4, ifelse(random < 500, 0, 1); channel: 0}
+}
+
+# Sound
+if !((time -2) % 9) {
+	playSnd{value: 1, 8; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# Pos
+if !time {
+	posadd{y: -32}
+}
+
+# FX
+if !numHelper(6000) {
+	helper{
+		helpertype: normal;
+		stateno: 6000;
+		id: 6000;
+		name: "Blade";
+		posType: p1;
+		size.xscale: 0.5;
+		size.yscale: 0.5;
+		ownpal: 1;
+	}
+}
+
+# Hit
+if time = 2 {
+	hitdef{
+		#id: stateNo;
+		attr: A, NA;
+		hitflag: MAF;
+		guardflag: HA;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 70, 0;
+		dizzypoints: 200 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 200) * map(meterscaling), ifelse(moveguarded, 25, 100) * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 12, 12;
+		guard.pausetime: 12, 12;
+		animtype: Hard;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: High;
+		air.type: Low;
+		ground.hittime: 1 + 12; # + 4 * map(counterhit_buffer);
+		ground.slidetime: 12;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		airguard.ctrltime: 1 + 16;
+		ground.velocity: ifelse(map(customcombo), -2.66, -4.49), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -5.77, -10.52);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		airguard.velocity: -6.00, -1.00;
+		airguard.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 8;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8022);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 30) * (map(sparkx.max) := 40), map(sparky) := -26;
+	}
+}
+
+# Accel
+veladd{y: 0.64}
+
+# End
+if vel y > 0
+&& pos y > -vel y {
+	changeState{value: 1591}
+}
+
+#=======================<Mamahaha Light Kick>========================
+
+#============================================================
+# State 680
+#============================================================
+[StateDef 680;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 680;
+	ctrl: 0;
+	sprPriority: 2;
+	powerAdd: 0;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# timer
+if time {
+	varAdd{v: 46; value: -1}
+}
+
+# Vel
+velSet{x: 0; y: sin(gametime / 16.0 * pi) * 0.5}
+
+# Sound
+if animElem = 2 && random < 350 {
+	playSnd{value: 4, ifelse(random < 500, 0, 1); channel: 0}
+}
+
+# Sound
+if animElem = 2 {
+	playSnd{value: 1, 4; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# FX
+if !numHelper(6000) {
+	helper{
+		helpertype: normal;
+		stateno: 6000;
+		id: 6000;
+		name: "Blade";
+		posType: p1;
+		size.xscale: 0.5;
+		size.yscale: 0.5;
+		ownpal: 1;
+	}
+}
+
+# Hit
+if animElem = 2 {
+	hitdef{
+		#id: stateNo;
+		attr: A, NA;
+		hitflag: MAF;
+		guardflag: HA;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 30, 0;
+		dizzypoints: 50 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 100) * map(meterscaling), ifelse(moveguarded, 25, 50) * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 8, 8;
+		guard.pausetime: 8, 8;
+		animtype: Light;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: High;
+		air.type: Low;
+		ground.hittime: 1 + 12; # + 2 * map(counterhit_buffer);
+		ground.slidetime: 12;
+		guard.hittime: 1 + 10;
+		guard.ctrltime: 1 + 10;
+		guard.slidetime: 10;
+		air.hittime: 120;
+		airguard.ctrltime: 1 + 16;
+		ground.velocity: ifelse(map(customcombo), -2.66, -4.49), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -4.30, -7.51);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		airguard.velocity: -6.00, -1.00;
+		airguard.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 4;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8010);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 30) * (map(sparkx.max) := 66), map(sparky) := -43;
+	}
+}
+
+# Idle
+persistent(0) if animElemTime(3) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# End
+if !animTime {
+	changeState{value: 1510}
+}
+
+#=======================<Mamahaha Medium Kick>========================
+
+#============================================================
+# State 685
+#============================================================
+[StateDef 685;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 685;
+	ctrl: 0;
+	sprPriority: 2;
+	powerAdd: 0;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# timer
+if time {
+	varAdd{v: 46; value: -1}
+}
+
+# Vel
+velSet{x: 0; y: sin(gametime / 16.0 * pi) * 0.5}
+
+# Sound
+if animElem = 2 && random < 350 {
+	playSnd{value: 4, ifelse(random < 500, 0, 1); channel: 0}
+}
+
+# Sound
+if animElem = 2 {
+	playSnd{value: 1, 5; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# FX
+if !numHelper(6000) {
+	helper{
+		helpertype: normal;
+		stateno: 6000;
+		id: 6000;
+		name: "Blade";
+		posType: p1;
+		size.xscale: 0.5;
+		size.yscale: 0.5;
+		ownpal: 1;
+	}
+}
+
+# Hit
+if animElem = 2 {
+	hitdef{
+		#id: stateNo;
+		attr: A, NA;
+		hitflag: MAF;
+		guardflag: HA;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 50, 0;
+		dizzypoints: 100 * !map(customcombo);
+		getpower: ifelse(moveHit, 25, 100) * map(meterscaling), ifelse(moveguarded, 25, 50) * map(meterscaling);
+		givepower: 40, 40;
+		pausetime: 10, 10;
+		guard.pausetime: 10, 10;
+		animtype: Medium;
+		air.animtype: Back;
+		fall.animtype: Back;
+		ground.type: High;
+		air.type: Low;
+		ground.hittime: 1 + 12; # + 3 * map(counterhit_buffer);
+		ground.slidetime: 12;
+		guard.hittime: 1 + 13;
+		guard.ctrltime: 1 + 13;
+		guard.slidetime: 13;
+		air.hittime: 120;
+		airguard.ctrltime: 1 + 16;
+		ground.velocity: ifelse(map(customcombo), -2.66, -4.49), 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: ifelse(map(customcombo), -4.30, -7.51);
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.78, -5.33; # air reset;
+		air.cornerpush.veloff: 0;
+		airguard.velocity: -6.00, -1.00;
+		airguard.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		forcenofall: !map(customcombo);
+		fall.recover: 1;
+		fall.recovertime: 120;
+		hitsound: s2, 5;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8011);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 30) * (map(sparkx.max) := 52), map(sparky) := -28;
+	}
+}
+
+# Idle
+persistent(0) if animElemTime(3) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# End
+if !animTime {
+	changeState{value: 1510}
+}
+
+#=======================<Throw Attempt>========================
+
+#============================================================
+# State 800
+#============================================================
+[StateDef 800;
+	type: S;
+	physics: S;
+	moveType: A;
+	anim: 800;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	powerAdd: 0;
+	facep2: 1;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# Strength
+if !time
+&& !AIlevel {
+	mapSet{map: "strength"; value: ifelse(map(cmd_kk), 1, 0)}
+}
+
+# Strength AI
+if !time
+&& AIlevel {
+	mapSet{map: "strength"; value: (stagebackedgedist < stagefrontedgedist)}
+}
+
+# Tech Hit
+mapSet{map: "throwtech_timer"; value: 0}
+
+# Tech Hit
+if numEnemy
+&& p2stateType = S
+&& (p2stateno = [0, 999] && p2stateno != [100, 119] && p2stateno != [200, 799] && p2, anim != 5300) {
+	mapSet{map: "throwtech_timer"; value: 7}
+}
+
+# Tech Hit Facing
+if !time {
+	mapSet{map: "throwtech_facing"; value: facing}
+}
+
+# No proximity block
+attackdist{value: 0}
+
+# Hit
+if animElem = 2
+&& map(strength) = 0
+&& (!map(unthrowable) && !map(grabbehind))
+&& map(truebodydistx) <= 22 {
+	hitdef{
+		id: 800;
+		attr: S, NT;
+		hitflag: M;
+		priority: 1, Miss;
+		getpower: 0, 0;
+		givepower: 0, 0;
+		yaccel: 0.4850;
+		fall: 1;
+		fall.recover: 0;
+		down.recover: 1;
+		hitsound: s2, 800;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + (map(sparkno) := 0) * 0;
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 30) * (map(sparkx.max) := 40), map(sparky) := -50;
+		numhits: 0;
+		p1stateno: 810;
+		p2stateno: 815;
+	}
+}
+
+# Hit
+if animElem = 2
+&& map(strength) = 1
+&& (!map(unthrowable) && !map(grabbehind))
+&& map(truebodydistx) <= 22 {
+	hitdef{
+		id: 800;
+		attr: S, NT;
+		hitflag: M;
+		priority: 1, Miss;
+		getpower: 0, 0;
+		givepower: 0, 0;
+		yaccel: 0.4850;
+		fall: 1;
+		fall.recover: 0;
+		down.recover: 1;
+		hitsound: s2, 800;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + (map(sparkno) := 0) * 0;
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8000);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 30) * (map(sparkx.max) := 40), map(sparky) := -50;
+		numhits: 0;
+		p1stateno: 820;
+		p2stateno: 825;
+	}
+}
+
+# Sound
+if animElem = 3 {
+	playSnd{value: 4, 5; channel: 0}
+	playSnd{value: 1, 0; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# Idle
+persistent(0) if animElemTime(3) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#=======================<Guard Destroyer>========================
+
+#============================================================
+# State 810
+#============================================================
+[StateDef 810;
+	type: S;
+	physics: S;
+	moveType: A;
+	anim: 810;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+]
+
+# Safety
+if !time
+&& !numTarget {
+	changeState{value: 0; ctrl: 1}
+}
+
+# Tech Hit
+if time
+&& map(throwtech_timer) > 0 {
+	mapAdd{map: "throwtech_timer"; value: -1}
+}
+
+# Tech Hit
+if numTarget
+&& map(throwtech_timer)
+&& (target, command != "holdup" && target, command != "holddown") {
+	if ((target, command = "a") + (target, command = "b") + (target, command = "c") + (target, command = "x") + (target, command = "y") + (target, command = "z")) >= 2
+	|| ((target, command = "holdfwd" || target, command = "holdback")
+	&& (target, command = "b" || target, command = "c" || target, command = "y" || target, command = "z"))
+	|| (target, AIlevel > 0
+	&& random < (100 * (target, AIlevelF / 8.0))) {
+		changeState{value: 890}
+	}
+}
+
+# Throw
+if !time
+&& numTarget {
+	targetState{value: 815}
+}
+
+# Throw
+if numTarget {
+	targetfacing{value: -1}
+}
+
+# Width
+if animElemTime(3) < 0 {
+	width{edge: 34, 0}
+}
+
+# Width
+if animElemTime(3) >= 0 && animElemTime(6) < 0 {
+	width{edge: 56, 0}
+}
+
+# Bind 1
+if numTarget
+&& animElemTime(2) < 0 {
+	targetbind{pos: 40, 0}
+}
+
+# Bind 2
+if numTarget
+&& (animElemTime(2) >= 0 && animElemTime(3) < 0) {
+	targetbind{pos: 8, 0}
+}
+
+if numTarget
+&& animElem = 3 {
+	# Bind 3
+	targetbind{pos: 52, 0}
+	# givepower
+	targetpowerAdd{
+		value: 40; # givepower
+	}
+	# getpower
+	powerAdd{
+		value: 100 * map(meterscaling); # getpower
+	}
+	# Damage
+	targetlifeadd{value: floor(-40 * map(damagescaling)); dizzy: 0; kill: 0}
+	# Hit
+	hitadd{value: 1}
+}
+
+if animElem = 3 {
+	# Throw
+	targetState{value: 816}
+	# sound
+	playSnd{value: 4, 2; channel: 0}
+	# sound
+	playSnd{value: 1, 2; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# Hitsound
+if numTarget
+&& animElem = 3 {
+	playSnd{value: 2, 3; channel: 2}
+}
+
+# Corner Push
+if numTarget(800)
+&& animElemTime(3) > 0
+&& target(800), stateno = 816
+&& target(800), backedgedist <= 0
+&& target(800), vel x < 0 {
+	posadd{x: target(800), vel x}
+}
+
+# Slash
+if numTarget
+&& (animElemTime(3) > 0 && animElemTime(6) < 0)
+&& !AIlevel
+&& (command = "x" || command = "y" || command = "z") {
+	changeState{value: 830}
+}
+
+# Sweep
+if numTarget
+&& (animElemTime(3) > 0 && animElemTime(6) < 0)
+&& !AIlevel
+&& (command = "a" || command = "b" || command = "c") {
+	changeState{value: 840}
+}
+
+# AI
+if numTarget
+&& (animElem = 5 && AIlevel) {
+	changeState{value: ifelse(random < 333, 840, 830)}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#----- Target -----
+
+#============================================================
+# State 815
+#============================================================
+[StateDef 815;
+	type: A;
+	physics: N;
+	moveType: H;
+	velSet: 0, 0;
+	sprPriority: 0;
+]
+
+# Anim
+if !time {
+	changeAnim2{value: 815}
+}
+
+# Sprite Priority
+sprPriority{value: ifelse(animElemTime(2) >= 0, 2, 0)}
+# Camera
+screenBound{value: 0; movecamera: 0, 1}
+
+# PalFX Off
+if !time {
+	palFx{time: 1}
+}
+
+# End
+if time >= 120 {
+	selfState{value: 0; ctrl: 1}
+}
+
+#============================================================
+# State 816
+#============================================================
+
+[StateDef 816;
+	type: A;
+	physics: N;
+	moveType: H;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+]
+
+# Anim
+if !time {
+	changeAnim2{value: 816}
+}
+
+# Vel
+velmul{x: 0.95}
+
+if !time {
+	# Vel
+	velSet{x: -2}
+	# Pos
+	posSet{y: 0}
+}
+
+# End
+if time >= 30 {
+	selfState{value: 0; ctrl: 1}
+}
+
+#=======================<Hougekiyou>========================
+
+#============================================================
+# State 820
+#============================================================
+[StateDef 820;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 820;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+]
+
+# Safety
+if !time
+&& !numTarget {
+	changeState{value: 0; ctrl: 1}
+}
+
+# Tech Hit
+if time
+&& map(throwtech_timer) > 0 {
+	mapAdd{map: "throwtech_timer"; value: -1}
+}
+
+# Tech Hit
+if numTarget
+&& map(throwtech_timer)
+&& (target, command != "holdup" && target, command != "holddown") {
+	if ((target, command = "a") + (target, command = "b") + (target, command = "c") + (target, command = "x") + (target, command = "y") + (target, command = "z")) >= 2
+	|| ((target, command = "holdfwd" || target, command = "holdback")
+	&& (target, command = "b" || target, command = "c" || target, command = "y" || target, command = "z"))
+	|| (target, AIlevel > 0
+	&& random < (100 * (target, AIlevelF / 8.0))) {
+		changeState{value: 890}
+	}
+}
+
+# Throw
+if !time
+&& numTarget {
+	targetState{value: 825}
+}
+
+# Turn
+if animElem = 9 {
+	turn{}
+}
+
+# Throw
+if numTarget
+&& animElemTime(9) < 0 {
+	targetfacing{value: -1}
+}
+
+# Width
+if animElemTime(6) < 0 {
+	width{edge: 64, 0}
+}
+
+# Width
+if animElemTime(6) >= 0 && animElemTime(10) < 0 {
+	width{edge: 32, 0}
+}
+
+# Camera
+screenBound{value: 1; movecamera: 1, 0}
+
+# Bind 1
+if numTarget
+&& animElemTime(5) < 0 {
+	targetbind{pos: 42 + target, const(size.ground.front), 0}
+}
+
+# Bind 6
+if numTarget
+&& (animElemTime(6) >= 0 && animElemTime(7) < 0) {
+	bindtotarget{pos: 0, target, const(size.mid.pos.y)}
+}
+
+# Bind 7
+if numTarget
+&& (animElemTime(7) >= 0 && animElemTime(10) < 0) {
+	bindtotarget{pos: 0, ceil((target, const(size.mid.pos.y) + target, const(size.head.pos.y)) / 2)}
+}
+
+# Damage
+if numTarget
+&& animElem = 3 {
+	targetlifeadd{value: floor(-60 * map(damagescaling)); dizzy: 0; kill: 0}
+}
+
+if numTarget
+&& animElem = 10 {
+	# Damage
+	targetlifeadd{value: floor(-50 * map(damagescaling)); dizzy: 0; kill: 1}
+	# Stun Damage
+	targetdizzypointsadd{value: floor(-120 * map(damagescaling)) * !map(customcombo)}
+	# givepower
+	targetpowerAdd{
+		value: 40; # givepower
+	}
+	# getpower
+	powerAdd{
+		value: 100 * map(meterscaling); # getpower
+	}
+}
+
+# Hit
+if numTarget
+&& (animElem = 3 || animElem = 10) {
+	hitadd{value: 1}
+}
+
+# Throw
+if animElem = 10 {
+	targetState{value: 826}
+}
+
+if numTarget
+&& (animElem = 3 || animElem = 10) {
+	# whiffsound
+	playSnd{value: 1, 5; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+	# Hitsound
+	playSnd{value: 2, ifelse((animElem = 3), 4, 5); channel: 2}
+}
+
+# Sound
+if animElem = 3 {
+	playSnd{value: 4, 2; channel: 0}
+}
+
+# Sound
+if animElem = 9 {
+	playSnd{value: 4, 1; channel: 0}
+}
+
+# End
+if animElemTime(10) = 1 {
+	changeState{value: 821}
+}
+
+#----- Jump back -----
+
+#============================================================
+# State 821
+#============================================================
+[StateDef 821;
+	type: A;
+	physics: N;
+	moveType: A;
+	sprPriority: 2;
+]
+
+# Camera
+screenBound{value: 1; movecamera: 1, 0}
+# Accel
+veladd{y: 0.8}
+
+# Vel
+if !time {
+	velSet{x: -2.0; y: -8.0}
+}
+
+# End
+if vel y > 0
+&& pos y > -vel y {
+	changeState{value: 822}
+}
+
+#----- Land -----
+
+#============================================================
+# State 822
+#============================================================
+[StateDef 822;
+	type: S;
+	physics: N;
+	moveType: I;
+	anim: 822;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	moveHitpersist: 1;
+]
+
+# Pos
+posSet{y: 0}
+
+if !time {
+	# Sound
+	playSnd{value: 0, 52}
+	# Dust
+	explod{
+		anim: 8104;
+		sprPriority: -3;
+		posType: p1;
+		scale: 0.5, 0.5;
+		pausemovetime: -1;
+		supermovetime: -1;
+		ownpal: 1;
+	}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#----- TARGET -----
+
+#============================================================
+# State 825
+#============================================================
+[StateDef 825;
+	type: A;
+	physics: N;
+	moveType: H;
+	velSet: 0, 0;
+	sprPriority: 0;
+]
+
+if !time {
+	# Anim
+	changeAnim2{value: 825}
+	# PalFX Off
+	palFx{time: 1}
+}
+
+# Camera
+screenBound{value: 0; movecamera: 0, 1}
+
+# Safety
+if time >= 180 {
+	selfState{value: 5040}
+}
+
+#============================================================
+# State 826
+#============================================================
+
+[StateDef 826;
+	type: L;
+	physics: N;
+	moveType: H;
+	velSet: 0, 0;
+]
+
+# Anim
+if !time {
+	changeAnim{value: ifelse(selfanimexist(5101), 5101, 5100)}
+}
+
+# Pos
+posSet{y: 0}
+
+if !time {
+	# Shake
+	envshake{
+		time: 24;
+		freq: 180;
+		ampl: -4;
+		decay: 1.0;
+	}
+	# Sound
+	playSnd{value: F 7, 1}
+	# FX
+	explod{
+		anim: F 61;
+		posType: p1;
+		pos: 0, 0;
+		ownpal: 1;
+		sprPriority: -3;
+	}
+}
+
+# End
+if !animTime {
+	changeState{value: 827}
+}
+
+#============================================================
+# State 827
+#============================================================
+
+[StateDef 827;
+	type: L;
+	physics: N;
+	moveType: H;
+]
+
+if !time {
+	# Anim
+	changeAnim{value: ifelse(selfanimexist(5161), 5161, 5160)}
+	# Pos
+	posSet{y: const(movement.down.bounce.offset.y)}
+	# Vel
+	velSet{x: 2.5; y: -4.5}
+}
+
+# Accel
+if time > 0 {
+	veladd{y: 0.6}
+}
+
+# End
+if vel y > 0
+&& pos y >= const(movement.down.bounce.groundlevel) {
+	selfState{value: 5110}
+}
+
+#=======================<Slash>========================
+
+#============================================================
+# State 830
+#============================================================
+[StateDef 830;
+	type: S;
+	physics: N;
+	moveType: A;
+	anim: 830;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+]
+
+# Tech Hit
+if time
+&& map(throwtech_timer) > 0 {
+	mapAdd{map: "throwtech_timer"; value: -1}
+}
+
+# Tech Hit
+if numTarget
+&& map(throwtech_timer)
+&& (target, command != "holdup" && target, command != "holddown") {
+	if ((target, command = "a") + (target, command = "b") + (target, command = "c") + (target, command = "x") + (target, command = "y") + (target, command = "z")) >= 2
+	|| ((target, command = "holdfwd" || target, command = "holdback")
+	&& (target, command = "b" || target, command = "c" || target, command = "y" || target, command = "z"))
+	|| (target, AIlevel > 0
+	&& random < (100 * (target, AIlevelF / 8.0))) {
+		changeState{value: 890}
+	}
+}
+
+# Width
+if animElemTime(8) >= 0 && animElemTime(11) < 0 {
+	width{edge: 64, 0}
+}
+
+if numTarget
+&& animElem = 8 {
+	# Damage
+	targetlifeadd{value: floor(-80 * map(damagescaling)); dizzy: 0; kill: 1}
+	# Stun Damage
+	targetdizzypointsadd{value: floor(-120 * map(damagescaling)) * !map(customcombo)}
+	# Hit
+	hitadd{value: 1}
+}
+
+# Throw
+if animElem = 8 {
+	targetState{value: 835}
+}
+
+# FX
+if !numHelper(6000) {
+	helper{
+		helpertype: normal;
+		stateno: 6000;
+		id: 6000;
+		name: "Blade";
+		posType: p1;
+		size.xscale: 0.5;
+		size.yscale: 0.5;
+		ownpal: 1;
+	}
+}
+
+# whiffsound
+if numTarget
+&& animElem = 7 {
+	playSnd{value: 1, 8; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# Hitsound
+if numTarget
+&& animElem = 8 {
+	playSnd{value: 2, 8; channel: 2}
+}
+
+# Pause
+if numTarget
+&& (animElemTime(10) >= 0 && animElemTime(11) < 0)
+&& (time < 60 && target, stateno = 835) {
+	changeAnim{value: 830; elem: 10}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#----- Target -----
+
+#============================================================
+# State 835
+#============================================================
+[StateDef 835;
+	type: A;
+	physics: N;
+	moveType: H;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 0;
+]
+
+# NHB
+notHitBy{value: SCA; time: 1}
+# Anim
+changeAnim{value: 5012}
+
+# End
+if time >= 12 {
+	changeState{value: 836}
+}
+
+#============================================================
+# State 836
+#============================================================
+
+[StateDef 836;
+	type: A;
+	physics: N;
+	moveType: H;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 0;
+]
+
+# Camera
+screenBound{value: 1; movecamera: 1, 0}
+
+# Anim
+if !time {
+	changeAnim{value: ifelse(selfanimexist(5035), 5035, 5050)}
+}
+
+# Anim
+if anim = 5035
+&& !animTime {
+	changeAnim{value: 5050}
+}
+
+# Accel
+veladd{
+	y: 0.4850; # yaccel
+}
+
+# Vel
+if !time {
+	velSet{x: -5; y: -4}
+}
+
+# Dizzy Start
+if alive
+&& life > 0
+&& dizzypoints <= 0
+&& !getHitVar(isbound) {
+	dizzyset{value: 1}
+}
+
+# Fall Recovery
+if (alive = 1 && dizzy = 0 && dizzypoints > 0)
+&& getHitVar(fall.recover)
+&& command = "recovery"
+&& vel y > 0
+&& pos y >= const(movement.air.gethit.groundrecover.ground.threshold) {
+	selfState{value: 5200}
+}
+
+# End
+if vel y > 0
+&& pos y >= 25 {
+	selfState{value: 5100}
+}
+
+#=======================<Sweep>========================
+
+#============================================================
+# State 840
+#============================================================
+[StateDef 840;
+	type: S;
+	physics: N;
+	moveType: A;
+	anim: 840;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+]
+
+# Tech Hit
+if time
+&& map(throwtech_timer) > 0 {
+	mapAdd{map: "throwtech_timer"; value: -1}
+}
+
+# Tech Hit
+if numTarget
+&& map(throwtech_timer)
+&& (target, command != "holdup" && target, command != "holddown") {
+	if ((target, command = "a") + (target, command = "b") + (target, command = "c") + (target, command = "x") + (target, command = "y") + (target, command = "z")) >= 2
+	|| ((target, command = "holdfwd" || target, command = "holdback")
+	&& (target, command = "b" || target, command = "c" || target, command = "y" || target, command = "z"))
+	|| (target, AIlevel > 0
+	&& random < (100 * (target, AIlevelF / 8.0))) {
+		changeState{value: 890}
+	}
+}
+
+# Width
+if animElemTime(4) >= 0 && animElemTime(6) < 0 {
+	width{edge: 84, 0}
+}
+
+if numTarget
+&& animElem = 4 {
+	# Damage
+	targetlifeadd{value: floor(-80 * map(damagescaling)); dizzy: 0; kill: 1}
+	# Stun Damage
+	targetdizzypointsadd{value: floor(-120 * map(damagescaling)) * !map(customcombo)}
+	# Hit
+	hitadd{value: 1}
+}
+
+# Throw
+if animElem = 4 {
+	targetState{value: 845}
+}
+
+# whiffsound
+if numTarget
+&& animElem = 2 {
+	playSnd{value: 1, 5; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# Hitsound
+if numTarget
+&& animElem = 4 {
+	playSnd{value: 2, 5; channel: 2}
+}
+
+# Pause
+if numTarget
+&& (animElemTime(5) >= 0 && animElemTime(6) < 0)
+&& (time < 60 && target, stateno = 845) {
+	changeAnim{value: 840; elem: 5}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#----- Target -----
+
+#============================================================
+# State 845
+#============================================================
+[StateDef 845;
+	type: A;
+	physics: N;
+	moveType: H;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 0;
+]
+
+# NHB
+notHitBy{value: SCA; time: 1}
+# Anim
+changeAnim{value: 5070}
+
+# End
+if time >= 12 {
+	changeState{value: 846}
+}
+
+#============================================================
+# State 846
+#============================================================
+
+[StateDef 846;
+	type: A;
+	physics: N;
+	moveType: H;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 0;
+]
+
+# Camera
+screenBound{value: 1; movecamera: 1, 0}
+# Accel
+veladd{
+	y: 0.4850; # yaccel
+}
+
+# Vel
+if !time {
+	velSet{x: -1; y: -8}
+}
+
+# Dizzy Start
+if alive
+&& life > 0
+&& dizzypoints <= 0
+&& !getHitVar(isbound) {
+	dizzyset{value: 1}
+}
+
+# Fall Recovery
+if (alive = 1 && dizzy = 0 && dizzypoints > 0)
+&& getHitVar(fall.recover)
+&& command = "recovery"
+&& vel y > 0
+&& pos y >= const(movement.air.gethit.groundrecover.ground.threshold) {
+	selfState{value: 5200}
+}
+
+# End
+if vel y > 0
+&& pos y >= 25 {
+	selfState{value: 5110}
+}
+
+#=======================<Air Throw Attempt>========================
+
+#============================================================
+# State 850
+#============================================================
+[StateDef 850;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 850;
+	ctrl: 0;
+	sprPriority: 2;
+	powerAdd: 0;
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "cmd_erase_completed"; value: 1}
+}
+
+# No proximity block
+attackdist{value: 0}
+
+# Hit
+if animElem = 2
+&& (!map(unthrowable) && !map(grabbehind))
+&& map(truebodydistx) <= (37 - const(size.air.front))
+&& p2dist y = [-42, 38] {
+	hitdef{
+		#id: stateNo;
+		attr: A, NT;
+		hitflag: AF;
+		priority: 1, Miss;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		getpower: 0, 0;
+		givepower: 0, 0;
+		yaccel: 0.4850;
+		fall: 1;
+		fall.recover: 0;
+		down.recover: 1;
+		hitsound: s2, 800;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + (map(sparkno) := 0) * 0;
+		guard.sparkno: -1 + (map(guard.sparkno) := 0) * 0;
+		sparkxy: -10 + 0 * (map(sparkx.min) := 30) * (map(sparkx.max) := 40), map(sparky) := -50;
+		numhits: 0;
+		p1stateno: 860;
+		p2stateno: 865;
+	}
+}
+
+# Sound
+if animElem = 3 {
+	playSnd{value: 4, 5; channel: 0}
+	playSnd{value: 1, 0; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# Idle
+persistent(0) if animElemTime(3) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# Accel
+gravity{}
+
+# End
+if vel y > 0
+&& pos y > -vel y {
+	changeState{value: 52}
+}
+
+#=======================<Rera Kishima Tek>========================
+
+#============================================================
+# State 860
+#============================================================
+[StateDef 860;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 860;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+]
+
+# Throw
+if !time
+&& numTarget {
+	targetState{value: 865}
+}
+
+# Throw
+if animElemTime(3) < 0 {
+	targetfacing{value: -1}
+}
+
+# Width
+width{edge: 48, 24}
+
+# Bind 1
+if numTarget
+&& animElemTime(2) < 0 {
+	targetbind{pos: 40, -64}
+}
+
+# Bind 2
+if numTarget
+&& (animElemTime(2) >= 0 && animElemTime(3) < 0) {
+	targetbind{pos: -2, -38}
+}
+
+# Bind 3
+if numTarget
+&& (animElemTime(3) >= 0 && animElemTime(4) < 0) {
+	targetbind{pos: -28, -50}
+}
+
+# Bind 4
+if numTarget
+&& (animElemTime(4) >= 0 && animElemTime(5) < 0) {
+	targetbind{pos: -2, -86}
+}
+
+# Bind 5
+if numTarget
+&& (animElemTime(5) >= 0 && animElemTime(6) < 0) {
+	targetbind{pos: 40, -64}
+}
+
+# Bind 6
+if numTarget
+&& (animElemTime(6) >= 0 && animElemTime(7) < 0) {
+	targetbind{pos: 12, -20}
+}
+
+# Bind 7
+if numTarget
+&& animElemTime(7) >= 0 {
+	targetbind{pos: 6, -16}
+}
+
+# sound
+if animElem = 7 {
+	playSnd{value: 4, 0; channel: 0}
+}
+
+# sound
+if animElem = 2 || animElem = 7 {
+	playSnd{value: 1, 5; stopongethit: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+# Accel
+if animElemTime(7) >= 0 {
+	veladd{y: 0.5}
+}
+
+# Vel
+if animElem = 7 {
+	velSet{y: 8}
+}
+
+# End
+if vel y > 0
+&& pos y > -vel y {
+	changeState{value: 861}
+}
+
+#----- Hit Ground -----
+
+#============================================================
+# State 861
+#============================================================
+[StateDef 861;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 861;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+]
+
+# Throw
+if !time
+&& numTarget {
+	targetState{value: 866}
+}
+
+# Throw
+if time <= 1 {
+	targetfacing{value: -1}
+}
+
+# Width
+width{edge: 48, 0}
+
+# Pos
+if !time {
+	posSet{y: 0}
+}
+
+if !time
+&& numTarget {
+	# Bind 1
+	targetbind{pos: 6, 0}
+	# Damage
+	targetlifeadd{value: floor(-120 * map(damagescaling)); dizzy: 0}
+	# Stun Damage
+	targetdizzypointsadd{value: floor(-150 * map(damagescaling)) * !map(customcombo)}
+	# givepower
+	targetpowerAdd{
+		value: 40; # givepower
+	}
+	# getpower
+	powerAdd{
+		value: 100 * map(meterscaling); # getpower
+	}
+}
+
+if !time {
+	# Shake
+	envshake{
+		time: 24;
+		freq: 180;
+		ampl: -4;
+		decay: 1.0;
+	}
+	# FX
+	playSnd{value: 7, 11}
+}
+
+# Dust
+if map(cfg_sparks)
+&& !time {
+	helper{
+		helpertype: normal;
+		stateno: 8110;
+		id: 8110;
+		name: "Impact Dust";
+		posType: p1;
+		pos: 0, -pos y;
+		ownpal: 1;
+	}
+}
+
+# Dust
+if !map(cfg_sparks)
+&& !time {
+	explod{
+		anim: F 62;
+		posType: p1;
+		pos: 0, -pos y;
+		sprPriority: -10;
+		ownpal: 1;
+	}
+}
+
+# Throw
+if animElem = 2 {
+	targetState{value: 867}
+}
+
+# Accel
+if animElemTime(2) >= 0 {
+	veladd{y: 0.375}
+}
+
+# Vel
+if animElem = 2 {
+	velSet{x: -4; y: -4.4375}
+}
+
+# End
+if animElemTime(2) >= 0
+&& vel y > 0
+&& pos y > -vel y {
+	changeState{value: 862}
+}
+
+#----- Land -----
+
+#============================================================
+# State 862
+#============================================================
+[StateDef 862;
+	type: S;
+	physics: N;
+	moveType: I;
+	anim: 47;
+	ctrl: 1;
+	velSet: 0, 0;
+	sprPriority: 2;
+]
+
+# Pos
+posSet{y: 0}
+
+if !time {
+	# Sound
+	playSnd{value: 0, 52}
+	# Dust
+	explod{
+		anim: 8104;
+		sprPriority: -3;
+		posType: p1;
+		scale: 0.5, 0.5;
+		pausemovetime: -1;
+		supermovetime: -1;
+		ownpal: 1;
+	}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#----- TARGET -----
+
+#============================================================
+# State 865
+#============================================================
+[StateDef 865;
+	type: A;
+	physics: N;
+	moveType: H;
+	velSet: 0, 0;
+	sprPriority: 0;
+]
+
+# Anim
+if !time {
+	changeAnim2{value: 865}
+}
+
+# Camera
+screenBound{value: 0; movecamera: 0, 0}
+
+# PalFX Off
+if !time {
+	palFx{time: 1}
+}
+
+# Safety
+if time >= 180 {
+	selfState{value: 5040}
+}
+
+#============================================================
+# State 866
+#============================================================
+
+[StateDef 866;
+	type: A;
+	physics: N;
+	moveType: H;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 0;
+]
+
+# Anim
+if !time {
+	changeAnim2{value: 866}
+}
+
+# End
+if time >= 30 {
+	selfState{value: 5110}
+}
+
+#============================================================
+# State 867
+#============================================================
+
+[StateDef 867;
+	type: L;
+	physics: N;
+	moveType: H;
+	ctrl: 0;
+	anim: 5160;
+	velSet: 0, 0;
+	sprPriority: 0;
+]
+
+# Accel
+veladd{
+	y: 0.4850; # yaccel
+}
+
+# Vel
+if !time {
+	velSet{x: -2; y: -3.25}
+}
+
+# Dizzy Start
+if alive
+&& life > 0
+&& dizzypoints <= 0
+&& !getHitVar(isbound) {
+	dizzyset{value: 1}
+}
+
+# Fall Recovery
+if (alive = 1 && dizzy = 0 && dizzypoints > 0)
+&& getHitVar(fall.recover)
+&& command = "recovery"
+&& vel y > 0
+&& pos y >= const(movement.air.gethit.groundrecover.ground.threshold) {
+	selfState{value: 5200}
+}
+
+# End
+if vel y > 0
+&& pos y > -vel y {
+	selfState{value: 5110}
+}
+
+#=======================<Target Escaped>========================
+
+#============================================================
+# State 890
+#============================================================
+[StateDef 890;
+	type: S;
+	physics: N;
+	moveType: I;
+	anim: 890;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 0;
+]
+
+# Tech Hit Facing
+if !time
+&& facing != map(throwtech_facing) {
+	turn{}
+}
+
+if !time
+&& numTarget = 1 {
+	# Bind
+	targetbind{pos: (const(size.ground.front) + target, const(size.ground.front)), 0}
+	# Width
+	width{edge: (target, const(size.ground.front) + target, const(size.ground.back)), 0}
+}
+
+if !time
+&& numTarget {
+	# P2 State
+	targetState{value: 895}
+	# Throw
+	targetfacing{value: -1}
+}
+
+# NHB
+notHitBy{value: SCA; time: 1}
+# Push
+playerPush{value: 0}
+
+# Pos
+if !time {
+	posSet{y: 0}
+}
+
+# Vel
+velSet{x: -1.281; y: 0}
+
+# Vel Corner
+if numEnemy
+&& p2, vel x < 0
+&& p2, backedgedist <= 0 {
+	velSet{x: -2.562; y: 0}
+}
+
+# Sound
+if animElem = 2 {
+	playSnd{value: 5000, 0; channel: 0}
+}
+
+# FX
+if !time {
+	playSnd{value: 0, 890}
+	explod{
+		id: 8200;
+		anim: 8200;
+		posType: p1;
+		pos: const(size.ground.front), -48;
+		pausemovetime: -1;
+		supermovetime: -1;
+		ownpal: 1;
+		ontop: 1;
+	}
+}
+
+# End
+if time >= 26 {
+	changeState{value: 0; ctrl: 1}
+}
+
+#----- TARGET -----
+
+#============================================================
+# State 895
+#============================================================
+[StateDef 895;
+	type: S;
+	physics: N;
+	moveType: I;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+]
+
+# Anim
+if !time {
+	changeAnim{value: ifelse(selfanimexist(5940), 5940, ifelse(selfanimexist(200), 200, 130))}
+}
+
+# Anim
+if anim = 130
+&& time >= 20 {
+	changeAnim{value: 140}
+}
+
+# Anim
+if anim = 200
+&& animTime = -1 {
+	changeAnim{value: 200; elem: animElemno(-1)}
+}
+
+# NHB
+notHitBy{value: SCA; time: 1}
+# Push
+playerPush{value: 0}
+
+# Pos
+if !time {
+	posSet{y: 0}
+}
+
+# Vel
+velSet{x: -1.281; y: 0}
+
+# Vel Corner
+if numEnemy
+&& stateOwner, vel x < 0
+&& stateOwner, backedgedist <= 0 {
+	velSet{x: -2.562; y: 0}
+}
+
+# End
+if time >= 26 {
+	selfState{value: 0; ctrl: 1}
+}

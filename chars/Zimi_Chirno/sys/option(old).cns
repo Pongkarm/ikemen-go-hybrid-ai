@@ -1,0 +1,821 @@
+;こちらのファイルは通常使用しないので弄らなくて結構です
+;こちらのファイルは通常使用しないので弄らなくて結構です
+;こちらのファイルは通常使用しないので弄らなくて結構です
+;こちらのファイルは通常使用しないので弄らなくて結構です
+;こちらのファイルは通常使用しないので弄らなくて結構です
+;こちらのファイルは通常使用しないので弄らなくて結構です
+;こちらのファイルは通常使用しないので弄らなくて結構です
+;こちらのファイルは通常使用しないので弄らなくて結構です
+;こちらのファイルは通常使用しないので弄らなくて結構です
+;こちらのファイルは通常使用しないので弄らなくて結構です
+;こちらのファイルは通常使用しないので弄らなくて結構です
+;こちらのファイルは通常使用しないので弄らなくて結構です
+;こちらのファイルは通常使用しないので弄らなくて結構です
+;こちらのファイルは通常使用しないので弄らなくて結構です
+;----------------------------------------------------------------------------------------------
+;地味なOPTION 
+;==============================================================================================
+[Statedef -2];←消さないでネ
+;==============================================================================================
+;ここから下はスイッチです
+[state -2]
+type=varset
+trigger1 = 1; ←←←←AI直死スイッチ　0でOFF　1でON　デフォルト1
+var(49)=1            ;0にするとAIが直死を使えなくなります　
+                     ;(プレイヤー操作には関係なし）
+;----------------------------------------------------------------------------------------------
+;最強(笑)スイッチ
+;設定する場合は2つのスイッチを同じ数値にしてください
+[state ]
+type = varset
+TriggerAll = !IsHelper
+trigger1=sysvar(2)=1 || palno=8
+;
+trigger2 = 1 ;←←←←全カラー最強(笑)スイッチ1　0でOFF 1でON デフォルト1 
+var(54)=1            ;1にすると1P～9Pすべてが8Pと同じ性能になります
+ignorehitpause=1     ;下のスイッチと併せてお使い下さい
+Persistent = 1       ;このファイルではかならずONで使用してください
+
+[state -2]
+type = varset
+trigger1=palno=8 || var(54)>0
+;
+trigger3 = 1 ;←←←全カラー最強(笑)スイッチ2　0でOFF　1でON　デフォルト1
+sysvar(2)=1 	   ;1にすると1P～9Pすべてが8Pと同じ性能になります
+Persistent =1 　　 ;上のスイッチと併せてお使いください
+ignorehitpause=1   ;このファイルではかならずONで使用してください
+;----------------------------------------------------------------------------------------------
+;ここから下のスイッチは8P性能時,または最強(笑)スイッチがONの場合関係ありません
+　
+[state -2]
+type = targetlifeadd
+trigger1=Var(56)=1||palno=9
+trigger1 = 1  ;←←←←←←←←←凍傷スイッチ　0でOFF　1でON　デフォルト1 (5Pまでは自動的にOFF)
+value=-enemynear,LifeMax/900  ;ONにすると攻撃中に相手の体力が減少します
+kill=ifelse(palno=9,1,0)
+
+[state -2]
+type=varset
+trigger1 =1   ;←←←←ライフ自動回復スイッチ　0でOFF　1でON デフォルト1
+var(51)=1
+
+[state -2]
+type=varset
+trigger1 = 1  ;←←←←ゲージ自動回復スイッチ　0でOFF　1でON デフォルト1
+var(52)=1
+
+[state -2]
+type=varset
+trigger1 = 0       ;←←←←挑発ランクスイッチ　0でOFF 1でON デフォルト0（OFF時でも6P性能までは可能）
+var(53)=1            ;1にすると8P性能までランクアップできるようになります
+
+[state ]
+type = varset
+var(35) = 1        ;←←←←コンボ制限スイッチ　0でOFF 1でON デフォルト1（6P以降は自動的にOFF）
+                     ;0にするとコンボが途切れなくなります
+trigger1=MoveHit
+trigger1=var(35)=0
+trigger1=var(56)=0
+trigger1=palno!=9
+
+[State -2, 0]
+type = Varset
+triggerall = var(40) = 1
+trigger1 = power =0
+trigger2 = Numhelper(8050)=0
+;
+trigger3 = 0     ;←←←←地味ボロス発動中のゲージスイッチ　0でOFF 1でON デフォルト0
+v = 40                ;1にすると地味ボロス発動中のゲージ減少がなくなります（消えなくなる）
+value = 0
+;
+;ここから上のスイッチは8P性能時,または最強(笑)スイッチがONの場合関係ありません
+;----------------------------------------------------------------------------------------------
+;常時NOKOスイッチ
+;ONにするとKOされなくなります
+;設定する場合は2つのスイッチを同じ数値にしてください
+[State -2]
+type = assertspecial
+flag = noko
+triggerall=palno=8||sysvar(2)>0||var(54)>0
+triggerall=!ishelper
+trigger1 = Enemy,alive &&enemy,life>0 
+trigger2 = roundstate>2&&numenemy
+trigger3 = roundno>=2
+trigger4 = 1        ;←←←←ONにするときはここを1にしてください デフォ0
+ignorehitpause=1             ;下のスイッチと併せてお使いください
+Persistent = 1
+
+
+[State -2]
+type = assertspecial
+flag = noko
+triggerall=palno=8||sysvar(2)>0||var(54)>0
+triggerall=ishelper
+trigger1 = Enemy,alive &&enemy,life>0 
+trigger2 = roundstate>2&&numenemy
+trigger3 = roundno>=2
+trigger4 = 1         ;←←←←ONにするときはここを1にしてください デフォ0
+ignorehitpause=1             ;上のスイッチと併せてお使いください
+Persistent = 1
+
+;ここから上はスイッチです
+
+
+
+
+
+
+
+
+
+;
+;\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+;                       ここから下は弄らないでください
+;\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+;==============================================================================
+;=================ヘルパー関連です=============================================
+;==============================================================================
+[state ]
+type=parentvarset
+var(54)=1
+trigger1=ishelper
+trigger1=sysvar(2)=1 || palno=8
+ignorehitpause=1
+Persistent = 1
+[state -2]
+type=screenbound
+trigger1=ishelper
+value=0
+movecamera=0,0
+ignorehitpause=1
+
+[State -2]
+type = Lifeset
+value = root,lifeMax
+TriggerAll = IsHelper
+triggerall = parent,sysvar(2)=1 ||parent,var(54)>=1||parent,palno=8
+trigger1 = parent,alive=0
+trigger2 = parent,life<=0
+trigger3 = roundState!=2
+ignorehitpause=1
+Persistent = 1
+[state -2]
+type=Selfstate
+trigger1=ishelper(40000)
+value=40000
+ignorehitpause=1
+Persistent = 1
+[state -2]
+type=Selfstate
+trigger1=ishelper(50000)
+value=50000
+ignorehitpause=1
+Persistent = 1
+[state -2]
+type=Selfstate
+trigger1=ishelper(60000)
+value=60000
+ignorehitpause=1
+Persistent = 1
+[state -2];領域確保用ヘルパー
+type=Selfstate
+triggerall=sysvar(2)=1 || var(54)>0
+trigger1=ishelper(10002)
+value=10002
+ignorehitpause=1
+[state -2]
+type=Selfstate
+trigger1=ishelper(10001)
+value=10001
+ignorehitpause=1
+Persistent = 1
+[state -2]
+type=Selfstate
+trigger1=ishelper(10000)
+value=10000
+ignorehitpause=1
+Persistent = 1
+supermove = 1
+pausemovetime = 99999999
+supermovetime = 99999999
+[state -2]
+type=Selfstate
+triggerall = ishelper(8051)
+TriggerAll = root,alive
+TriggerAll = roundstate = 2
+Trigger1 = MoveReversed
+Trigger2 = movetype = H
+trigger3 = var(55) != gametime
+value=8051
+ignorehitpause=1
+Persistent = 1
+[state -2]
+type=Selfstate
+triggerall = ishelper(8050)
+TriggerAll = root,alive
+TriggerAll = roundstate = 2
+Trigger1 = MoveReversed
+Trigger2 = movetype = H
+trigger3 = var(55) != gametime
+value=8050
+ignorehitpause=1
+Persistent = 1
+[state -2]
+type=Selfstate
+trigger1=ishelper(9000)
+value=9000
+ignorehitpause=1
+[state ,被弾ヘルパーステ抜け]
+type = selfstate
+trigger1 = ishelper(233233233)
+value = 233233233
+ignorehitpause = 1
+Persistent = 1
+[state ]
+type = displaytoclipboard
+triggerall=sysvar(2)=1
+trigger1 = 1
+text = "address:%p enemy(0):%p ,enemy(1):%p \n"
+params = const(data.airjuggle) ,const(data.sparkno) ,const(data.guard.sparkno)
+ignorehitpause = 1
+;=================================================================================
+;============ボイス関連です=======================================================
+;=================================================================================
+; Random variable for random sounds
+[State -2, 8];わからないけどたぶんﾀﾞﾒｰｼﾞﾎﾞｲｽ系
+type = VarRandom
+triggerall = !ishelper
+triggerall = Time = 1
+trigger1 = stateno = 5000
+trigger2 = stateno = 5010
+v = 7
+range = 0,9
+; Play "ouch" sound A when hit light or medium
+[State -2, 9];弱・中攻撃のﾀﾞﾒｰｼﾞﾎﾞｲｽ系A
+type = PlaySnd
+triggerall = !ishelper
+triggerall = Var(7) = [0,4]
+triggerall = time = 1
+triggerall = stateno = 5000
+triggerall = alive
+trigger1 = anim = 5000
+trigger2 = anim = 5001
+trigger3 = anim = 5010
+trigger4 = anim = 5011
+value = s0, 8
+; Play "ouch" sound B when hit light or medium
+[State -2, 10];弱・中攻撃のﾀﾞﾒｰｼﾞﾎﾞｲｽ系B
+type = PlaySnd
+triggerall = !ishelper
+triggerall = Var(7) = [5,9]
+triggerall = time = 1
+triggerall = stateno = 5000
+triggerall = alive
+trigger1 = anim = 5000
+trigger2 = anim = 5001
+trigger3 = anim = 5010
+trigger4 = anim = 5011
+value = s0, 9
+; Play "ouch" sound A when hit light or medium (in the air)
+[State -2, 11];弱・中の空中攻撃のﾀﾞﾒｰｼﾞﾎﾞｲｽ系A
+type = PlaySnd
+triggerall = !ishelper
+triggerall = Var(7) = [0,4]
+triggerall = time = 1
+triggerall = stateno = 5010
+triggerall = alive
+trigger1 = anim = 5020
+trigger2 = anim = 5021
+value = s0, 8
+; Play "ouch" sound B when hit light or medium (in the air)
+[State -2, 12];弱・中の空中攻撃のﾀﾞﾒｰｼﾞﾎﾞｲｽ系B
+type = PlaySnd
+triggerall = !ishelper
+triggerall = Var(7) = [5,9]
+triggerall = time = 1
+triggerall = stateno = 5010
+triggerall = alive
+trigger1 = anim = 5020
+trigger2 = anim = 5021
+value = s4, 3
+; Play "ouch" sound A when hit hard
+[State -2, 13];強攻撃のﾀﾞﾒｰｼﾞﾎﾞｲｽ系A
+type = PlaySnd
+triggerall = !ishelper
+triggerall = Var(7) = [0,4]
+triggerall = time = 1
+triggerall = stateno = 5000
+triggerall = alive
+trigger1 = anim = 5002
+trigger2 = anim = 5012
+value = s0, 9
+; Play "ouch" sound B when hit hard
+[State -2, 14];強攻撃のﾀﾞﾒｰｼﾞﾎﾞｲｽ系B
+type = PlaySnd
+triggerall = !ishelper
+triggerall = Var(7) = [5,9]
+triggerall = time = 1
+triggerall = stateno = 5000
+triggerall = alive
+trigger1 = anim = 5002
+trigger2 = anim = 5012
+value = s4, 3
+; Play "ouch" sound A when hit hard (in the air)
+[State -2, 15];強の空中攻撃のﾀﾞﾒｰｼﾞﾎﾞｲｽ系A
+type = PlaySnd
+triggerall = !ishelper
+trigger1 = Var(7) = [0,4]
+trigger1 = time = 1
+trigger1 = stateno = 5010
+trigger1 = alive
+trigger1 = anim = 5022
+value = s0, 9
+; Play "ouch" sound B when hit hard (in the air)
+[State -2, 16];強の空中攻撃のﾀﾞﾒｰｼﾞﾎﾞｲｽ系B
+type = PlaySnd
+triggerall = !ishelper
+trigger1 = Var(7) = [5,9]
+trigger1 = time = 1
+trigger1 = stateno = 5010
+trigger1 = alive
+trigger1 = anim = 5022
+value = s4, 3
+
+
+
+;===================================================================================
+;============本体関連です===========================================================
+;===================================================================================
+[state ]
+type = varset
+TriggerAll = !IsHelper
+trigger1=random=9
+var(20)=1
+Persistent =1
+ignorehitpause=1
+[state ]
+type=varset
+TriggerAll = !IsHelper
+triggerall=var(20)=1
+trigger1=roundstate!=2
+trigger2=var(21)=0
+var(20)=0
+ignorehitpause=1
+[state ]
+type = varset
+TriggerAll = !IsHelper
+trigger1=random=9
+var(21)=1
+Persistent =1
+[state ]
+type=varset
+TriggerAll = !IsHelper
+triggerall=var(21)=1
+trigger1=roundstate!=2
+trigger2=var(20)=0
+var(21)=0
+ignorehitpause=1
+
+Persistent =1
+ignorehitpause=1
+[state ]
+type = varset
+TriggerAll = !IsHelper
+trigger1=P2Movetype!=H
+var(35)=0
+[state ]
+type = varadd
+triggerall=Var(56)=0
+trigger1=var(35)>0
+trigger1=P2Movetype=H
+trigger1=1
+var(35)=3
+
+[state ]
+type = varset
+TriggerAll = !IsHelper
+trigger1=palno=[4,5]
+var(57)=1
+[state ]
+type = varset
+TriggerAll = !IsHelper
+trigger1=palno=[6,7]
+var(56)=1
+
+[State ]
+type=pause
+triggerall= sysvar(2)=1 || var(54)>0
+trigger1=!ishelper
+time=2147483647
+movetime=2147483647
+ignorehitpause=1
+Persistent = 1
+[State ]
+type=superpause
+triggerall=sysvar(2)=1 || var(54)>0
+trigger1=!ishelper
+anim=-1
+time=2147483647
+movetime=2147483647
+UnHittable=0
+darken=0
+p2defmul=1
+ignorehitpause=1
+Persistent = 1
+[state -2]
+type=screenbound
+trigger1=ishelper
+value=0
+movecamera=0,0
+ignorehitpause=1
+
+[state ,被弾ヘルパー生成]
+type = helper
+triggerall= sysvar(2)=1 || var(54)>0
+trigger1 = !ishelper
+trigger1 = const(data.airjuggle) < 262144
+trigger1 = !numhelper(233233233)
+ID = 233233233
+helpertype = player
+name = "clsn2"
+keyctrl=0
+supermovetime=2147483647
+pausemovetime=2147483647
+ignorehitpause=1
+[State ];領域確保用ヘルパー
+type=Helper
+triggerall= sysvar(2)=1 || var(54)>0
+trigger1=!ishelper
+trigger1=roundstate<4&&alive
+trigger1=!numhelper(50000)
+trigger1=!numhelper(40000)
+ID=40000
+name="ryoiki"
+postype=front
+pos=0, 0
+stateno=40000
+helpertype=player
+keyctrl=0
+supermovetime=2147483647
+pausemovetime=2147483647
+ignorehitpause=1
+[State ];時止め解除召喚ヘルパー
+type=Helper
+triggerall= sysvar(2)=1 || var(54)>0
+trigger1=!ishelper
+trigger1=roundstate<4&&alive
+trigger1=!numhelper(50000)
+ID=50000
+name="kaijo"
+postype=p1
+pos=0, 0
+stateno=50000
+helpertype=player
+keyctrl=0
+supermovetime=2147483647
+pausemovetime=2147483647
+ignorehitpause=1
+[State ];領域確保用ヘルパー
+type=Helper
+triggerall= sysvar(2)=1 || var(54)>0
+trigger1=!ishelper
+trigger1=roundstate<4&&alive
+trigger1=!numhelper(10000)
+trigger1=!numhelper(10002)
+ID=10001;←ここは変えないで
+name="kakuho"
+postype=front
+pos=0, 0
+stateno=10002
+helpertype=player
+keyctrl=0
+supermovetime=2147483647
+pausemovetime=2147483647
+ignorehitpause=1
+
+[State -2, ヘルパー呼び出し]
+type=Helper
+triggerall= sysvar(2)=1 || var(54)>0
+trigger1=!ishelper(10001)
+trigger1=roundstate<4&&alive
+trigger1=!numhelper(10001)
+ID=10001
+name="sokusi"
+helpertype=player
+postype=front
+pos=0, 0
+stateno=10001
+keyctrl=0
+supermovetime=2147483647
+pausemovetime=2147483647
+ignorehitpause=1
+
+
+[State -2]
+type = Lifeset
+value = lifemax
+TriggerAll = !IsHelper
+triggerall = sysvar(2)>=1 || var(54)>0 || palno=8
+trigger1 = Life<=0
+trigger2 = roundState!=2
+[State -2, ヘルパー召喚]
+type = Helper
+triggerall =!ishelper(10000)
+TriggerAll = sysvar(2)=1|| var(54)>0
+TriggerAll =! NumHelper(10000) 
+TriggerAll = alive
+TriggerAll = roundstate = 2
+Trigger1 = time = 0
+Trigger2 = time%60 = 0
+ID = 10000
+name="aaaaaa"
+postype = p1
+pos = 0,0
+facing = 1
+stateno = 10000
+SuperMoveTime = 999999
+PauseMoveTime = 999999
+HelperType =  Player
+IgnoreHitPause = 1
+pausemovetime =  99999999999999999999999999
+supermovetime =  99999999999999999999999999
+SuperPauseTime = 99999999999999999999999999
+
+[State -2, 無敵]
+type = NotHitBy
+trigger1 = NumHelper(10000)
+trigger2 = sysvar(2)=1|| var(54)>0
+value2 = SCA
+time = 99999999
+supermovetime=2147483647
+pausemovetime=2147483647
+ignorehitpause=1
+[State -2, アーマー中に被弾した時の無敵時間延長（２重被弾抑制処置）]
+type = NotHitBy
+trigger1 = NumHelper(10000)
+trigger1 = Helper(10000),GetHitVar(damage)
+value = SCA
+time = Helper(10000),GetHitVar(hitshaketime)+50
+[State -2, アーマー受けした時の点滅]
+type = PalFX
+trigger1 = NumHelper(10000)
+trigger1 = Helper(10000),GetHitVar(damage)
+time = 5
+add = 10,10,256
+[State -2, アーマー受けした時のライフ減少]
+type = LifeAdd
+triggerall = sysvar(2)=1
+trigger1 = NumHelper(10000)
+trigger1 = Helper(10000),GetHitVar(damage)
+value = -1 
+absolute = 1
+ignorehitpause = 1
+
+
+[State -2, アーマーヘルパー呼び出し]
+type = Helper
+triggerall=palno<8&&sysvar(2)=0
+triggerall =  !NumHelper(10000) && !NumHelper(9000) && MoveType != H 
+trigger1 = StateNo = 410  && Time = 1 && Life <= 200;
+trigger2 = StateNo = 3000 && Time = 1 && Life <= 200;
+trigger3 = StateNo = 3010 && Time = 1 && Life <= 200;
+trigger4 = StateNo = 200  && Time = 1 && Life <= 200;
+trigger5 = StateNo = 201  && Time = 1 && Life <= 200;
+trigger6 = StateNo = 210  && Time = 1 && Life <= 200;
+trigger7 = StateNo = 211  && Time = 1 && Life <= 200;
+trigger8 = StateNo = 600  && Time = 1 && Life <= 200;
+trigger9 = StateNo = 630  && Time = 1 && Life <= 200;
+trigger10= var(56) = 1 &&Movetype=A
+name = "Armor"
+stateno = 9000
+ID = 9000
+size.xscale = 1
+size.yscale = 1
+postype = p1
+pos = 0,0
+ownpal = 1
+supermovetime = 99999
+pausemovetime = 99999
+[State -2, アーマー中]
+type = NotHitBy
+trigger1 = NumHelper(9000)
+value2 = ,AA,AP,AT
+time = 2
+[State -2, アーマー中に被弾した時の無敵時間延長（２重被弾抑制処置）]
+type = NotHitBy
+trigger1 = NumHelper(9000)
+trigger1 = Helper(9000),GetHitVar(damage)
+value = SCA
+time = Helper(9000),GetHitVar(hitshaketime)+10
+[State -2, アーマー受けした時の点滅]
+type = PalFX
+trigger1 = NumHelper(9000)
+trigger1 = Helper(9000),GetHitVar(damage)
+time = 5
+add = 10,10,256
+[State -2, アーマー受けした時のライフ減少]
+type = LifeAdd
+trigger1 = NumHelper(9000)
+trigger1 = Helper(9000),GetHitVar(damage)
+value = -0.5*Helper(9000),GetHitVar(damage)
+absolute = 1
+ignorehitpause = 1
+;---------------------------------------------------------------------
+
+[State -2,4]
+type = AssertSpecial
+TriggerAll = !IsHelper
+trigger1 = sysvar(2)=1 || var(54)>0
+flag = unguardable
+flag2=NoStandGuard	
+flag3=NoCrouchGuard
+[State -2,4]
+type = AssertSpecial
+triggerall = 1
+trigger1 = sysvar(2)=1	|| var(54)>0
+flag =NoAutoTurn
+flag2=NoAirGuard
+
+[State -2, 押し判定]
+type = PlayerPush
+triggerall=sysvar(2)=1|| var(54)>0
+trigger1 = 1
+value = 0 ;相手を押さず、すり抜ける事が出来る。
+
+[State -2, エフェクトを消す];パワー溜めステート用
+type = RemoveExplod
+triggerall = NumExplod(130) > 0
+trigger1 = StateNo != 700 ;ステートが７００（パワー溜め）以外の時
+trigger2 = MoveType != I  ;MoveTypeが「I（何もしてない）」以外の時
+ID = 130                  ;消すExplodの特定のＩＤナンバーを指定
+
+[State -2, エフェクトを消す]
+type = RemoveExplod
+triggerall = NumExplod(2220) > 0
+trigger1 =  P2MoveType != A
+trigger2 =  time = 180 
+ID = 2220
+[State -2, 0]
+type = Lifeadd
+TriggerAll = !IsHelper
+triggerall =var(51)=1
+triggerall = alive
+triggerall = palno != 8&&sysvar(2)=0
+trigger1= Life <= 200 && Life > 0
+trigger1= (GameTime% 20 )=0 ;何フレーム(時間)ごとに回復するか
+trigger2= Var(56) = 1 
+trigger2= (GameTime% 5 )=0 ;何フレーム(時間)ごとに回復するか
+trigger3= Var(57) = 1
+trigger3= (GameTime% 10 )=0
+value = 1  ;回復量
+
+[State -2 ]
+type=poweradd
+TriggerAll = !IsHelper
+trigger1 = var(40)=1
+value = -18
+[State -2, 1]
+type = poweradd
+TriggerAll = !IsHelper
+triggerall = var(52)=1
+triggerall = palno != 8&&sysvar(2)=0
+trigger1= Var(40) =0
+trigger1= Life <= 200
+trigger1= (GameTime% 10 )=0 ;何フレーム(時間)ごとに回復するか
+trigger2= Var(56) = 1 
+trigger2= Var(40) < 1
+trigger2= (GameTime% 2 )=0 ;何フレーム(時間)ごとに回復するか
+trigger3= Var(57) = 1
+trigger3= Var(40) < 1
+trigger3= (GameTime% 5 )=0
+value = 20 + Var(56) *50 ;回復量
+ignorehitpause =1
+[State -2, 1]
+type = powerset
+TriggerAll = !IsHelper
+trigger1 = sysvar(2)=1|| var(54)>0
+trigger2 = palno=9
+value = 5000
+ignorehitpause = 1
+Persistent = 1
+
+[State -2, 2]
+Type       = DefenceMulSet
+Trigger1   = Life <= 1000 && Life > 600
+value      = 0.95
+[State -2, 2]
+Type       = DefenceMulSet
+Trigger1   = Life <= 600 && Life > 200
+value      = 0.75
+[State -2, 2]
+Type       = DefenceMulSet
+trigger1   = Var(57) = 1&&Life>200
+Trigger2   = Life <= 200 
+value      = 0.65
+[State -2, 2]
+Type       = DefenceMulSet
+triggerall = sysvar(2)=0
+trigger1   = Var(57) = 1
+Trigger1   = Life <= 200
+trigger2   = Var(56) = 1 &&Life>10
+value      = 0.3
+[State -2, 2]
+Type       = DefenceMulSet
+trigger1   = sysvar(2)=1
+trigger2   = Var(56) = 1
+trigger2   = Life <= 10 
+value      = 0
+ignorehitpause = 1
+Persistent = 1
+
+[State -2, 3]
+type = AttackMulSet
+triggerall = Var(56) = 0 || palno != 8&&sysvar(2)=0
+trigger1 = Life < 200
+trigger2 = var(57)=1
+value = 1.2
+[State -2, 3]
+type = AttackMulSet
+triggerall = Life > 200
+triggerall = Var(56) = 0 || palno != 8&&sysvar(2)=0
+triggerall = var(57) = 0
+trigger1 = P2StateType = A
+trigger1 = P2MoveType = H
+value = 0.6
+[State -2, 3]
+type = AttackMulSet
+triggerall = Life > 200
+triggerall = var(57) = 0
+trigger1 = Var(56) = 0 || palno != 8&&sysvar(2)=0
+trigger1 = P2StateType != A
+trigger1 = P2MoveType  != H
+value = 1.0
+
+;-----------------------------------------------------
+[state ,アドレス取得前の本体ステ抜け]
+type = selfstate
+triggerall=sysvar(2)=1|| var(54)>0
+trigger1 = !ishelper
+trigger1 = const(data.airjuggle) < 262144
+value = 140140140
+ignorehitpause = 1
+Persistent = 1
+[State -2,ステート抜け]
+type = SelfState
+triggerall=var(56)=1|| var(54)>0
+triggerall = !ishelper(9000)
+TriggerAll = alive
+Trigger1 = MoveReversed
+trigger1 = Movetype=H
+trigger1 = var(55)!=gametime
+value=ifelse(pos Y < 0,50,0);地上にいない時、ジャンプ落下ステートへ移行
+ctrl = 1
+IgnoreHitPause = 1
+Persistent = 1
+supermove = 1
+pausemovetime = 99999999
+supermovetime = 99999999
+[State -2,ステート抜け]
+type = SelfState
+triggerall = !ishelper
+TriggerAll = sysvar(2)=1 || palno=9 || var(54)>0
+TriggerAll = alive
+Trigger1 = MoveReversed
+Trigger2 = movetype = H
+trigger3 = var(55)!=gametime
+trigger4 = ifelse(palno=9,0,roundstate!=2)
+trigger5 = alive = 0
+value=ifelse(pos Y < 0,50,0);地上にいない時、ジャンプ落下ステートへ移行
+ctrl = 1;追加
+IgnoreHitPause = 1
+Persistent = 1
+supermove = 1
+pausemovetime = 99999999
+supermovetime = 99999999
+[state ,ステ抜け]
+type = selfstate
+triggerall=sysvar(2)=1 || palno = 8 || var(54)>0
+triggerall = !ishelper
+trigger1 = anim =2000 || anim =[118,119]
+value=anim
+ctrl=1
+ignorehitpause = 1
+Persistent = 1 
+[state ,ステ抜け]
+type = selfstate
+triggerall=sysvar(2)=1 || palno = 8 || var(54)>0
+triggerall = !ishelper
+trigger1 = anim =0 || anim =13000
+value=0
+ctrl=1
+ignorehitpause = 1
+Persistent = 1 
+
+[state ,アドレス取得前の本体ステ抜け]
+type = selfstate
+triggerall=sysvar(2)=1|| var(54)>0
+trigger1 = !ishelper
+trigger1 = const(data.airjuggle) < 262144
+value = 140140140
+ignorehitpause = 1
+Persistent = 1

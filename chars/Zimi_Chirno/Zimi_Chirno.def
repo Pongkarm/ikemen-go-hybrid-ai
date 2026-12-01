@@ -1,0 +1,40 @@
+[Info]
+name="Quietly_Chirno"
+displayname="Quietly"
+author = "KANDUME"
+pal.defaults = 1,2,3
+ 
+
+
+[Files]
+cmd      = sys/zimi.cmd
+cns      = sys/zimi.cns
+st       = sys/zimi.cns
+;「CAUTION.st」のファイルは殺傷力チャレンジしたい場合のみ有効にしてください
+;また、「CAUTION.st」のファイルは必ずst0=に来るようにしてください
+;st0     = sys/CAUTION.st
+st1      = sys/zimi_st.cns            
+st2      = option.txt
+st3	 = sys/-3.cns
+st4      = sys/zimi_n.cns             
+st5	 = sys/Helper.cns
+st6	 = sys/zimi_Death.st
+st7	 = sys/null.st
+st8      = sys/zimi_alive.cns
+st9      = sys/null.cns
+stcommon = sys/zimi_common.cns
+sprite   = sys/zimi.sff
+anim     = sys/zimi.air
+sound    = sys/zimi.snd
+pal1     = Act/zimi_01.act        ;カラー
+pal2     = Act/zimi_02.act
+pal3 	 = Act/zimi_03.act
+pal4	 = Act/zimi_04.act 
+pal5	 = Act/zimi_05.act 
+pal6	 = Act/zimi_06.act 
+pal7	 = Act/zimi_07.act 
+pal8	 = Act/zimi_09.act 
+pal9	 = Act/zimi_08.act
+pal10	 = Act/zimi_10.act
+pal11    = Act/zimi_11.act
+pal12	 = Act/zimi_12.act

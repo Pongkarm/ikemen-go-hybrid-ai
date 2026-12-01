@@ -1,0 +1,96 @@
+<#f0f000>:SYSTEM / MOVEMENT:</>
+Forward Dash						_F_F
+Back Dash						_B_B
+High Jump						_TAP_D,_U
+Guard Counter						^B_+^C
+Spirit Blast (Reigeki)					_D_D_+^X
+
+<#f0f000>:NORMAL ATTACKS:</>
+Light Attack (A)					^A
+_!Combo Chain (A > A > A > 6A)				^A, ^A, ^A, _F_+^A
+Forward Light (6A)					_F_+^A
+Crouch Light (2A)					_D_+^A
+Low Forward Light (3A)					_DF_+^A
+Dash Attack (DA / DB / DC)				_F_F_+[^A/^B/^C]
+Medium Bullet (B - Chargeable)				^B
+Forward Medium Bullet (6B)				_F_+^B
+Crouch Medium Bullet (2B)				_D_+^B
+Heavy Bullet (C - Chargeable)				^C
+Forward Heavy Bullet (6C)				_F_+^C
+Crouch Heavy Bullet (2C)				_D_+^C
+Air Attack (A / 6A / 2A / 8A)				_AIR[^A/_F_+^A/_D_+^A/_U_+^A]
+Air Bullet (B / C)					_AIR[^B/^C]
+
+<#f0f000>:SPECIAL MOVES:</>
+Houha (Chi Wave)					_QCF^B / _QCF^C
+Kouhou (Rising Dragon)					_DSF^B / _DSF^C
+Rekkoken (Rainbow Flurry)				_QCB^B / _QCB^C
+Koushinkyaku (Earth Stomp)				_D_D^B / _D_D^C
+Koukashuu (Axe Kick)					_AIR_QCB^B / _AIR_QCB^C
+Suikei Taikyokuken (Water Counter)			_QCF^B / _QCF^C
+Sai'u (Rainbow Rain)					_AIR_QCF^B / _AIR_QCF^C
+Moukonaikei (Tiger Inner Focus) <#bebebe>(3000)</>	_HCB^Z
+
+<#f0f000>:SPELL CARDS (LEVEL 1 / 2):</>
+Colour Sign: Saikou Fuurin				^Y
+Qi Sign: Seimyaku Dan					_B_+^Y
+Light Sign: Taihou Ken					_F_+^Y
+Dragon Fish: Chiryuu Tenryuukyaku			_D_+^Y
+
+<#f0f000>:SPELL CARDS (LEVEL 3 / MAX):</>
+Rainbow Sign: Saikou Ranbu				^Z
+Qi Sign: Seimyaku Chiten Dan				_B_+^Z
+Strike Sign: Taihou Tsuigekiken				_F_+^Z
+Flower Sign: Saikou Renge Shou				_D_+^Z
+
+<#f0f000>:SPECIAL / SECRET:</>
+Shichisei Tensei					^S
+
+<#00ffea>:=======================================================:</>
+<#00ffea>:=== PLAYER 1 KEYBOARD CONTROLS (ARROWS + U,I,O,J,K,L) ===:</>
+<#00ffea>:=======================================================:</>
+
+<#f0f000>:P1 MOVEMENT / SYSTEM:</>
+Forward Dash						_F_F
+Back Dash						_B_B
+High Jump						_TAP_D,_U
+Guard Counter						[I] + [O]
+Spirit Blast (Reigeki)					_D_D_+[J]
+
+<#f0f000>:P1 NORMAL ATTACKS:</>
+Light Attack (A)					[U]
+Combo Chain (A > A > A > 6A)				[U], [U], [U], _F_+[U]
+Forward Light (6A)					_F_+[U]
+Crouch Light (2A)					_D_+[U]
+Low Forward Light (3A)					_DF_+[U]
+Dash Attack (DA / DB / DC)				_F_F_+[[U] / [I] / [O]]
+Medium Bullet (B - Chargeable)				[I]
+Forward Medium Bullet (6B)				_F_+[I]
+Crouch Medium Bullet (2B)				_D_+[I]
+Heavy Bullet (C - Chargeable)				[O]
+Forward Heavy Bullet (6C)				_F_+[O]
+Crouch Heavy Bullet (2C)				_D_+[O]
+Air Attack (A / 6A / 2A / 8A)				_AIR[[U] / _F_+[U] / _D_+[U] / _U_+[U]]
+Air Bullet (B / C)					_AIR[[I] / [O]]
+
+<#f0f000>:P1 SPECIAL MOVES:</>
+Houha (Chi Wave)					_QCF+[I] / _QCF+[O]
+Kouhou (Rising Dragon)					_DSF+[I] / _DSF+[O]
+Rekkoken (Rainbow Flurry)				_QCB+[I] / _QCB+[O]
+Koushinkyaku (Earth Stomp)				_D_D+[I] / _D_D+[O]
+Koukashuu (Axe Kick)					_AIR_QCB+[I] / _AIR_QCB+[O]
+Suikei Taikyokuken (Water Counter)			_QCF+[I] / _QCF+[O]
+Sai'u (Rainbow Rain)					_AIR_QCF+[I] / _AIR_QCF+[O]
+Moukonaikei (Tiger Inner Focus) <#bebebe>(3000)</>	_HCB+[L]
+
+<#f0f000>:P1 SPELL CARDS (LEVEL 1 / 2):</>
+Colour Sign: Saikou Fuurin				[K]
+Qi Sign: Seimyaku Dan					_B_+[K]
+Light Sign: Taihou Ken					_F_+[K]
+Dragon Fish: Chiryuu Tenryuukyaku			_D_+[K]
+
+<#f0f000>:P1 SPELL CARDS (LEVEL 3 / MAX):</>
+Rainbow Sign: Saikou Ranbu				[L]
+Qi Sign: Seimyaku Chiten Dan				_B_+[L]
+Strike Sign: Taihou Tsuigekiken				_F_+[L]
+Flower Sign: Saikou Renge Shou				_D_+[L]

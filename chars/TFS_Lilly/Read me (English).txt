@@ -1,0 +1,102 @@
+_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/
+
+
+
+				Å@Familiar Spirit "Lilly"
+
+					        Ver 1.0
+
+
+							Author.CSNkz   2019.06.22 Update
+_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/
+
+Character for the WinMugen.
+The movement at the Mugen1.0 is comfirmed, too, but cannot guarantee it.
+Please read a "Read me(Japanese)" for more information about this character.
+
+===============================================================================================
+ - Command List -
+===============================================================================================
+J  - Air
+G  - Guard
+H  - MoveType = H
+PG - PowerGauge
+
+===========================================================================
+-| Basics Movement |-------------------------------------------------------
+F,F	- Dash		;or F,c
+B,B	- Back Step	;or B,c
+D,U	- High Jump
+B,c	- High BackJump	;Back Step chancel only
+J,F,F	- AirDash
+J,B,B	- AirBack step
+
+===========================================================================
+-| Normal Movement |-------------------------------------------------------
+a	- Light Punch
+a	- Medium Punch1			;Light Punch Combination
+F,a	- Medium Punch2			;Single Medium Panch2
+B,a	- High Punch
+
+b	- Light Kick
+b	- Medium Kick1			;Light Kick Combination
+F,b	- Medium Kick2			;Single Drop heel
+B,b	- High Kick
+
+D,a	- Crouching Light Kick
+D,b	- Crouching High Kick
+
+J,a	- Air Light Punch
+J,b	- Air High Kick
+
+===========================================================================
+-| Special Movement |------------------------------------------------------
+c 	- Prediction Guard		;Pseudo Instant Block
+D,c	- Magical Power Charge		;While I push "c", Continuation
+D,D,z	- Avoidance			;PG-500
+DF,F,z	- Avoidance F			;PG-500, Fwd
+DB,B,z	- Avoidance B			;PG-500, Back
+G,z	- Guard Avoidance		;PG-1000, Guard Cancel
+H,z	- Magic Burst			;PG-2000, 7P Over 
+
+===========================================================================
+-| Super Movement |--------------------------------------------------------
+D,DF,F,a - Cat Punch			;Combination attack
+D,DB,B,a - Cat Claw Punch		;
+D,DF,F,b - Genocide Quick kick		;AntiAir
+D,DB,B,b - Genocide Combination kick	;Combination attack
+
+D,DB,b	 - Cat Kick			;Crouching
+J,DF,F,a - Air Cat Punch		;
+J,DF,F,a - Cat Down Kick		;
+
+D,DB,B,x - Roar Flame of the Melkarna	;Throw
+D,DF,F,y - Flame Ball			;Long distance
+D,DB,B,y - Dark Ball			;Middle distance
+
+===========================================================================
+-| Hyper Movement |--------------------------------------------------------
+-| PG-1000 |---------------------------------------------------------------
+D,DF,F,x  - Hyper Cat Punch			;Wall bounce
+D,DB,B,x  - Pressure Flame of the Melkarna	;Roar Flame chancel only
+J,B,D,F,x - Saint Flame of the Kasheth		;AntGround
+
+-| PG-2000 |---------------------------------------------------------------
+B,D,F,x	  - Destruction Reef Wall		;AntiAir
+B,D,F,y	  - Dark World of the Tylwan 		;All screen attack
+B,D,F,z	  - Dead Crucifixion of the Tylwan	;Throw
+
+
+
+===============================================================================================
+ - Terms of Use -
+===============================================================================================
+
+I prohibit the reproduction of this character.
+
+
+Mail
+cross_star_cluster@yahoo.co.jp
+
+
+===============================================================================================

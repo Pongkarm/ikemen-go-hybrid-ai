@@ -1,0 +1,52 @@
+
+[Data]
+Life		= 1000
+Power		= 3000
+Attack		= 100
+Defence		= 100
+Fall.Defence_Up	= 50
+LieDown.Time	= 60
+AirJuggle	= 15
+SparkNo		= -1
+Guard.SparkNo	= -1
+KO.Echo		= 0
+Volume		= 256;190
+IntPersistIndex	= 50
+FloatPersistIndex= 30
+
+[Size]
+XScale		= 1.0
+YScale		= 1.0
+Ground.Front	= 13
+Ground.Back	= 13
+Air.Front	= 12
+Air.Back	= 12
+Height		= 40
+Attack.Dist	= 100
+Proj.Attack.Dist= 100
+Proj.DoScale	= 0
+Head.Pos	= 0, -60
+Mid.Pos		= 0, -40
+ShadowOffset	= 0
+Draw.Offset	= 0,0
+
+[Velocity]
+Walk.Fwd	=  3.5
+Walk.Back	= -3.5
+Run.Fwd		=  7.0
+Run.Back	= -7.0, -3.0
+Jump.Neu	=  0.0, -8.5
+Jump.Fwd	=  3.5
+Jump.Back	= -3.5
+RunJump.Fwd	=  7.0
+RunJump.Back	= -7.0
+AirJump.Neu	=  0.0, -8.5
+AirJump.Fwd	=  3.5
+AirJump.Back	= -3.5
+
+[Movement]
+AirJump.Num	= 0
+AirJump.Height	= 25
+YAccel		= .42
+Stand.Friction	= .85
+Crouch.Friction	= .80

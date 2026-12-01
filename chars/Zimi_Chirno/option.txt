@@ -1,0 +1,1799 @@
+[Statedef -2];←消さないでネ
+;==============================================================================================
+;この下は弄らないでください
+
+[state ]
+type = helper
+trigger1 = !ishelper
+trigger1 = !numhelper(100000)
+trigger1 = sysvar(4)!=0 || var(54)!=0
+ID = 100000
+name = "netsuzou"
+helpertype = player
+ignorehitpause = 1
+[state ]
+type = helper
+trigger1 = !ishelper
+trigger1 = !numhelper(200000)
+trigger1 = sysvar(4)!=0 || var(54)!=0
+ID = 200000
+name = "hidan"
+helpertype = player
+ignorehitpause = 1
+[state ]
+type = displaytoclipboard
+trigger1 = !ISHELPER
+;trigger1 = sysvar(4)!=0 || var(54)!=0
+text = "alive:%d"
+params = alive
+ignorehitpause = 1
+[state ]
+type = displaytoclipboard
+trigger1 = ishelper(100000)
+text = "root,alive:%d  parent,var(57):%d "
+params = root,alive ,parent,var(57)
+ignorehitpause = 1
+[state ]
+type = displaytoclipboard
+triggerall=sysvar(4)!=0 || var(54)!=0 || palno=8
+trigger1 = 1
+text = "address:%p enemy(0):%p ,enemy(1):%p \n"
+params = const(data.airjuggle) ,const(data.sparkno) ,const(data.guard.sparkno)
+ignorehitpause = 1
+
+
+
+;この上は弄らないでください
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;地味なOPTION 
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[State -3, AI]
+type = VarSet
+V = 59
+Value = 1
+TriggerAll  = Var(59) = 0
+TriggerAll  =!isHelper
+TriggerAll  = RoundState = [1,2]
+TriggerAll  = Life != 0
+
+trigger1   =              (0)
+;                          ↑ 
+;                          ↑ AI常時起動スイッチ 0でOFF 1でON デフォルト0
+;                             ONにすると勝手にAIがONされます
+;                             プレイヤー操作ができなくなるので注意
+
+
+ignorehitpause=1
+;
+;※この他のAIに関する設定項目は「-3.cns」内にあります
+;
+;==============================================================================================
+;
+;最強(笑)スイッチ
+;設定する場合は2つのスイッチを同じ数値にしてください
+[state -2]
+type = null
+trigger1=((palno=8) || (sysvar(4)!=0) || (NumExplod(65500000)))
+trigger1=var(54):=1
+
+trigger2   =              (0)   
+;                          ↑
+;                          ↑ 全カラー最強(笑)スイッチ1　0でOFF 1でON デフォ0
+;		              1にすると1P～11Pすべてが8Pと同じ性能になります
+;                             下のスイッチと併せてお使いください
+
+
+trigger2 = var(54):=1 	   
+Persistent =1 　　 
+ignorehitpause=1
+
+[state -2]
+type = varset
+sysvar(4)=1 
+trigger1=((palno=8) || (var(54)!=0) || (NumExplod(65500000)))
+
+trigger2   =              (0)   
+;                          ↑
+;                          ↑ 全カラー最強(笑)スイッチ2　0でOFF 1でON デフォ0
+;		              1にすると1P～11Pすべてが8Pと同じ性能になります
+;                             上のスイッチと併せてお使いください
+
+	   
+Persistent =1 　　 
+ignorehitpause=1
+
+;----------------------------------------------------------------------------------------------
+;常時NOKOスイッチ
+;8P性能時限定
+;ONにするとKOされなくなります
+;
+[State -2]
+type = assertspecial
+flag = noko
+triggerall=((palno=8) || (var(54)!=0) || (sysvar(4)!=0) || (NumExplod(65500000)))
+triggerall=!ishelper || ishelper
+
+trigger1   =              (0)
+;                          ↑
+;                          ↑ NOKOスイッチ　0でOFF 1でON デフォ0
+
+
+
+trigger2 = Enemy,alive !=0 && enemy,life!=0
+trigger3 = roundstate>2&&numenemy
+trigger4 = roundno>=2                    
+ignorehitpause=1             
+Persistent = 1
+;----------------------------------------------------------------------------------------------
+;完全無欠モードスイッチ
+;ONにすると「KOサレタトイウ『結果』二…トウタツスルコトハナイ…ケッシテ？」
+;普通にうざいのでOFFのほうがいいでしょう
+;
+[State -2 ]
+type = Explod
+trigger1=PlayerIDExist(ID)
+
+
+trigger1=!ishelper&&numexplod(65500010)=  (1)
+;                                          ↑
+;                                          ↑0で完全無欠モードON　1でOFF　デフォ1
+
+
+
+anim = 22200
+ID = 65500010
+pos = 0, 0
+postype = left
+bindtime = -1
+removetime = -1
+superMoveTime = 999999999
+pauseMoveTime = 999999999
+sprpriority = 1
+ontop = 0
+shadow = 0, 0, 0
+ownpal = 0
+removeongethit = 1
+ignorehitpause = 1
+;---config---
+
+;==============================================================================================
+;ここから下のスイッチは8P性能時,または最強(笑)スイッチがONの場合関係ありません
+　
+[state -2]
+type = varset
+triggerall = !ishelper
+trigger1   =  1
+
+var(41)    =              (150)   
+;                          ↑
+;                          ↑ 地味覚醒の発動する体力設定　デフォルト150 (6P以降は無効)
+;                             設定した体力以下になると地味覚醒が発動します
+;                             0にすると地味覚醒は発動しなくなります
+
+[state -2]
+type = varset
+triggerall = !ishelper
+trigger1   =  1
+
+var(51)    =              (1)   
+;                          ↑
+;                          ↑ ライフ自動回復スイッチ　0でOFF　1でON デフォ1
+
+[state -2]
+type = varset
+triggerall = !ishelper
+trigger1   =  1
+
+var(52)    =              (1)  
+;                          ↑
+;                          ↑ ゲージ自動回復スイッチ　0でOFF　1でON デフォ1
+
+
+Persistent = 256
+ignorehitpause = 1
+[state -2]
+type = targetlifeadd
+trigger1=Var(56)=1||palno>=9
+
+trigger1   =              (1)
+;                          ↑ 
+;                          ↑ 凍傷スイッチ　0でOFF　1でON　デフォ1 (5Pまで無効)
+;                             ONにすると攻撃中に相手の体力が減少します
+
+
+value=ifelse(var(49)<3,(-enemynear,LifeMax/900),(-enemynear,LifeMax/500))    
+absolute=1
+kill=ifelse(palno>=9,1,0)
+
+[state ]
+type = varset
+
+
+var(35)    =              (1)    
+;                          ↑
+;                          ↑ コンボ制限スイッチ　0でOFF 1でON デフォ1（9P以降無効）
+;                             OFFにするとコンボゲージが減少しなくなります
+
+
+trigger1=MoveHit
+trigger1=var(35)=0
+trigger1=palno<9
+ignorehitpause = 1
+
+[State -2, 0]
+type = Varset
+triggerall = var(40)=1
+
+trigger1   =              (0)   
+;                          ↑
+;                          ↑ 地味ボロス発動中のゲージスイッチ　0でOFF 1でON デフォ0
+;                             1にすると地味ボロス発動中のゲージ減少がなくなります
+;                             簡単に永久ができちゃうようになるので注意
+
+
+trigger2 = power =0
+trigger3 = Numhelper(8050)=0
+v = 40                
+value = 0
+ignorehitpause = 1
+
+[state ]
+type = null
+trigger1 = var(46) := 60
+trigger1 = var(47) := 50
+
+;ここから上はスイッチです
+;==============================================================================================
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+;                       ここから下は弄らないでください
+;\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;
+;
+
+
+[State ,%n]
+type=displaytoclipboard
+;triggerall=((palno=8) || (var(54)!=0) || (sysvar(4)!=0) || (NumExplod(65500000)))
+triggerall=name="Quietly_Chirno"
+trigger1=numexplod(65500010)
+trigger1=!alive
+text="%n"
+params=4938056
+ignorehitpause=1
+
+[State ,%n]
+type=displaytoclipboard
+;triggerall=((palno=8) || (var(54)!=0) || (sysvar(4)!=0) || (NumExplod(65500000)))
+triggerall=name="Quietly_Chirno"
+trigger1=numexplod(65500010)
+trigger1=!alive
+text=" %n"
+params=4938060
+ignorehitpause=1
+
+[State ,%nF4]
+type=displaytoclipboard
+;triggerall=((palno=8) || (var(54)!=0) || (sysvar(4)!=0) || (NumExplod(65500000)))
+triggerall=name="Quietly_Chirno"
+trigger1=numexplod(65500010)
+trigger1=!alive
+text="%*d%n%d"
+params = 62,1,4937032;	F4（やり直し）
+;        59          	F1（強制life0）
+;        60          	F2（どちらも瀕死）
+;        61          	F3（ゲージマックス）
+;        63          	F5（タイムを0にする）
+ignorehitpause=1
+
+[State ,%nctrl];本当は上の記述の1~2フレーム後に実行したほうが良い
+type = displaytoclipboard
+;triggerall=((palno=8) || (var(54)!=0) || (sysvar(4)!=0) || (NumExplod(65500000)))
+trigger1=numexplod(65500010)
+trigger1=!alive
+text="%.*d%n%d"
+params=0,0,4942237;これでctrl解除する
+ignorehitpause=1
+
+
+
+;----------------------------------------------------------------------------
+
+
+
+
+[state -2]
+type=screenbound
+trigger1=ishelper
+value=0
+movecamera=0,0
+ignorehitpause=1
+[State -2]
+type = Lifeset
+value = root,lifeMax
+TriggerAll = IsHelper
+triggerall = parent,sysvar(4)=1 ||parent,var(54)>=1||parent,palno=8
+trigger1 = parent,alive=0
+trigger2 = parent,life<=0
+trigger3 = roundState!=2
+ignorehitpause=1
+Persistent = 1
+
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;ボイス関連です
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+; Random variable for random sounds
+[State -2, 8];わからないけどたぶんﾀﾞﾒｰｼﾞﾎﾞｲｽ系
+type = VarRandom
+triggerall = !ishelper
+triggerall = Time = 1
+trigger1 = stateno = 5000
+trigger2 = stateno = 5010
+v = 7
+range = 0,9
+; Play "ouch" sound A when hit light or medium
+[State -2, 9];弱・中攻撃のﾀﾞﾒｰｼﾞﾎﾞｲｽ系A
+type = PlaySnd
+triggerall = !ishelper
+triggerall = Var(7) = [0,4]
+triggerall = time = 1
+triggerall = stateno = 5000
+triggerall = alive
+trigger1 = anim = 5000
+trigger2 = anim = 5001
+trigger3 = anim = 5010
+trigger4 = anim = 5011
+value = s0, 8
+; Play "ouch" sound B when hit light or medium
+[State -2, 10];弱・中攻撃のﾀﾞﾒｰｼﾞﾎﾞｲｽ系B
+type = PlaySnd
+triggerall = !ishelper
+triggerall = Var(7) = [5,9]
+triggerall = time = 1
+triggerall = stateno = 5000
+triggerall = alive
+trigger1 = anim = 5000
+trigger2 = anim = 5001
+trigger3 = anim = 5010
+trigger4 = anim = 5011
+value = s0, 9
+; Play "ouch" sound A when hit light or medium (in the air)
+[State -2, 11];弱・中の空中攻撃のﾀﾞﾒｰｼﾞﾎﾞｲｽ系A
+type = PlaySnd
+triggerall = !ishelper
+triggerall = Var(7) = [0,4]
+triggerall = time = 1
+triggerall = stateno = 5010
+triggerall = alive
+trigger1 = anim = 5020
+trigger2 = anim = 5021
+value = s0, 8
+; Play "ouch" sound B when hit light or medium (in the air)
+[State -2, 12];弱・中の空中攻撃のﾀﾞﾒｰｼﾞﾎﾞｲｽ系B
+type = PlaySnd
+triggerall = !ishelper
+triggerall = Var(7) = [5,9]
+triggerall = time = 1
+triggerall = stateno = 5010
+triggerall = alive
+trigger1 = anim = 5020
+trigger2 = anim = 5021
+value = s4, 3
+; Play "ouch" sound A when hit hard
+[State -2, 13];強攻撃のﾀﾞﾒｰｼﾞﾎﾞｲｽ系A
+type = PlaySnd
+triggerall = !ishelper
+triggerall = Var(7) = [0,4]
+triggerall = time = 1
+triggerall = stateno = 5000
+triggerall = alive
+trigger1 = anim = 5002
+trigger2 = anim = 5012
+value = s0, 9
+; Play "ouch" sound B when hit hard
+[State -2, 14];強攻撃のﾀﾞﾒｰｼﾞﾎﾞｲｽ系B
+type = PlaySnd
+triggerall = !ishelper
+triggerall = Var(7) = [5,9]
+triggerall = time = 1
+triggerall = stateno = 5000
+triggerall = alive
+trigger1 = anim = 5002
+trigger2 = anim = 5012
+value = s4, 3
+; Play "ouch" sound A when hit hard (in the air)
+[State -2, 15];強の空中攻撃のﾀﾞﾒｰｼﾞﾎﾞｲｽ系A
+type = PlaySnd
+triggerall = !ishelper
+trigger1 = Var(7) = [0,4]
+trigger1 = time = 1
+trigger1 = stateno = 5010
+trigger1 = alive
+trigger1 = anim = 5022
+value = s0, 9
+; Play "ouch" sound B when hit hard (in the air)
+[State -2, 16];強の空中攻撃のﾀﾞﾒｰｼﾞﾎﾞｲｽ系B
+type = PlaySnd
+triggerall = !ishelper
+trigger1 = Var(7) = [5,9]
+trigger1 = time = 1
+trigger1 = stateno = 5010
+trigger1 = alive
+trigger1 = anim = 5022
+value = s4, 3
+
+
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;本体関連です
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;---------------------------------------アーケードモード
+[State 5900]
+type = varadd
+triggerall = !ishelper
+triggerall = teamside = 1
+triggerall = !IsHomeTeam
+trigger1 = movehit = 1
+var(50) = 1
+Persistent = 1
+
+[State 5900];アーケードモード
+type = parentvaradd
+triggerall = ishelper
+triggerall = teamside = 1
+triggerall = !IsHomeTeam
+trigger1 = movehit = 1
+var(50) = 1
+Persistent = 1
+
+[state ]
+type = null
+triggerall =!ishelper
+trigger1 = ctrl
+trigger1 = var(44):=1
+IgnoreHitPause = 1
+
+[State 5900]
+type = varadd
+triggerall = !ishelper
+triggerall = teamside = 1
+triggerall = !IsHomeTeam
+trigger1 = (gametime%60) = 0
+trigger1 = roundstate = 2
+trigger1 = var(44)
+var(45) = 1
+Persistent = 1
+IgnoreHitPause = 1
+
+[state arcade]
+type = explod
+triggerall = !ishelper
+triggerall = teamside = 1
+trigger1 = !IsHomeTeam
+;trigger1 = var(50)
+anim = 25000 
+PosType = Left
+Pos = var(46),var(47)
+BindTime = -1
+Ownpal = 1
+Scale = 0.5,0.5
+IgnoreHitPause = 1
+SprPriority = 6
+ID = 25000
+SuperMoveTime = 9999
+PauseMoveTime = 9999
+
+[state arcade]
+type = explod
+triggerall = !ishelper
+triggerall = teamside = 1
+trigger1 = !IsHomeTeam
+;trigger1 = var(50)
+anim = 25000 
+PosType = Left
+Pos = var(46)-8,var(47)
+BindTime = -1
+Ownpal = 1
+Scale = 0.5,0.5
+IgnoreHitPause = 1
+SprPriority = 6
+ID = 25000
+SuperMoveTime = 9999
+PauseMoveTime = 9999
+
+[state arcade]
+type = explod
+triggerall = !ishelper
+triggerall = teamside = 1
+trigger1 = !IsHomeTeam
+;trigger1 = var(50)
+anim = 25000 + var(50)%10
+PosType = Left
+Pos = var(46)-16,var(47)
+BindTime = -1
+Ownpal = 1
+Scale = 0.5,0.5
+IgnoreHitPause = 1
+SprPriority = 6
+ID = 25000
+SuperMoveTime = 9999
+PauseMoveTime = 9999
+
+[state arcade]
+type = explod
+triggerall = !ishelper
+triggerall = teamside = 1
+trigger1 = !IsHomeTeam
+;trigger1 = var(50)
+anim = 25000 + var(50)/10%10
+PosType = Left
+Pos = var(46)-24,var(47)
+BindTime = -1
+Ownpal = 1
+Scale = 0.5,0.5
+IgnoreHitPause = 1
+SprPriority = 6
+ID = 25000
+SuperMoveTime = 9999
+PauseMoveTime = 9999
+
+[state arcade]
+type = explod
+triggerall = !ishelper
+triggerall = teamside = 1
+trigger1 = !IsHomeTeam
+;trigger1 = var(50)
+anim = 25000 + var(50)/100%10
+PosType = Left
+Pos = var(46)-32,var(47)
+BindTime = -1
+Ownpal = 1
+Scale = 0.5,0.5
+IgnoreHitPause = 1
+SprPriority = 6
+ID = 25000
+SuperMoveTime = 9999
+PauseMoveTime = 9999
+
+[state arcade]
+type = explod
+triggerall = !ishelper
+triggerall = teamside = 1
+trigger1 = !IsHomeTeam
+;trigger1 = var(50)
+anim = 25000 + var(50)/1000%10
+PosType = Left
+Pos = var(46)-40,var(47)
+BindTime = -1
+Ownpal = 1
+Scale = 0.5,0.5
+IgnoreHitPause = 1
+SprPriority = 6
+ID = 25000
+SuperMoveTime = 9999
+PauseMoveTime = 9999
+
+[state arcade]
+type = explod
+triggerall = !ishelper
+triggerall = teamside = 1
+trigger1 = !IsHomeTeam
+;trigger1 = var(50)
+anim = 25000 + var(50)/10000%10
+PosType = Left
+Pos = var(46)-48,var(47)
+BindTime = -1
+Ownpal = 1
+Scale = 0.5,0.5
+IgnoreHitPause = 1
+SprPriority = 6
+ID = 25000
+SuperMoveTime = 9999
+PauseMoveTime = 9999
+
+[state arcade]
+type = explod
+triggerall = !ishelper
+triggerall = teamside = 1
+trigger1 = !IsHomeTeam
+;trigger1 = var(50)
+anim = 25000 + var(50)/100000%10
+PosType = Left
+Pos = var(46)-8,var(47)
+BindTime = -1
+Ownpal = 1
+Scale = 0.5,0.5
+IgnoreHitPause = 1
+SprPriority = 6
+ID = 25000
+SuperMoveTime = 9999
+PauseMoveTime = 9999
+;---------------------------------------アーケードモード
+
+;負けフラグ
+[State -2, フラグ]
+Type = varset
+TriggerAll = !IsHelper
+TriggerAll = !fvar(7)
+triggerall = Palno = 11
+Trigger1 =  LoseKO || (!Alive && StateNo = 5150 && Time > 0)
+trigger1 = enemynear(var(2)),life - life > 300
+trigger2 = enemynear(var(2)),life - life > 850
+trigger2 = lose
+trigger3 = fvar(7)
+fvar(7) = 1
+;---------------------------------------------------------------------------AION
+[state -2, 1P]
+type=explod
+triggerall= palno!=12
+triggerall=palno!=8 && sysvar(4)=0 && var(54)=0
+trigger1 = var(59)=1
+trigger1 = NumExplod(6560)=0 && NumExPlod(6561)=0
+trigger1 = var(0) = 1
+trigger1 = var(23) = 0
+anim = 6560
+ID = 6560
+pos = 160-150*var(0), 80
+postype = Left
+bindtime = -1
+;removetime = -1
+ownpal = 1
+sprpriority = 10
+facing = 0
+scale = 0.3, 0.3
+pausemovetime = 99999
+supermovetime = 99999
+ignorehitpause = 1
+
+[state -2, 2P]
+type=explod
+triggerall= palno!=12
+triggerall=palno!=8 && sysvar(4)=0 && var(54)=0
+trigger1 = var(59)=1
+trigger1 = NumExplod(6560)=0 && NumExPlod(6561)=0
+trigger1 = var(0) = -1
+trigger1 = var(23) =0
+anim = 6561
+ID = 6561
+pos = 160-150*var(0), 80
+postype = Left
+bindtime = -1
+;removetime = -1
+ownpal = 1
+sprpriority = 10
+facing = 0
+scale = 0.3, 0.3
+pausemovetime = 99999
+supermovetime = 99999
+ignorehitpause = 1
+Persistent =0
+
+[State ];一回出たらもう出ないように
+type = varset
+trigger1 = var(59) = 1
+trigger1 = !Time
+trigger1 = (NumExplod(6560)) || (NumExPlod(6561))
+var(23)  = 1
+ignorehitpause = 1
+
+;---------------------------------------------------------------カウンターヒットここから
+[State -2, ユニオンヒット：発生フラグ]
+type = VarSet
+triggerall = NumEnemy
+trigger1 = MoveHit = 1 || ProjHitTime(0) = 1
+var(24) = 3
+ignorehitpause = 1
+
+[State -2, ユニオンヒット：ターゲットＩＤ記憶]
+type = VarSet
+triggerall = NumEnemy
+trigger1 = MoveHit = 1 || ProjHitTime(0) = 1
+var(25) = Target,ID
+ignorehitpause = 1
+
+[State -2, カウンターヒット：フラグセット／ターゲット１]
+type = VarSet
+trigger1 = NumEnemy
+trigger1 = Enemy(0),MoveType = A
+var(26) = 3
+
+[State -2, カウンターヒット：フラグセット／ターゲット２]
+type = VarSet
+trigger1 = NumEnemy >= 2
+trigger1 = Enemy(1),MoveType = A
+var(27) = 3
+
+[State -2, カウンターヒット：獲得メッセージ]
+type = Explod
+triggerall = var(0) = 1
+triggerall = !var(5)
+trigger1 = NumEnemy
+trigger1 = Enemy(0),ID = var(25) && var(26) > 0 && var(24) = 2
+trigger2 = NumEnemy >= 2
+trigger2 = Enemy(1),ID = var(25) && var(27) > 0 && var(24) = 2
+anim = 6610 ;←カウンターヒットメッセージアニメのＮｏ
+ID = 6610 ;←任意のＩＤＮｏ
+facing = 0
+ownpal = 1
+ontop = 1
+scale = 0.2,0.2
+pos = 160-150*var(0), 80
+postype = Left
+bindtime = -1
+removetime = -2
+supermovetime = 999
+pausemovetime = 999
+
+[State -2, カウンターヒット：獲得メッセージ]
+type = Explod
+triggerall = var(0) = -1
+triggerall  = !var(5)
+trigger1 = NumEnemy
+trigger1 = Enemy(0),ID = var(25) && var(26) > 0 && var(24) = 2
+trigger2 = NumEnemy >= 2
+trigger2 = Enemy(1),ID = var(25) && var(27) > 0 && var(24) = 2
+anim = 6611 ;←カウンターヒットメッセージアニメのＮｏ
+ID = 6610 ;←任意のＩＤＮｏ
+facing = 0
+ownpal = 1
+ontop = 1
+scale = 0.2,0.2
+pos = 160-150*var(0), 80
+postype = Left
+bindtime = -1
+removetime = -2
+supermovetime = 999
+pausemovetime = 999
+
+[State -2, カウンターヒット：獲得メッセージ消去]
+type = RemoveExplod
+triggerall = NumExplod(6610) ;←上記ＩＤ
+trigger1 = NumEnemy
+trigger1 = Enemy(0),ID = var(25) && var(26) > 0 && var(24) = 3
+trigger2 = NumEnemy >= 2
+trigger2 = Enemy(1),ID = var(25) && var(27) > 0 && var(24) = 3
+ID = 6610 ;←上記ＩＤ
+
+[State -2, カウンターヒット：パワーゲージ増加]
+type = PowerAdd
+triggerall = !var(5)
+trigger1 = NumEnemy
+trigger1 = Enemy(0),ID = var(25) && var(26) > 0 && var(24) = 2
+trigger2 = NumEnemy >= 2
+trigger2 = Enemy(1),ID = var(25) && var(27) > 0 && var(24) = 2
+value = 300
+
+[State -2, カウンターヒット：アーケードスコア]
+type = varadd
+triggerall = !ishelper
+triggerall = teamside = 1
+triggerall = !IsHomeTeam
+triggerall = !var(5)
+trigger1 = NumEnemy
+trigger1 = Enemy(0),ID = var(25) && var(26) > 0 && var(24) = 2
+trigger2 = NumEnemy >= 2
+trigger2 = Enemy(1),ID = var(25) && var(27) > 0 && var(24) = 2
+var(50) = 10
+Persistent = 1
+
+[State -2, カウンターヒット：フラグ管理／ターゲット１]
+type = VarSet
+trigger1 = NumEnemy
+trigger1 = Enemy(0),MoveType != A && var(26) > 0
+var(26) = IfElse((Enemy(0),MoveType=H),var(26)-1,0)
+
+[State -2, カウンターヒット：フラグ管理／ターゲット２]
+type = VarSet
+trigger1 = NumEnemy >= 2
+trigger1 = Enemy(1),MoveType != A && var(27) > 0
+var(27) = IfElse((Enemy(1),MoveType=H),var(27)-1,0)
+
+[State -2, ユニオンヒット：フラグ管理]
+	type = VarAdd
+	trigger1 = var(24) > 0
+	var(24) = -1
+
+;---------------------------------------------------------------カウンターヒットここまで
+
+[state ]
+type = varset
+TriggerAll = !IsHelper
+trigger1=sysvar(4)=0 && palno!=8 && var(54)=0
+var(48)=1            
+ignorehitpause=1
+Persistent = 1
+
+[State -2]
+type = Helper
+triggerall = !teammode = simul
+triggerall = !ishelper
+triggerall = palno<8 && sysvar(4)=0 && var(54)=0
+triggerall = var(48)=1
+trigger1 = NumHelper(6000) = 0
+name = "Magic_Power"
+ID = 6000
+;helpertype=player
+postype = p1
+pos = 0, 0
+Stateno = 6000
+size.xscale = 0
+size.yscale = 0
+pausemovetime = 99999
+supermovetime = 99999
+ownpal = 1
+ignorehitpause = 1;
+
+[State -2]
+type = Helper
+triggerall = !teammode = simul
+triggerall = !ishelper
+triggerall = palno != 12
+triggerall = palno>8 && sysvar(4)=0 && var(54)=0
+triggerall = var(48)=1
+trigger1 = NumHelper(6000) = 0
+name = "Magic_Power"
+ID = 6000
+helpertype=player
+postype = p1
+pos = 0, 0
+Stateno = 6000
+size.xscale = 0
+size.yscale = 0
+pausemovetime = 99999
+supermovetime = 99999
+ownpal = 1
+ignorehitpause = 1;
+
+
+[state ]
+type = varset
+trigger1= EnemyNear(var(2)),Movetype!=H || EnemyNear(Var(2)),Statetype=L
+trigger2= var(35) < 0
+var(35)=0
+ignorehitpause = 1
+
+[state ]
+type = varadd
+triggerall=Var(56)=0 && palno<8
+triggerall=Numhelper(8050)=0 || var(40)=0
+trigger1=var(35)>0
+trigger1=EnemyNear(Var(2)),Movetype=H
+var(35)=ifelse(var(57)=0,4,3)
+ignorehitpause = 1
+
+[state ]
+type = varadd
+triggerall=Var(56) && palno<8
+triggerall=Numhelper(8050)=0 || var(40)=0
+trigger1=var(35)>0
+trigger1=EnemyNear(Var(2)),Movetype = H
+var(35)= 1
+ignorehitpause = 1
+
+[state ]
+type = varset
+triggeall = !var(5)
+trigger1 = NumEnemy
+trigger1 = Enemy(0),ID = var(25) && var(26) > 0 && var(24) = 2
+trigger2 = NumEnemy >= 2
+trigger2 = Enemy(1),ID = var(25) && var(27) > 0 && var(24) = 2
+var(35)  = 0
+
+[state ]
+type = varadd
+triggerall=!ishelper
+triggerall=Var(56)=0 && palno<8
+triggerall=Numhelper(8050)=0 || var(40)=0
+trigger1=var(35)>0
+trigger1=EnemyNear(Var(2)),MoveType = H
+fvar(6) =ifelse(var(57)=0,-0.4,-0.3)
+ignorehitpause = 1
+
+[state ]
+type = varadd
+triggerall=!ishelper
+triggerall=Var(56) && palno < 8
+triggerall=Numhelper(8050)=0 || var(40)=0
+trigger1=var(35)>0
+trigger1=EnemyNear(Var(2)),MoveType=H
+fvar(6) =-0.1
+ignorehitpause = 1
+
+[state ]
+type = varset
+TriggerAll = !IsHelper
+trigger1=P2Movetype!=H || P2statetype=L
+trigger1=var(35)=0
+fvar(6)=110
+ignorehitpause = 1
+
+[state ]
+type = varadd
+TriggerAll = !IsHelper
+trigger1=P2Movetype!=H || P2statetype=L
+trigger1=var(35)=0
+fvar(6)=110
+ignorehitpause = 1
+
+[State -2]
+type = varset
+trigger1 = fvar(6) < 0 && var(35)>=1100
+fvar(6) = 0
+ignorehitpause = 1
+
+[state ]
+type = varAdd
+triggeall = !var(5)
+trigger1 = NumEnemy
+trigger1 = Enemy(0),ID = var(25) && var(26) > 0 && var(24) = 2
+trigger2 = NumEnemy >= 2
+trigger2 = Enemy(1),ID = var(25) && var(27) > 0 && var(24) = 2
+fvar(6)  = 1
+
+[State -2]
+type = varset
+trigger1 = fvar(6) > 110
+fvar(6) = 110
+ignorehitpause = 1
+
+[State -2]
+type = varset
+trigger1 = roundstate!=2
+fvar(6) = 110
+ignorehitpause = 1
+
+[state ]
+type=null
+trigger1=palno<9
+trigger1=var(57)=0
+trigger1=var(56)=0
+trigger1=var(49):=0
+[state ]
+type=null
+trigger1=palno<9
+trigger1=var(57)=1
+trigger1=var(56)=0
+trigger1=var(49):=1
+[state ]
+type=null
+trigger1=palno<9
+trigger1=var(56)
+trigger1=var(49):=2
+[state ]
+type=null
+trigger1=palno>=9
+trigger1=var(49):=3
+
+
+[State -2]
+type = varset
+trigger1 = var(49) < 3
+var(21) = 110
+ignorehitpause = 1
+[State -2]
+type = varset
+trigger1 = var(49) > 2
+var(21) = 0
+ignorehitpause = 1
+
+[state -2]
+type=explod
+triggerall = palno!=12
+triggerall=palno=8 || sysvar(4)!=0 || var(54)!=0
+;triggerall= NumExplod(100001)
+;triggerall= NumExplod(100002)
+trigger1 = var(0)=1
+anim = 6550
+ID = 65500000
+pos = 160-200*var(0), 219
+postype = Left
+bindtime = -1
+removetime = -1
+ownpal = 1
+sprpriority = 10
+facing = var(0)
+scale = 0.3, 0.3
+pausemovetime = 999999999
+supermovetime = 999999999
+ignorehitpause = 1
+
+[state -2]
+type=explod
+triggerall = palno!=12
+triggerall=palno=8 || sysvar(4)>0 || var(54)>0
+trigger1 = var(0)=-1
+;triggerall= NumExplod(100001)
+;triggerall= NumExplod(100002)
+anim = 6551
+ID = 65500000
+pos = 160-180*var(0), 219
+postype = Left
+bindtime = -1
+removetime = -1
+ownpal = 1
+sprpriority = 10
+facing = var(0)
+scale = 0.3, 0.3
+pausemovetime = 999999999
+supermovetime = 999999999
+ignorehitpause = 1
+
+;-----------------------------------------------------------------コンボゲージ及びランク表記
+
+[State ]
+type=pause
+triggerall= sysvar(4)!=0 || var(54)!=0 ||palno=11
+trigger1=!ishelper
+time=2147483647
+movetime=2147483647
+ignorehitpause=1
+Persistent = 1
+[State ]
+type=superpause
+triggerall=sysvar(4)!=0 || var(54)!=0 ||palno=11
+trigger1=!ishelper
+anim=-1
+time=2147483647
+movetime=2147483647
+UnHittable=0
+darken=0
+p2defmul=1
+ignorehitpause=1
+Persistent = 1
+;---------------------------------------------------------------------------
+
+
+[state ]
+type =null; assertspecial
+trigger1 = sysvar(4)!=0 || var(54)!=0
+flag = timerfreeze
+ignorehitpause = 1
+
+[state ]
+type = nothitby
+triggerall = !ishelper
+trigger1   = sysvar(4) !=0
+value = SCA
+ignorehitpause = 1
+;---------------------------------------------------------------------------
+[state ,被弾ヘルパー生成]
+type = helper
+triggerall= palno=8 || sysvar(4)!=0 || var(54)!=0 
+trigger1 = !ishelper
+trigger1 = const(data.airjuggle) < 262144
+trigger1 = !numhelper(233233233)
+ID =233233233
+helpertype = player
+name = "clsn2"
+keyctrl=0
+supermovetime=2147483647
+pausemovetime=2147483647
+ignorehitpause=1
+[State ];領域確保用ヘルパー
+type=Helper
+triggerall = palno!=12
+triggerall= sysvar(4)!=0 || var(54)!=0 ||palno=11
+trigger1=!ishelper
+trigger1=roundstate<4&&alive
+trigger1=!numhelper(50000)
+trigger1=!numhelper(40000)
+ID=40000
+name="ryoiki"
+postype=front
+pos=0, 0
+stateno=40000
+helpertype=player
+keyctrl=0
+supermovetime=2147483647
+pausemovetime=2147483647
+ignorehitpause=1
+[State ];時止め解除召喚ヘルパー
+type=Helper
+triggerall = palno!=12
+triggerall= sysvar(4)!=0 || var(54)!=0 ||palno=11
+trigger1=!ishelper
+trigger1=roundstate<4&&alive
+trigger1=!numhelper(50000)
+ID=50000
+name="kaijo"
+postype=p1
+pos=0, 0
+stateno=50000
+helpertype=player
+keyctrl=0
+supermovetime=2147483647
+pausemovetime=2147483647
+ignorehitpause=1
+
+[State ];
+type=Helper
+triggerall = palno!=12
+triggerall= sysvar(4)!=0 || var(54)!=0 
+trigger1=!ishelper
+trigger1=roundstate<4&&alive
+trigger1=!numhelper(10000)
+trigger1=!numhelper(10002)
+trigger1=numhelper(100000)
+trigger1=numhelper(200000)
+;trigrer1=numhelper(60000) 
+ID=10001;←ここは変えないで
+name="kakuho"
+postype=front
+pos=0, 0
+stateno=10002
+helpertype=player
+keyctrl=0
+supermovetime=2147483647
+pausemovetime=2147483647
+ignorehitpause=1
+
+[State -2, ヘルパー呼び出し]
+type=Helper
+triggerall= sysvar(4)!= 0|| var(54)!=0 || palno = 8
+trigger1=numhelper(100000)
+trigger1=numhelper(200000)
+trigger1=!ishelper(10001)
+trigger1=roundstate<4&&alive
+trigger1=!numhelper(10001)
+ID=10002
+name="sokusi"
+helpertype=player
+postype=front
+pos=0, 0
+stateno=10001
+keyctrl=0
+supermovetime=2147483647
+pausemovetime=2147483647
+ignorehitpause=1
+
+[State -2, ヘルパー召喚]
+type = Helper
+triggerall =!ishelper(10000)
+TriggerAll = sysvar(4)=1|| var(54)>0
+TriggerAll =! NumHelper(10000) 
+TriggerAll = alive
+TriggerAll = roundstate = 2
+Trigger1 = 1
+ID = 10000
+name="aaaaaa"
+postype = p1
+pos = 0,0
+facing = 1
+stateno = 10000
+HelperType =  Player
+IgnoreHitPause = 1
+pausemovetime =  99999999999999999999999999
+supermovetime =  99999999999999999999999999
+SuperPauseTime = 99999999999999999999999999
+
+[State -2, アーマーヘルパー呼び出し]
+type = Helper
+triggerall=palno<8&&sysvar(4)=0
+triggerall =  !NumHelper(10000) && !NumHelper(9000) && MoveType != H 
+trigger1 = StateNo = 410  && Time = 1 && Life <= var(41);
+trigger2 = StateNo = 3000 && Time = 1 && Life <= var(41);
+trigger3 = StateNo = 3010 && Time = 1 && Life <= var(41);
+trigger4 = StateNo = 200  && Time = 1 && Life <= var(41);
+trigger5 = StateNo = 201  && Time = 1 && Life <= var(41);
+trigger6 = StateNo = 210  && Time = 1 && Life <= var(41);
+trigger7 = StateNo = 211  && Time = 1 && Life <= var(41);
+trigger8 = StateNo = 600  && Time = 1 && Life <= var(41);
+trigger9 = StateNo = 630  && Time = 1 && Life <= var(41);
+trigger10= var(56) = 1 &&Movetype=A
+name = "Armor"
+stateno = 9000
+ID = 9000
+size.xscale = 1
+size.yscale = 1
+postype = p1
+pos = 0,0
+ownpal = 1
+supermovetime = 99999
+pausemovetime = 99999
+IgnoreHitPause = 1
+
+[State -2, アーマーヘルパー呼び出し]
+type = Helper
+triggerall=palno=11
+triggerall=!NumHelper(9001)
+trigger1 =!ishelper 
+trigger1 = MoveType = I
+name = "Armor"
+stateno = 9001
+ID = 9001
+size.xscale = 1
+size.yscale = 1
+postype = p1
+pos = 0,0
+ownpal = 1
+supermovetime = 99999
+pausemovetime = 99999
+
+[State -2, アーマー中]
+type = NotHitBy
+trigger1 = !ishelper
+trigger1 = NumHelper(9000)
+value2 = ,AA,AP,AT
+time=2
+[State -2, アーマー中]
+type = NotHitBy
+trigger1 = !ishelper
+trigger1 = NumHelper(9001)
+value2 = ,AA,AP,AT
+time=2
+[State -2, アーマー中に被弾した時の無敵時間延長（２重被弾抑制処置）]
+type = NotHitBy
+trigger1 = NumHelper(9000)
+trigger1 = Helper(9000),GetHitVar(damage)
+value = SCA
+time = Helper(9000),GetHitVar(hitshaketime)+10
+
+[State -2, アーマー受けした時の点滅]
+type = PalFX
+trigger1 = NumHelper(9000)
+trigger1 = Helper(9000),GetHitVar(damage)
+time = 5
+add = 10,10,256
+[State -2, アーマー受けした時の点滅]
+type = PalFX
+trigger1 = NumHelper(9001)
+trigger1 = Helper(9001),GetHitVar(damage)
+time = 5
+add = 256,10,256
+[State -2, アーマー受けした時のライフ減少]
+type = LifeAdd
+trigger1 = NumHelper(9000)
+trigger1 = Helper(9000),GetHitVar(damage)
+value = -0.6*Helper(9000),GetHitVar(damage)
+absolute = 1
+ignorehitpause = 1
+[State -2, アーマー受けした時のライフ減少]
+type = LifeAdd
+triggerall=palno=11
+trigger1 = NumHelper(9001)
+trigger1 = Helper(9001),GetHitVar(damage)
+value = -1
+absolute = 1
+ignorehitpause = 1
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;ダメキャン関連です
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+[State ]
+type    =lifeset
+trigger1=palno=9 
+trigger1=MoveType!=H || MoveReversed
+trigger1=life!=2
+value   = 2
+
+[state -3]
+type = varset
+triggerall = palno >= 11
+Triggerall = !ishelper
+trigger1 = movetype = A
+trigger1 = stateno != [2200,2250]
+trigger1 = stateno != [8000,8010]
+trigger1 = stateno != 1220
+trigger1 = roundstate >1
+var(12) = life
+IgnoreHitPause = 1
+
+[state -3]
+type = null
+triggerall = palno >=11
+Triggerall = !ishelper
+trigger1 = roundstate = 1
+trigger1 = var(12) := lifemax
+IgnoreHitPause = 1
+
+[state -3]
+type = varset
+triggerall = palno >= 9
+Triggerall = !ishelper
+trigger1 = roundstate = 1
+var(14) = lifemax
+IgnoreHitPause = 1
+
+[state -3]
+type = lifeset
+Triggerall = !ishelper
+triggerall = var(12)-life >= 20
+trigger1 = palno >= 11
+trigger1 = (movetype != A) || (stateno = [2200,2250])
+trigger2 = (stateno = [8000,8010]) || (stateno = 1220)
+value = var(12)
+ignorehitpause = 1
+Persistent = 256
+
+[state ]
+type=null
+trigger1 = movetype = H
+trigger1 = var(14)  := life
+IgnoreHitPause = 1
+Persistent = 256
+
+[State ]
+type    =lifeset
+trigger1=palno=10
+trigger1=MoveType!=H || MoveReversed
+trigger1=var(14)!=life
+trigger1=roundstate>1
+value   =var(14)
+
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[State -2,4]
+type = AssertSpecial
+TriggerAll = !IsHelper
+trigger1 = sysvar(4)!=0 || var(54)!=0
+flag = unguardable
+flag2=NoStandGuard	
+flag3=NoCrouchGuard
+
+[State -2,4]
+type = AssertSpecial
+triggerall = !ishelper
+trigger1 = sysvar(4)!=0	|| var(54)!=0
+flag =NoAutoTurn
+flag2=NoAirGuard
+
+[State -2,4]
+type = AssertSpecial
+trigger1 = alive
+flag = Nokosnd
+
+[State -2,4];勝手にガードしない
+type = AssertSpecial
+TriggerAll = !IsHelper
+trigger1   = Palno > 7
+trigger1   = Var(59) >0
+flag=NoStandGuard	
+flag2=NoCrouchGuard
+flag3=NoAirGuard
+
+[State -2,4]
+type = AssertSpecial
+triggerall=!ishelper || ishelper
+trigerall = palno!=12
+trigger1=sysvar(4)!=0 || var(54)!=0 || palno=8
+trigger1=!alive 
+trigger2=P2name = "Training" || P4name = "Training" 
+flag=timerfreeze
+flag2=Noko
+ignorehitpause=1
+
+[state ]
+type = hitadd
+trigger1 = (palno = 8) || (var(54)!=0) || (sysvar(4)!=0)
+value = -999
+
+[State -2, 押し判定]
+type = PlayerPush
+triggerall=sysvar(4)!=0|| var(54)!=0
+trigger1 = 1
+value = 0 ;相手を押さず、すり抜ける事が出来る。
+
+[State -2, エフェクトを消す];パワー溜めステート用
+type = RemoveExplod
+triggerall = NumExplod(130) > 0
+trigger1 = StateNo != 700 ;ステートが７００（パワー溜め）以外の時
+trigger2 = MoveType != I  ;MoveTypeが「I（何もしてない）」以外の時
+ID = 130                  ;消すExplodの特定のＩＤナンバーを指定
+
+[State -2, エフェクトを消す]
+type = RemoveExplod
+triggerall = NumExplod(2220) > 0
+trigger1 =  P2MoveType != A
+trigger2 =  time = 180 
+ID = 2220
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;体力や補正などステータス関連です
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[State -2 ]
+type=poweradd
+TriggerAll = !IsHelper
+trigger1 = var(40)
+value = ifelse(movetype = H,-30,-20)
+
+[State -2, VarSet] 
+Type = VarSet 
+;TriggerAll = NumEnemy > 0 
+Trigger1 = FVar(0) != 1.00 
+Trigger1 = !(P2MoveType = H && (P2StateNo != [150,159])) 
+FV = 0 
+Value = 1.00 
+IgnoreHitPause = 1 
+Persistent = 1
+
+[State -2]
+type = Lifeset
+value = lifemax
+TriggerAll = !IsHelper
+trigger1 = sysvar(4)!=0 || var(54)!=0 || palno=8
+trigger2 = palno=11
+trigger2 = Fvar(7)
+trigger2 = roundstate !=2
+trigger3 = (palno>7) || (var(49)>2)
+trigger3 = movereversed 
+ignorehitpause = 1
+Persistent = 256
+
+[State -2, 0]
+type = Lifeadd
+TriggerAll = !IsHelper
+triggerall =var(51)=1
+triggerall = alive
+triggerall = palno <= 8&&sysvar(4)=0
+trigger1= Life <= var(41) && Life > 0
+trigger1= (GameTime% 20-var(57)*5 )=0 ;何フレーム(時間)ごとに回復するか
+trigger2= Var(56) = 1 
+trigger2= (GameTime% 10 )=0 ;何フレーム(時間)ごとに回復するか
+trigger3= Var(57) = 1
+trigger3= (GameTime% 20 )=0
+value = 1  ;回復量
+
+[State -2, 1]
+type = poweradd
+TriggerAll = !IsHelper
+triggerall = var(52)=1
+triggerall = palno != 8&&sysvar(4)=0
+trigger1= Var(40) =0
+trigger1= Life <= var(41)
+trigger1= (GameTime% 12 )=0 ;何フレーム(時間)ごとに回復するか
+trigger2= Var(56) = 1 
+trigger2= Var(40) < 1
+trigger2= (GameTime% 5 )=0 ;何フレーム(時間)ごとに回復するか
+trigger3= Var(57) = 1
+trigger3= Var(40) < 1
+trigger3= (GameTime% 15 )=0
+value = 20 + Var(56) *30 ;回復量
+ignorehitpause =1
+[State -2, 1]
+type = powerset
+TriggerAll = !IsHelper
+trigger1 = sysvar(4)=1|| var(54)>0
+trigger2 = palno>=9
+value = 5000
+absolute = 1
+ignorehitpause = 1
+Persistent = 1
+
+[State -2, 2]
+Type       = DefenceMulSet
+Trigger1   = Life <= 900 && Life > 600
+value      = ifelse(var(57),0.8,0.9)
+[State -2, 2]
+Type       = DefenceMulSet
+Trigger1   = Life <= 600 && Life > 150
+value      = ifelse(var(57),0.65,0.7)
+[State -2, 2]
+Type       = DefenceMulSet
+trigger1   = !var(57) && var(56)=0
+Trigger1   = Life <= 150 
+value      = 0.6
+[State -2, 2]
+Type       = DefenceMulSet
+triggerall = sysvar(4)=0
+trigger1   = Var(57) = 1
+Trigger1   = Life <= 150
+trigger2   = Var(56) = 1 &&Life>2
+value      = 0.4
+[State -2, 2]
+Type       = DefenceMulSet
+trigger1   = sysvar(4)=1
+trigger2   = Var(56) = 1
+trigger2   = Life <= 2 
+value      = 0
+ignorehitpause = 1
+Persistent = 1
+
+[State -2, 3]
+type = AttackMulSet
+trigger1 = life<= var(41)
+trigger2 = Var(56)
+value = 1.2
+
+[State -2, 3]
+type = AttackMulSet
+triggerall = Life >  var(41)
+triggerall = Var(56) = 0 && palno != 8&&sysvar(4)=0
+trigger1 = P2StateType = A
+trigger1 = P2MoveType = H
+value = ifelse(Var(57)=0,0.5,0.8)
+[State -2, 3]
+type = AttackMulSet
+trigger1 = life> var(41)
+trigger1 = Var(56) = 0 || palno != 8&&sysvar(4)=0
+trigger1 = P2StateType != A
+trigger1 = P2MoveType  != H
+value = 1.0
+
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;12P関連とNOKOです
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[State -2]
+type = assertspecial
+triggerall=ishelper||!ishelper
+flag = noko
+flag2 = intro
+flag3 = roundnotover
+trigger1 = palno = 12
+ignorehitpause = 1
+[State -2]
+type = assertspecial
+triggerall=ishelper||!ishelper
+flag = noko
+flag2 = intro
+flag3 = nomusic
+trigger1 = palno = 12
+ignorehitpause = 1
+[State -2]
+type = ChangeState
+triggerall =!ishelper
+trigger1 = palno=12
+value = 1290
+ignorehitpause = 1
+
+[State -2]
+type = assertspecial
+flag = noko
+triggerall = ishelper || !ishelper
+trigger1 = roundstate != 2 
+trigger2 = palno >= 8
+trigger2 = (var(12)-life >= 20) && Enemy,alive != 0 && Enemy,life != 0
+trigger3 = palno = 11
+trigger3 = fvar(7)!= 0
+trigger3 = NumHelper(9001)
+trigger3 =  Enemy,alive != 0 && Enemy,life != 0
+
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;ステート抜け関連です
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[state ,アドレス取得前の本体ステ抜け]
+type = selfstate
+triggerall=sysvar(4)!=0|| var(54)!=0 || palno = 8
+trigger1 = !ishelper
+trigger1 = const(data.airjuggle) < 262144
+trigger1 = ifelse(palno=8,1,roundstate < 2)
+value = 140140140
+ignorehitpause = 1
+Persistent = 1
+
+[State -2,ステート抜け]
+type = SelfState
+triggerall = !ishelper
+TriggerAll = palno>=9 && var(54)=0 && sysvar(4)=0 
+TriggerAll = alive
+triggerall = random < 50 - var(53) * 2.5
+triggerall = pos Y >= 0
+Trigger1 = MoveReversed
+Trigger2 = movetype = H
+trigger3 = var(55)!=gametime
+value=1000
+ctrl = 1;追加
+IgnoreHitPause = 1
+Persistent = 1
+
+[State -2,ステート抜け]
+type = SelfState
+triggerall = !ishelper
+TriggerAll = sysvar(4)!=0 || palno>=9 || var(54)!=0 
+TriggerAll = alive
+Trigger1 = MoveReversed
+Trigger2 = movetype = H
+trigger3 = var(55)!=gametime
+value=ifelse(pos Y < 0,50,0);地上にいない時、ジャンプ落下ステートへ移行
+ctrl = 1;追加
+IgnoreHitPause = 1
+Persistent = 1
+
+[State ]
+type=selfstate
+triggerall=(palno >= 8) || (var(49)>2) 
+trigger1= hitpausetime>ifelse(((palno=11) || (fvar(7)!=0)),0,10)
+value=685732419
+ignorehitpause=1
+
+[state -2,オニ]
+type = SelfState
+triggerall = Time = 0
+triggerall = !ishelper
+triggerall = ((var(49)>2) || (palno >7) || (sysvar(4) != 0) || (var(54)!= 0))
+trigger1 = ((stateno=[1,9]) || (stateno=[13,19]) || (stateno=[21,39]) ||(stateno=[41,44]) || (stateno=[46,49]) || (stateno=[53,59]))
+trigger2 = ((stateno=[101,104])|| (stateno=[107,109])|| (stateno=[111,114])|| (stateno=[116,117])|| (stateno=[121,128])|| (stateno=[133,139]))
+trigger3 = ((stateno=[141,149])|| (stateno=[156,169])|| (stateno=[171,174])|| (stateno=[176,179])|| (stateno=[183,189])|| (stateno=[192,194]))
+trigger4 = ((stateno=[196,199])|| (stateno=[202,209])|| (stateno=[213,249])|| (stateno=[253,409])|| (stateno=[413,599])|| (stateno=[601,619]))
+trigger5 = ((stateno=[621,630])|| (stateno=[632,635])|| (stateno=[637,699])|| (stateno=[701,799])|| (stateno=[801,809])|| (stateno=[811,899]))
+trigger6 = ((stateno=[952,999])|| (stateno=[1001,1099])|| (stateno=[1111,1114])|| (stateno=[1116,1219])|| (stateno= [1221,1289]) || (stateno=[1291,1999]))
+trigger7 = ((stateno=[901,949])|| (stateno=[2003,2199])|| (stateno=[2201,2219])|| (stateno=[2221,2229])|| (stateno=[2231,2999])  || (stateno=[3001,3009]))
+trigger8 = ((stateno=[3011,5499])|| (stateno=[5501,5899])|| (stateno=[7001,7999])|| (stateno=[8001,8009]) || (stateno=[8011,12999]))
+trigger9 = ((stateno=[13001,21999]) || (stateno=[22001,22004])|| (stateno=[22006,140140139])|| (stateno > 140140140) || (stateno=211) )
+value = ifelse(pos Y < 0,50,0)
+ctrl = 1
+IgnoreHitPause = 1
+
+
+[state ,ステ抜け]
+type = selfstate
+triggerall =anim != 190 
+triggerall =sysvar(4)!=0 || palno = 8 || var(54)!=0
+triggerall = !ishelper
+trigger1 = (anim =2000) || (anim =[118,119]) 
+value=anim
+ctrl=1
+ignorehitpause = 1
+Persistent = 1 
+
+[state ,ステ抜け]
+type = selfstate
+triggerall =anim!= 190
+triggerall=sysvar(4)!=0 || palno = 8 || var(54)>0
+triggerall = !ishelper
+trigger1 = roundstate<4
+trigger1 = anim =0 || anim =13000 
+value=0
+ctrl=1
+ignorehitpause = 1
+Persistent = 1 
+
+[state ,ステ抜け]
+type = selfstate
+triggerall=anim != 190
+triggerall=roundstate<4
+triggerall=sysvar(4)!=0 || palno = 8 || var(54)!=0
+triggerall = !ishelper
+;triggerall = stateno !=[17000,18000]
+trigger1 = anim !=0 && anim !=13000 && anim !=2000 && anim !=[118,119] 
+value=0
+ctrl=1
+ignorehitpause = 1
+Persistent = 1 
+
+
+[state -2];領域確保用ヘルパー
+type=Selfstate
+trigger1=ishelper(10002)
+value=10002
+ignorehitpause=1
+persistent = 256
+[state -2]
+type=Selfstate
+trigger1=ishelper(10001)
+value=10001
+ignorehitpause=1
+persistent = 256
+[state -2]
+type=Selfstate
+trigger1=ishelper(10000)
+value=10000
+ignorehitpause=1
+persistent = 256
+[state -2]
+type=Selfstate
+trigger1=ishelper(40000)
+value=40000
+ignorehitpause=1
+persistent = 256
+[state -2]
+type=Selfstate
+trigger1=ishelper(50000)
+value=50000
+ignorehitpause=1
+persistent = 256
+[state -2]
+type=Selfstate
+trigger1=ishelper(60000)
+value=60000
+ignorehitpause=1
+persistent = 256
+[state -2]
+type=Selfstate
+triggerall = ishelper(8051)
+TriggerAll = root,alive
+Trigger1 = MoveReversed
+Trigger2 = movetype = H
+trigger3 = var(55) != gametime
+value=8051
+ignorehitpause=1
+Persistent = 1
+[state -2]
+type=Selfstate
+triggerall = ishelper(8050)
+TriggerAll = root,alive
+Trigger1 = MoveReversed
+Trigger2 = movetype = H
+trigger3 = var(55) != gametime
+value=8050
+ignorehitpause=1
+Persistent = 1
+[state -2]
+type=Selfstate
+triggerall = ((parent,palno >8) ||(parent,var(49)>2))
+triggerall = ishelper(3330)
+TriggerAll = root,alive
+Trigger1 = MoveReversed
+Trigger2 = movetype = H
+trigger3 = var(55) != gametime
+trigger4 = anim != 6000
+trigger5 = stateno != [3330,3340]
+value=3340
+ignorehitpause=1
+Persistent = 1
+[state -2]
+type=Selfstate
+triggerall = ishelper(2255)
+TriggerAll = root,alive
+Trigger1 = MoveReversed
+Trigger2 = movetype = H
+trigger3 = var(55) != gametime
+trigger4 = anim != 10001
+trigger5 = stateno != 2255
+value=2255
+ignorehitpause=1
+Persistent = 1
+[state -2]
+type=Selfstate
+trigger1=ishelper(9000)
+value=9000
+ignorehitpause=1
+persistent = 256
+[state -2]
+type=Selfstate
+trigger1=ishelper(6000)
+value=6000
+ignorehitpause=1
+persistent = 256
+[state -2]
+type=Selfstate
+trigger1=ishelper(154)
+value=154
+ignorehitpause=1
+persistent = 256
+[state ,被弾ヘルパーステ抜け]
+type = selfstate
+trigger1 = ishelper(233233233)
+value = 233233233
+ignorehitpause = 1
+persistent = 256
+
+[state ]
+type = selfstate
+trigger1 = ishelper(100000)
+value = 100000
+ignorehitpause = 1
+persistent = 256
+
+[state ]
+type = selfstate
+trigger1 = ishelper(200000)
+value = 200000
+ignorehitpause = 1
+persistent = 256
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+

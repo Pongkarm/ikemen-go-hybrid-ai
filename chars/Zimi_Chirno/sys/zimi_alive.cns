@@ -1,0 +1,172 @@
+;===================================================
+;
+;	親捏造ヘルパーステート
+;
+;===================================================
+
+[statedef 100000]
+anim = 100000
+movetype = A
+;
+;ステコンオバフロを使ってparent先頭アドレスを書き換えるのでまずはhitpausetimeを発生させます。
+[state ]
+type = hitdef
+trigger1 = !hitpausetime
+attr = ,NA
+affectteam = F
+sparkxy   = 9999999999,999999999
+pausetime = 9999999999,0
+
+
+;
+;親捏造を行ったら再度処理が行われないようにします。
+[state ]
+type = explod
+trigger1 = !numexplod(100001)
+trigger1 = prevstateno = 100001
+ID = 100001
+anim = anim
+removetime = -1
+ignorehitpause = 1
+[state ]
+type = explod
+trigger1 = !numexplod(100002)
+trigger1 = prevstateno = 100002
+ID = 100002
+anim = anim
+removetime = -1
+ignorehitpause = 1
+
+
+;【親捏造】
+;親捏造ヘルパーのparentは本体です。仮に親捏造ヘルパーのparent先頭アドレスが0x08001000であったとすると、本体のaliveは
+;先頭アドレス+0xE24の位置、すなわち0x08001E24にあります。今回はステコンオバフロでparent先頭アドレスを0x100だけ減らしてやります。
+;これにより親捏造ヘルパーの先頭アドレスは0x08000F00となります。
+;この状態で本体のaliveを参照しようとすると、先頭アドレスから+0xF24の位置にある数値を参照しなければいけません。+0xF24はvar(57)で
+;参照できるので、parent,var(57)で本体のaliveを参照できます。
+
+[state ,parent参照先弄り]
+type = changestate
+trigger1 = !numexplod(100001)
+trigger1 = hitpausetime
+value = 100001
+ignorehitpause = 1
+persistent = 256
+
+;var(57)でaliveを参照できるということは、var(57)をparentvarsetすることで本体のaliveを書き換えることができます。
+;しかし、parentvarsetするには実際のparent,IDと影のIDを一致させる必要があります。
+;親捏造でparent参照する先がズレているので、捏造ヘルパーのparent先頭アドレス0x08000F00から0x261Cだけ後ろの0800351Cが影のIDを保存している場所です。
+;ここは本体の先頭アドレスから+0x251C後ろの領域ですが、この近辺はずっと0が続いているので影のIDは0にします。
+;
+[state ,parent,IDリセット]
+type = changestate
+trigger1 = !numexplod(100002)
+trigger1 = hitpausetime
+trigger1 = var(0) := 0         || 1
+trigger1 = var(0) := var(0) +1 || 1
+value = 100002
+ignorehitpause = 1
+persistent = 256
+
+;親捏造で本体のaliveをroot,var(57)で参照、影のID調整が完了したのでparentvarsetでaliveを操作できるようになりました。
+;では実際にやってみましょう。
+;
+;aliveの近辺の数値もついでに参照、書き換えることができます。同様に色々と試してみましょう。
+;一例としてvar(54)でhitpausetime、var(51)でctrl、var(47)でtimeを参照できます。
+;
+;ちなみに、敵の本体が出したヘルパーを奪って[statedef 100000]を読み込ませたらいわゆる親捏造直死になります。
+
+
+[state ,alive操作]
+type = parentvarset
+triggerall = ishelper(100000)
+triggerall = numexplod(100001)
+triggerall = numexplod(100002)
+trigger1 = root,alive=0
+trigger2 = 1;root,stateno=195
+var(57) = 1
+ignorehitpause = 1
+
+
+[state ]
+type = displaytoclipboard
+trigger1 = ishelper(100000)
+text = "root,alive:%d  parent,var(57):%d "
+params = root,alive ,parent,var(57)
+ignorehitpause = 1
+
+;===================================================
+;
+;	被弾ヘルパーステート
+;
+;===================================================
+[statedef 200000]
+anim = 200000
+movetype = I
+
+[state ]
+type = null
+trigger1 = 1
+
+;===========================================================================
+; 常時監視ステート（－２）
+;[statedef -2]
+;===========================================================================
+
+;-----------------------------------
+;[state ]
+;type = helper
+;trigger1 = !ishelper
+;trigger1 = !numhelper(100000)
+;ID = 100000
+;name = "netsuzou"
+;helpertype = player
+;ignorehitpause = 1
+
+;[state ]
+;type = helper
+;trigger1 = !ishelper
+;trigger1 = !numhelper(200000)
+;ID = 200000
+;name = "hidan"
+;helpertype = player
+;ignorehitpause = 1
+;
+;[state ]
+;type = assertspecial
+;trigger1 = 1
+;flag  = noko
+;flag2 = timerfreeze
+;ignorehitpause = 1
+;
+;[state ]
+;type =null; nothitby
+;trigger1 = !ishelper
+;value = SCA
+;ignorehitpause = 1
+;
+;[state ]
+;type = selfstate
+;trigger1 = ishelper(100000)
+;value = 100000
+;ignorehitpause = 1
+;
+;
+;[state ]
+;type = selfstate
+;trigger1 = ishelper(200000)
+;value = 200000
+;ignorehitpause = 1
+
+
+;[state ]
+;type = displaytoclipboard
+;trigger1 = !ISHELPER
+;text = "alive:%d"
+;params = alive
+;ignorehitpause = 1
+
+
+
+
+

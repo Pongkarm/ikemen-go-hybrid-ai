@@ -1,0 +1,2 @@
+# External Python dependencies (all other modules use Python 3.10+ Standard Library on macOS)
+pynput>=1.7.6

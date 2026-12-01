@@ -1,0 +1,1978 @@
+# ___________________________________
+#| Nakoruru by Phantom.of.the.Server |
+# ¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯
+#==============================================================================================
+#=======================================< COMMAND FILE >=======================================
+#==============================================================================================
+
+#============================================================
+# State -1
+#============================================================
+
+[StateDef -1]
+
+# Guard Cancel
+if !AIlevel
+&& command = "counter_F"
+&& ((command = "counter_a" + command = "counter_b" + command = "counter_c") >= 2 || (command = "counter_x" + command = "counter_y" + command = "counter_z") >= 2)
+&& roundState = 2
+&& stateType != A
+&& (power >= 1000 && !map(customcombo)) {
+	if stateno = [150, 153]
+	&& getHitVar(ctrltime) > 5 {
+		changeState{value: 750}
+	}
+}
+
+# Forward Roll
+if !AIlevel
+&& map(cmd_ax)
+&& roundState = 2
+&& stateType != A {
+	if (ifelse(map(cmd_reverse), command = "/$B", command = "/$F")
+	&& (ctrl || stateno = [100, 101]))
+	|| (map(customcombo) && map(normalcancel)) {
+		changeState{value: 710}
+	}
+}
+
+# Back Roll
+if !AIlevel
+&& map(cmd_ax)
+&& roundState = 2
+&& stateType != A {
+	if ifelse(map(cmd_reverse), command = "/$F", command = "/$B")
+	&& (ctrl || stateno = [100, 101]) {
+		changeState{value: 715}
+	}
+}
+
+# Dodge
+if !AIlevel
+&& map(cmd_ax)
+&& roundState = 2
+&& stateType != A {
+	if ctrl || stateno = [100, 101] {
+		changeState{value: 700}
+	}
+}
+
+# Zetsumei Ougi
+if !AIlevel
+&& map(cmd_624624kk)
+&& roundState = 2
+&& stateType != A
+&& (power >= 3000 && map(customcombo) <= 60) {
+	if (ctrl || stateno = 40 || stateno = 52 || stateno = [100, 101])
+	|| ((map(supercancel) || (map(hypercancel) && stateno != 4100))) {
+		changeState{value: 4100}
+	}
+}
+
+# Shirikoro Kamui Nomi
+if !AIlevel
+&& map(cmd_222kk)
+&& roundState = 2
+&& stateType != A
+&& (power >= 3000 && map(customcombo) <= 60 && life < lifeMax) {
+	if (ctrl || stateno = 40 || stateno = 52 || stateno = [100, 101])
+	|| ((map(supercancel) || (map(hypercancel) && stateno != 3200))) {
+		changeState{value: 3200}
+	}
+}
+
+# Irusuka Yatoro Lise
+if !AIlevel
+&& map(cmd_214214pp)
+&& roundState = 2
+&& stateType != A
+&& (power >= 2000 && map(customcombo) <= 60)
+&& numHelper(10000)
+&& (helper(10000), stateno = 10000 && helper(10000), pos y <= -120) {
+	if (ctrl || stateno = 40 || stateno = 52 || stateno = [100, 101])
+	|| ((map(supercancel) || (map(hypercancel) && stateno != 3300))) {
+		changeState{value: 3300}
+	}
+}
+
+# Elerush Kamui Rimse - Flying
+if !AIlevel
+&& map(cmd_236236k)
+&& roundState = 2
+&& (power >= 2000 && map(customcombo) <= 60) {
+	if stateno = 1510
+	|| (map(customcombo)
+	&& (stateno = [670, 685] && moveContact))
+	|| ((stateno = 670 && (animElemTime(4) < 0 || (animElemTime(6) < 0 && moveContact = 1))))
+	|| ((stateno = 675 && (animElemTime(4) < 0 || (animElemTime(6) < 0 && moveContact = 1))))
+	|| ((stateno = 680 && (animElemTime(3) < 0 || (animElemTime(4) < 0 && moveContact = 1))))
+	|| ((stateno = 685 && (animElemTime(3) < 0 || (animElemTime(4) < 0 && moveContact = 1)))) {
+		changeState{value: 3001}
+	}
+}
+
+# Elerush Kamui Rimse
+if !AIlevel
+&& map(cmd_236236kk)
+&& roundState = 2
+&& stateType != A
+&& (power >= 2000 && map(customcombo) <= 60)
+&& numHelper(10000)
+&& (helper(10000), stateno = 10000 && helper(10000), pos y <= -120) {
+	if (ctrl || stateno = 40 || stateno = 52 || stateno = [100, 101])
+	|| ((map(supercancel) || (map(hypercancel) && stateno != 3020))) {
+		changeState{value: 3000}
+	}
+}
+
+# Ganso Lela Mutsube
+if !AIlevel
+&& map(cmd_236236p)
+&& roundState = 2
+&& stateType != A
+&& (power >= 1000 && map(customcombo) <= 60) {
+	if (ctrl || stateno = 40 || stateno = 52 || stateno = [100, 101])
+	|| ((map(supercancel) || (map(hypercancel) && stateno != 3400))) {
+		changeState{value: 3400}
+	}
+}
+
+# Apefuchi Kamui Rimse
+if !AIlevel
+&& map(cmd_236236k)
+&& roundState = 2
+&& stateType != A
+&& (power >= 1000 && map(customcombo) <= 60) {
+	if (ctrl || stateno = 40 || stateno = 52 || stateno = [100, 101])
+	|| ((map(supercancel) || (map(hypercancel) && stateno != 3500))) {
+		changeState{value: 3500}
+	}
+}
+
+# Shichikapu Kamui Irushika
+if !AIlevel
+&& map(cmd_214214p)
+&& roundState = 2
+&& stateType != A
+&& (power >= 1000 && map(customcombo) <= 60)
+&& numHelper(10000)
+&& (helper(10000), stateno = 10000 && helper(10000), pos y <= -120) {
+	if (ctrl || stateno = 40 || stateno = 52 || stateno = [100, 101])
+	|| ((map(supercancel) || (map(hypercancel) && stateno != 3100))) {
+		changeState{value: 3100}
+	}
+}
+
+# EX Kamui Mutsube
+if !AIlevel
+&& map(cmd_root236pp)
+&& roundState = 2
+&& (power >= 500 && map(customcombo) <= 60) {
+	if stateno = 1510
+	|| (map(customcombo)
+	&& (stateno = [670, 685] && moveContact))
+	|| ((stateno = 670 && (animElemTime(4) < 0 || (animElemTime(6) < 0 && moveContact = 1))))
+	|| ((stateno = 675 && (animElemTime(4) < 0 || (animElemTime(6) < 0 && moveContact = 1))))
+	|| ((stateno = 680 && (animElemTime(3) < 0 || (animElemTime(4) < 0 && moveContact = 1))))
+	|| ((stateno = 685 && (animElemTime(3) < 0 || (animElemTime(4) < 0 && moveContact = 1)))) {
+		changeState{value: 1560}
+	}
+}
+
+# EX Kamui Rimse
+if !AIlevel
+&& map(cmd_421pp)
+&& roundState = 2
+&& stateType != A
+&& (power >= 500 && map(customcombo) <= 60) {
+	if (ctrl || stateno = 40 || stateno = 52 || stateno = [100, 101])
+	|| map(specialcancel) {
+		changeState{value: 1220}
+	}
+}
+
+# EX Amube Yatoro
+if !AIlevel
+&& map(cmd_63214pp)
+&& roundState = 2
+&& stateType != A
+&& (power >= 500 && map(customcombo) <= 60)
+&& numHelper(10000)
+&& (helper(10000), stateno = 10000 && helper(10000), pos y <= -120) {
+	if (ctrl || stateno = 40 || stateno = 52 || stateno = [100, 101])
+	|| map(specialcancel) {
+		changeState{value: 1350}
+	}
+}
+
+# EX Annu Mutsube
+if !AIlevel
+&& map(cmd_412pp)
+&& roundState = 2
+&& stateType != A
+&& (power >= 500 && map(customcombo) <= 60) {
+	if (ctrl || stateno = 40 || stateno = 52 || stateno = [100, 101])
+	|| map(specialcancel) {
+		changeState{value: 1020}
+	}
+}
+
+# EX Lela Mutsube
+if !AIlevel
+&& map(cmd_236pp)
+&& roundState = 2
+&& stateType != A
+&& (power >= 500 && map(customcombo) <= 60) {
+	if (ctrl || stateno = 40 || stateno = 52 || stateno = [100, 101])
+	|| map(specialcancel) {
+		changeState{value: 1120}
+	}
+}
+
+# Kamui Mutsube
+if !AIlevel
+&& map(cmd_root236p)
+&& roundState = 2 {
+	if stateno = 1510
+	|| (map(customcombo)
+	&& (stateno = [670, 685] && moveContact))
+	|| ((stateno = 670 && (animElemTime(4) < 0 || (animElemTime(6) < 0 && moveContact = 1))))
+	|| ((stateno = 675 && (animElemTime(4) < 0 || (animElemTime(6) < 0 && moveContact = 1))))
+	|| ((stateno = 680 && (animElemTime(3) < 0 || (animElemTime(4) < 0 && moveContact = 1))))
+	|| ((stateno = 685 && (animElemTime(3) < 0 || (animElemTime(4) < 0 && moveContact = 1)))) {
+		changeState{value: 1550}
+	}
+}
+
+# Shichikapu Ai
+if !AIlevel
+&& map(cmd_root214p)
+&& roundState = 2 {
+	if stateno = 1510
+	|| (map(customcombo)
+	&& (stateno = [670, 685] && moveContact))
+	|| ((stateno = 670 && (animElemTime(4) < 0 || (animElemTime(6) < 0 && moveContact = 1))))
+	|| ((stateno = 675 && (animElemTime(4) < 0 || (animElemTime(6) < 0 && moveContact = 1))))
+	|| ((stateno = 680 && (animElemTime(3) < 0 || (animElemTime(4) < 0 && moveContact = 1))))
+	|| ((stateno = 685 && (animElemTime(3) < 0 || (animElemTime(4) < 0 && moveContact = 1)))) {
+		changeState{value: 1530}
+	}
+}
+
+# Kamui Rimse
+if !AIlevel
+&& map(cmd_421p)
+&& roundState = 2
+&& stateType != A {
+	if (ctrl || stateno = 40 || stateno = 52 || stateno = [100, 101])
+	|| map(specialcancel) {
+		changeState{value: 1200}
+	}
+}
+
+# Amube Yatoro
+if !AIlevel
+&& map(cmd_63214p)
+&& roundState = 2
+&& stateType != A
+&& numHelper(10000)
+&& (helper(10000), stateno = 10000 && helper(10000), pos y <= -120) {
+	if (ctrl || stateno = 40 || stateno = 52 || stateno = [100, 101])
+	|| map(specialcancel) {
+		changeState{value: 1300}
+	}
+}
+
+# Annu Mutsube
+if !AIlevel
+&& map(cmd_412p)
+&& roundState = 2
+&& stateType != A {
+	if (ctrl || stateno = 40 || stateno = 52 || stateno = [100, 101])
+	|| map(specialcancel) {
+		changeState{value: 1000}
+	}
+}
+
+# Lela Mutsube
+if !AIlevel
+&& map(cmd_236p)
+&& roundState = 2
+&& stateType != A {
+	if (ctrl || stateno = 40 || stateno = 52 || stateno = [100, 101])
+	|| map(specialcancel) {
+		changeState{value: 1100}
+	}
+}
+
+# Mamahaha Ni Tsukamaru
+if !AIlevel
+&& map(cmd_214k)
+&& roundState = 2
+&& stateType != A
+&& numHelper(10000)
+&& helper(10000), stateno = 10000
+&& helper(10000), pos y <= -120 {
+	if (ctrl || stateno = 40 || stateno = 52 || stateno = [100, 101])
+	|| map(specialcancel) {
+		changeState{value: 1500}
+	}
+}
+
+# Air Throw
+if !AIlevel
+&& (command = "holdfwd" || command = "holdback")
+&& (map(cmd_pp) || map(cmd_kk))
+&& roundState = 2
+&& stateType = A {
+	if ctrl {
+		changeState{value: 850}
+	}
+}
+
+# Throw
+if !AIlevel
+&& (command = "holdfwd" || command = "holdback")
+&& (map(cmd_pp) || map(cmd_kk))
+&& (roundState = 2 && stateType = S) {
+	if ctrl {
+		changeState{value: 800}
+	}
+}
+
+# Custom Combo
+if !AIlevel
+&& map(cmd_cz)
+&& roundState = 2
+&& power >= 2000
+&& !map(customcombo) {
+	if ctrl || stateno = [100, 101] {
+		changeState{value: ifelse(stateType = A, 905, 900)}
+	}
+}
+
+# Power Charge
+if !AIlevel
+&& (command = "/b" && command = "/y")
+&& roundState = 2
+&& stateType != A
+&& (power < const(data.power) && power < powerMax)
+&& !map(customcombo) {
+	if ctrl || stateno = [100, 101] {
+		changeState{value: 730}
+	}
+}
+
+# MHK
+if !AIlevel
+&& map(cmd_c)
+&& var(46) > 0 {
+	if stateno = 1510
+	|| (map(customcombo)
+	&& (stateno = [670, 685] && moveContact)) {
+		changeState{value: 1590}
+	}
+}
+
+# MHP
+if !AIlevel
+&& map(cmd_z)
+&& var(46) > 0 {
+	if stateno = 1510
+	|| (map(customcombo)
+	&& (stateno = [670, 685] && moveContact)) {
+		changeState{value: 660}
+	}
+}
+
+# MMK
+if !AIlevel
+&& map(cmd_b)
+&& var(46) > 0 {
+	if stateno = 1510
+	|| (map(customcombo)
+	&& (stateno = [670, 685] && moveContact)) {
+		changeState{value: 685}
+	}
+}
+
+# MMP
+if !AIlevel
+&& map(cmd_y)
+&& var(46) > 0 {
+	if stateno = 1510
+	|| (map(customcombo)
+	&& (stateno = [670, 685] && moveContact)) {
+		changeState{value: 675}
+	}
+}
+
+# MLK
+if !AIlevel
+&& map(cmd_a)
+&& var(46) > 0 {
+	if stateno = 1510
+	|| (map(customcombo)
+	&& (stateno = [670, 685] && moveContact)) {
+		changeState{value: 680}
+	}
+}
+
+# MLP
+if !AIlevel
+&& map(cmd_x)
+&& var(46) > 0 {
+	if stateno = 1510
+	|| (map(customcombo)
+	&& (stateno = [670, 685] && moveContact)) {
+		changeState{value: 670}
+	}
+}
+
+# Chitenzan
+if !AIlevel
+&& map(cmd_z)
+&& (command = "holddown" && command = "holdfwd")
+&& stateType != A {
+	if (ctrl || stateno = [100, 101])
+	|| map(normalcancel) {
+		changeState{value: 425}
+	}
+}
+
+# CHK
+if !AIlevel
+&& map(cmd_c)
+&& (stateType != A && command = "holddown") {
+	if (ctrl || stateno = [100, 101])
+	|| map(normalcancel) {
+		changeState{value: 450}
+	}
+}
+
+# CHP
+if !AIlevel
+&& map(cmd_z)
+&& (stateType != A && command = "holddown") {
+	if (ctrl || stateno = [100, 101])
+	|| map(normalcancel) {
+		changeState{value: 420}
+	}
+}
+
+# SHK
+if !AIlevel
+&& map(cmd_c)
+&& (stateType != A && command != "holddown") {
+	if (ctrl || stateno = [100, 101])
+	|| map(normalcancel) {
+		changeState{value: ifelse(abs(map(truebodydistx)) <= (const(size.xscale) * 40), 251, 250)}
+	}
+}
+
+# SHP
+if !AIlevel
+&& map(cmd_z)
+&& (stateType != A && command != "holddown") {
+	if (ctrl || stateno = [100, 101])
+	|| map(normalcancel) {
+		changeState{value: ifelse(abs(map(truebodydistx)) <= (const(size.xscale) * 40), 221, 220)}
+	}
+}
+
+# CMK
+if !AIlevel
+&& map(cmd_b)
+&& (stateType != A && command = "holddown") {
+	if (ctrl || stateno = [100, 101])
+	|| map(normalcancel) {
+		changeState{value: 440}
+	}
+}
+
+# CMP
+if !AIlevel
+&& map(cmd_y)
+&& (stateType != A && command = "holddown") {
+	if (ctrl || stateno = [100, 101])
+	|| map(normalcancel) {
+		changeState{value: 410}
+	}
+}
+
+# SMK
+if !AIlevel
+&& map(cmd_b)
+&& (stateType != A && command != "holddown") {
+	if (ctrl || stateno = [100, 101])
+	|| map(normalcancel) {
+		changeState{value: ifelse(abs(map(truebodydistx)) <= (const(size.xscale) * 30), 241, 240)}
+	}
+}
+
+# SMP
+if !AIlevel
+&& map(cmd_y)
+&& (stateType != A && command != "holddown") {
+	if (ctrl || stateno = [100, 101])
+	|| map(normalcancel) {
+		changeState{value: ifelse(abs(map(truebodydistx)) <= (const(size.xscale) * 30), 211, 210)}
+	}
+}
+
+# CLK
+if !AIlevel
+&& map(cmd_a)
+&& (stateType != A && command = "holddown") {
+	if (ctrl || stateno = [100, 101])
+	|| ((stateno = 200 || stateno = 201 || stateno = 400 || stateno = 430) && time >= 5)
+	|| map(normalcancel) {
+		changeState{value: 430}
+	}
+}
+
+# CLP
+if !AIlevel
+&& map(cmd_x)
+&& (stateType != A && command = "holddown") {
+	if (ctrl || stateno = [100, 101])
+	|| ((stateno = 200 || stateno = 201 || stateno = 400 || stateno = 430) && time >= 5)
+	|| map(normalcancel) {
+		changeState{value: 400}
+	}
+}
+
+# SLK
+if !AIlevel
+&& map(cmd_a)
+&& (stateType != A && command != "holddown") {
+	if (ctrl || stateno = [100, 101])
+	|| ((stateno = 200 || stateno = 201 || stateno = 400 || stateno = 430) && time >= 5)
+	|| map(normalcancel) {
+		changeState{value: 230}
+	}
+}
+
+# SLP
+if !AIlevel
+&& map(cmd_x)
+&& (stateType != A && command != "holddown") {
+	if (ctrl || stateno = [100, 101])
+	|| ((stateno = 200 || stateno = 201 || stateno = 400 || stateno = 430) && time >= 5)
+	|| map(normalcancel) {
+		changeState{value: ifelse(abs(map(truebodydistx)) <= (const(size.xscale) * 40), 201, 200)}
+	}
+}
+
+# Kamui Fumu Kesupu
+if !AIlevel
+&& map(cmd_c)
+&& command = "holddown"
+&& stateType = A {
+	if ctrl
+	|| map(normalcancel) {
+		changeState{value: 655}
+	}
+}
+
+# AHK
+if !AIlevel
+&& map(cmd_c)
+&& stateType = A {
+	if ctrl
+	|| map(normalcancel) {
+		changeState{value: 650}
+	}
+}
+
+# AHP
+if !AIlevel
+&& map(cmd_z)
+&& stateType = A {
+	if ctrl
+	|| map(normalcancel) {
+		changeState{value: 620}
+	}
+}
+
+# AMK
+if !AIlevel
+&& map(cmd_b)
+&& stateType = A {
+	if ctrl
+	|| map(normalcancel) {
+		changeState{value: 640}
+	}
+}
+
+# AMP
+if !AIlevel
+&& map(cmd_y)
+&& stateType = A {
+	if ctrl
+	|| map(normalcancel) {
+		changeState{value: 610}
+	}
+}
+
+# ALK
+if !AIlevel
+&& map(cmd_a)
+&& stateType = A {
+	if ctrl
+	|| map(normalcancel) {
+		changeState{value: 630}
+	}
+}
+
+# ALP
+if !AIlevel
+&& map(cmd_x)
+&& stateType = A {
+	if ctrl
+	|| map(normalcancel) {
+		changeState{value: 600}
+	}
+}
+
+# Jiketsu
+if !AIlevel
+&& map(cmd_4632s)
+&& stateType != A {
+	if ctrl || stateno = [100, 101] {
+		changeState{value: 4000}
+	}
+}
+
+# SD Taunt
+if !AIlevel
+&& map(cmd_22s)
+&& stateType != A {
+	if (ctrl || stateno = [100, 101])
+	|| map(specialcancel) {
+		changeState{value: 197}
+	}
+}
+
+# Wall Jump
+if !AIlevel
+&& command = "holdup"
+&& roundState = 2
+&& stateType = A
+&& (ctrl && vel x && pos y <= -32) {
+	if (backedgedist <= 1
+	&& command = "holdfwd")
+	|| (frontedgedist <= 0
+	&& command = "holdback") {
+		changeState{value: 60}
+	}
+}
+
+# Forward Dash
+if !AIlevel
+&& map(cmd_66)
+&& (roundState = 2 && stateType = S) {
+	if ctrl {
+		changeState{value: 102}
+	}
+}
+
+# Back Dash
+if !AIlevel
+&& map(cmd_44)
+&& (roundState = 2 && stateType = S) {
+	if ctrl {
+		changeState{value: 105}
+	}
+}
+
+# Taunt
+if !AIlevel
+&& map(cmd_s)
+&& stateType != A {
+	if (ctrl || stateno = 40 || stateno = 52 || stateno = [100, 101])
+	|| map(specialcancel) {
+		changeState{value: 195 + (command = "holdfwd")}
+	}
+}
+
+# AI Combo Window - Reset
+ignoreHitPause {
+	mapSet{map: "ai_combowindow"; value: 0}
+}
+
+# AI Combo Window - Ground
+ignoreHitPause if AIlevel
+&& numEnemy
+&& p2moveType = H
+&& (p2stateType = S || p2stateType = C)
+&& (p2, getHitVar(hitshaketime) > 0 || p2, getHitVar(hittime) > 0) {
+	mapSet{map: "ai_combowindow"; value: p2, getHitVar(hitshaketime) + p2, getHitVar(hittime) + 1}
+}
+
+# AI Combo Window - Air
+ignoreHitPause if AIlevel
+&& numEnemy
+&& p2, hitshakeover = 1
+&& p2moveType = H
+&& p2stateType = A
+&& p2stateno != [5200, 5219]
+&& p2, hitfall
+&& p2, dizzy = 0 {
+	mapSet{
+		map: "ai_combowindow";
+		value: (-(p2, vel y) + (((p2, vel y) ** 2 - 2 * 0.4850 * (p2, pos y)) ** 0.5)) / 0.4850;
+	}
+}
+
+# AI Combo Window - Air
+ignoreHitPause if AIlevel
+&& numEnemy
+&& p2, hitshakeover = 0
+&& p2moveType = H
+&& p2stateType = A
+&& p2, hitfall
+&& p2, dizzy = 0
+&& p2, getHitVar(yaccel) != 0 {
+	mapSet{
+		map: "ai_combowindow";
+		value: (p2, getHitVar(hitshaketime)) + ((-(p2, getHitVar(yvel)) ** 2 + (((p2, getHitVar(yvel)) - 2 * (p2, getHitVar(yaccel)) * (p2, pos y)) ** 0.5)) / (p2, getHitVar(yaccel)));
+	}
+}
+
+# AI Combo Window - Down
+ignoreHitPause if AIlevel
+&& numEnemy
+&& p2moveType = H
+&& p2stateType = L
+&& p2stateno != 5120
+&& p2, time < 30 {
+	mapSet{map: "ai_combowindow"; value: 60}
+}
+
+# AI Combo Window - Dizzy
+ignoreHitPause if AIlevel
+&& numEnemy {
+	if p2, anim = 5300
+	|| p2stateno = p2, const(statedizzy)
+	|| (p2stateno = p2, const(stateguardbreakhit) || p2stateno = p2, const(stateguardbreakrecover)) {
+		mapSet{map: "ai_combowindow"; value: 60}
+	}
+}
+
+# AI Combo Window - Dizzy
+ignoreHitPause if AIlevel
+&& numEnemy
+&& (p2, dizzy || p2, dizzypoints <= 0)
+&& p2stateno != p2, const(statedizzy) {
+	mapSet{map: "ai_combowindow"; value: -1}
+}
+
+# AI Punish Window
+ignoreHitPause if AIlevel && numEnemy {
+	map(ai_p2vely) := p2, vel y;
+	map(ai_p2accely) := p2, vel y - map(ai_p2vely);
+
+	if p2, ctrl || p2moveType = H {
+		map(ai_punishwindow) := 0;
+	} else if p2, vel y = 0 {
+		map(ai_punishwindow) := -(p2, animTime);
+	} else if p2, vel y != 0 && map(ai_p2accely) != 0 {
+		map(ai_punishwindow) := (-(p2, vel y) + (((p2, vel y) ** 2 - 2 * map(ai_p2accely) * (p2, pos y)) ** 0.5)) / map(ai_p2accely);
+	}
+}
+
+# AI Attack Window
+ignoreHitPause if AIlevel {
+	mapSet{
+		map: "ai_attackwindow";
+		value: floor(max(map(ai_combowindow), map(ai_punishwindow)) + ((random % 9) / AIlevelF));
+	}
+}
+
+# Ground Fall Recovery
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& (roundState = 2 && alive) {
+	if stateno = 5050
+	&& getHitVar(fall.recover)
+	&& vel y > 0
+	&& pos y >= const(movement.air.gethit.groundrecover.ground.threshold)
+	&& random < 200 {
+		changeState{value: 5200}
+	}
+}
+
+# Air Fall Recovery
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& (roundState = 2 && alive) {
+	if stateno = 5050
+	&& canrecover
+	&& vel y > const(movement.air.gethit.airrecover.threshold)
+	&& random < 100 {
+		changeState{value: 5210}
+	}
+}
+
+# Jump
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& roundState = 2
+&& stateType != A {
+	if (ctrl || stateno = [100, 101])
+	&& p2moveType = A
+	&& (p2, hitdefattr = SC, AT || (p2stateno = map(ai_p2throw) && p2stateType != A)) {
+		changeState{value: 40}
+	}
+}
+
+# Forward Roll
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& roundState = 2
+&& stateType != A
+&& (map(customcombo) <= 270 && !map(parry_nowalk)) {
+	if (ctrl || stateno = [100, 101])
+	&& p2moveType = A
+	&& (p2, vel y <= 0 && p2BodyDist x = [-5, 47])
+	&& p2, stagefrontedgedist < p2, stagebackedgedist
+	&& (!(p2, hitdefattr = SC, AT || p2stateno = map(ai_p2throw)))
+	&& random < 50 {
+		changeState{value: 710}
+	}
+}
+
+# Dodge
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& roundState = 2
+&& stateType != A
+&& (map(customcombo) <= 270 && !map(parry_nowalk)) {
+	if (ctrl || stateno = [100, 101])
+	&& p2moveType = A
+	&& (p2, vel y <= 0 && (p2BodyDist x = [30, 70]))
+	&& (!(p2, hitdefattr = SC, AT || p2stateno = map(ai_p2throw)))
+	&& random < 50 {
+		changeState{value: 700}
+	}
+}
+
+# Back Dash
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& (roundState = 2 && stateType = S)
+&& (ctrl && (stateno != [100, 106]))
+&& (map(customcombo) <= 270 && !map(parry_nowalk))
+&& backedgedist >= 80 {
+	if ((p2moveType = A && (p2BodyDist x = [80, 120]) && (p2, vel x = [-12, 2]))
+	&& random < ifelse((p2, hitdefattr = SC, AT), 150, 50))
+	|| ((p2stateno = 5120 && p2, animTime = -8)
+	&& ((p2BodyDist x = [40, 80]) && backedgedist >= 80)
+	&& random < 500) {
+		changeState{value: 105}
+	}
+}
+
+# Roll Fireballs
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& roundState = 2
+&& stateType != A {
+	if (ctrl || stateno = [100, 101])
+	&& inguarddist
+	&& numEnemy = 1
+	&& (map(ai_p2cannotmove) || p2BodyDist x >= 150)
+	&& map(ai_p2fireball_eta) = [1, 16]
+	&& !(p2, hitdefattr = SCA, AT)
+	&& random < 100 {
+		changeState{value: ifelse(random < 500 && map(ai_punishwindow) >= 20, 710, 700)}
+	}
+}
+
+# Guard
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& roundState = 2
+&& inguarddist {
+	if ctrl
+	&& stateno != [120, 155]
+	&& (stateType != A || p2stateType = A || p2moveType != A)
+	&& (p2, hitdefattr != SCA, AT && p2stateno != map(ai_p2throw))
+	&& (life > 10 || p2stateno = [200, 799])
+	&& (p2, time < 90 || random < 30)
+	&& (isAsserted(nostandguard) = 0 || stateType != S)
+	&& (isAsserted(nocrouchguard) = 0 || stateType != C)
+	&& (isAsserted(noairguard) = 0 || stateType != A) {
+		changeState{value: 120}
+	}
+}
+
+# Guard Cancel
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& roundState = 2
+&& stateType != A
+&& (power >= 1000 && !map(customcombo)) {
+	if random < 25
+	&& (stateno = 150 || stateno = 152)
+	&& ((p2BodyDist x = [-5, 50]) && life < 250) {
+		changeState{value: 750}
+	}
+}
+
+# CHP2
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType != A
+&& (map(juggle_count) < 1 || map(customcombo))
+&& p2stateType = S
+&& ((p2BodyDist x = [-5, 50]) && (p2dist y = [-40, 0])) {
+	if (ctrl || stateno = [100, 101])
+	&& p2BodyDist x = [40, 50]
+	&& random < map(ai_confirm) * 25 {
+		changeState{value: 425}
+	}
+}
+
+# Air Throw
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType = A
+&& (map(juggle_count) < 1 || map(customcombo))
+&& map(ai_canthrow) {
+	if (ctrl && p2stateType = A)
+	&& ((p2dist x = [0, 34]) && (p2dist y = [-64, -24]))
+	&& random < map(ai_confirm) * 200 {
+		changeState{value: 850}
+	}
+}
+
+# Throw
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& (roundState = 2 && stateType = S)
+&& map(ai_canthrow)
+&& (p2stateType = S || p2stateType = C)
+&& (abs(map(truebodydistx)) <= 22 && p2dist y = 0)
+&& (map(ai_neutral) || map(ai_attackwindow) >= 3) {
+	if (ctrl
+	&& random < map(ai_confirm) * 50)
+	|| (ctrl
+	&& p2stateno = [120, 140]
+	&& random < map(ai_confirm) * 100) {
+		changeState{value: 800}
+	}
+}
+
+# SHPc
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType != A
+&& abs(map(truebodydistx)) <= (const(size.xscale) * 30)
+&& (map(juggle_count) < 1 || map(customcombo))
+&& (p2stateType = S || p2stateType = A)
+&& ((p2BodyDist x = [-5, 30]) && (p2dist y = [-110, 0]))
+&& (p2, const(size.head.pos.y) <= -60 || p2stateType = A)
+&& (map(ai_neutral) || map(ai_attackwindow) >= 4) {
+	if ((ctrl || stateno = [100, 101])
+	&& random < map(ai_confirm) * 25)
+	|| ((ctrl && (prevStateNo = [200, 499]))
+	&& random < map(ai_confirm) * 250) {
+		changeState{value: 221}
+	}
+}
+
+# SLPc
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType != A
+&& abs(map(truebodydistx)) <= (const(size.xscale) * 30)
+&& (map(juggle_count) < 1 || map(customcombo))
+&& (p2stateType = S || p2stateType = A)
+&& ((p2BodyDist x = [-5, 30]) && (p2dist y = [-62, 0]))
+&& (p2, const(size.head.pos.y) <= -60 || p2stateType = A)
+&& (map(ai_neutral) || map(ai_attackwindow) >= 3) {
+	if (ctrl || stateno = [100, 101])
+	&& random < map(ai_confirm) * 25 {
+		changeState{value: 201}
+	}
+}
+
+# SLPf
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType != A
+&& p2BodyDist x > ceil(const(size.xscale) * 30)
+&& (map(juggle_count) < 1 || map(customcombo))
+&& (p2stateType = S || p2stateType = C)
+&& ((p2BodyDist x = [-5, 50]) && (p2dist y = [-51, 0]))
+&& (p2, const(size.head.pos.y) <= -60 || p2stateType = A)
+&& (map(ai_neutral) || map(ai_attackwindow) >= 4) {
+	if (ctrl || stateno = [100, 101])
+	&& random < map(ai_confirm) * 25 {
+		changeState{value: 200}
+	}
+}
+
+# CHP
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType != A
+&& (map(juggle_count) < 1 || map(customcombo))
+&& (p2stateType = S || p2stateType = C || p2stateType = A)
+&& (p2BodyDist x <= 45 && (p2dist y = [-100, 0]))
+&& (p2, const(size.head.pos.y) <= -60 || p2stateType = A)
+&& (map(ai_neutral) || map(ai_attackwindow) >= 5) {
+	if ((ctrl || stateno = [100, 101])
+	&& random < map(ai_confirm) * ifelse(p2stateType = A, 200, 25))
+	|| ((ctrl && (prevStateNo = [200, 499]))
+	&& random < map(ai_confirm) * 250) {
+		changeState{value: 420}
+	}
+}
+
+# CMP
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType != A
+&& (map(juggle_count) < 1 || map(customcombo))
+&& (p2stateType = S || p2stateType = C)
+&& ((p2BodyDist x = [-5, 55]) && (p2dist y = [-100, 0]))
+&& (p2, const(size.head.pos.y) <= -60 || p2stateType = A)
+&& (map(ai_neutral) || map(ai_attackwindow) >= 5) {
+	if ((ctrl || stateno = [100, 101])
+	&& random < map(ai_confirm) * ifelse(p2stateType = A, 200, 25))
+	|| ((ctrl && (prevStateNo = [200, 499]))
+	&& random < map(ai_confirm) * 250) {
+		changeState{value: 410}
+	}
+}
+
+# CLP
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType != A
+&& (map(juggle_count) < 1 || map(customcombo))
+&& (p2stateType = S || p2stateType = C)
+&& ((p2BodyDist x = [-5, 40]) && (p2dist y = [-100, 0]))
+&& (p2, const(size.head.pos.y) <= -60 || p2stateType = A)
+&& (map(ai_neutral) || map(ai_attackwindow) >= 4) {
+	if ((ctrl || stateno = [100, 101])
+	&& random < map(ai_confirm) * ifelse(p2stateType = A, 200, 25))
+	|| ((ctrl && (prevStateNo = [200, 499]))
+	&& random < map(ai_confirm) * 250) {
+		changeState{value: 400}
+	}
+}
+
+# CHK
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType != A
+&& (map(juggle_count) < 1 || map(customcombo))
+&& (p2stateType = S || p2stateType = C)
+&& ((p2BodyDist x = [45, 70]) && (p2dist y = [-38, 0]))
+&& (p2stateType = S || (p2stateType = C && p2moveType = H))
+&& (map(ai_neutral) || map(ai_attackwindow) >= 5) {
+	if ((ctrl || stateno = [100, 101])
+	&& random < map(ai_confirm) * 25)
+	|| ((ctrl && (prevStateNo = [200, 499]))
+	&& random < map(ai_confirm) * 250) {
+		changeState{value: 450}
+	}
+}
+
+# CMK
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType != A
+&& (map(juggle_count) < 1 || map(customcombo))
+&& (p2stateType = S || p2stateType = C)
+&& ((p2BodyDist x = [-5, 30]) && p2dist y = [-50, 50])
+&& (map(ai_neutral) || map(ai_attackwindow) >= 5) {
+	if ((ctrl || stateno = [100, 101])
+	&& random < map(ai_confirm) * 25)
+	|| ((ctrl && (prevStateNo = [200, 499]))
+	&& random < map(ai_confirm) * 250) {
+		changeState{value: 440}
+	}
+}
+
+# CLK
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType != A
+&& (map(juggle_count) < 1 || map(customcombo))
+&& (p2stateType = S || p2stateType = C)
+&& ((p2BodyDist x = [-5, 30]) && p2dist y = [-50, 50])
+&& (map(ai_neutral) || map(ai_attackwindow) >= 4) {
+	if (ctrl || stateno = [100, 101])
+	&& random < map(ai_confirm) * 25 {
+		changeState{value: 430}
+	}
+}
+
+# AHP
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType = A
+&& (map(juggle_count) < 1 || map(customcombo))
+&& p2stateType = A
+&& ((p2BodyDist x = [-5, 44]) && (p2dist y = [-100, 26])) {
+	if (ctrl
+	&& random < map(ai_confirm) * 25)
+	|| (map(normalcancel)
+	&& moveContact
+	&& random < map(ai_confirm) * 50)
+	|| ((ctrl && vel y <= 0)
+	&& random < map(ai_confirm) * 100) {
+		changeState{value: 620}
+	}
+}
+
+# Kamui Fumu Kesupu
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType = A
+&& (map(juggle_count) < 1 || map(customcombo))
+&& p2stateType = S
+&& (p2BodyDist x = [-5, 28] && p2dist y = [0, 56]) {
+	if ctrl
+	&& (vel y > 0 && pos y >= -80)
+	&& random < map(ai_confirm) * 100 {
+		changeState{value: 655}
+	}
+}
+
+# AHK
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType = A
+&& (map(juggle_count) < 1 || map(customcombo))
+&& (p2stateType = S || p2stateType = C || p2stateType = A)
+&& (vel y > 0 || p2stateType = A)
+&& ((p2BodyDist x = [-5, 38]) && (p2dist y = [-20, 70])) {
+	if (ctrl
+	&& random < map(ai_confirm) * 25)
+	|| (map(normalcancel)
+	&& moveContact
+	&& random < map(ai_confirm) * 50)
+	|| (ctrl
+	&& random < map(ai_confirm) * 100
+	&& (vel y > 0 && pos y >= -80)) {
+		changeState{value: 650}
+	}
+}
+
+# AMP
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType = A
+&& (map(juggle_count) < 1 || map(customcombo))
+&& p2stateType = A
+&& ((p2BodyDist x = [-5, 50]) && (p2dist y = [-52, -20])) {
+	if (ctrl
+	&& random < map(ai_confirm) * 25)
+	|| (map(normalcancel)
+	&& moveContact
+	&& random < map(ai_confirm) * 50)
+	|| ((ctrl && vel y <= 0)
+	&& random < map(ai_confirm) * 25) {
+		changeState{value: 610}
+	}
+}
+
+# EX Amube Yatoro
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType != A
+&& (power >= 500 && map(customcombo) <= 60)
+&& (power != [3000, 3499] && (power >= 1500 || random < 500))
+&& !inguarddist
+&& (map(juggle_count) < 1 || map(customcombo))
+&& (p2stateType = S || p2stateType = C || p2stateType = A)
+&& map(ai_p2cannotmove)
+&& p2stateno != [120, 155]
+&& ((p2BodyDist x = [120, 250]) && p2dist y >= -80)
+&& numHelper(10000)
+&& (helper(10000), stateno = 10000 && helper(10000), pos y <= -120)
+&& (p2, const(size.head.pos.y) <= -60 || p2stateType = A) {
+	if (ctrl || stateno = 40 || stateno = 52 || stateno = [100, 101])
+	&& random < map(ai_confirm) * 50
+	&& p2, animTime <= -32 {
+		changeState{value: 1300}
+	}
+}
+
+# EX Kamui Rimse
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType != A
+&& (power >= 500 && map(customcombo) <= 60)
+&& (power != [3000, 3499] && (power >= 1500 || random < 500))
+&& (map(juggle_count) < 1 || map(customcombo))
+&& (p2stateType = S || p2stateType = C || p2stateType = A)
+&& map(ai_p2cannotmove)
+&& p2stateno != [120, 155]
+&& ((p2BodyDist x = [20, 75]) && (p2dist y = [-64, 0]) && (p2, vel y >= 0)) {
+	if (map(specialcancel) && moveHit)
+	&& random < map(ai_confirm) * 50
+	&& (p2, getHitVar(hittime) >= 14 && p2BodyDist x < 30) {
+		changeState{value: 1220}
+	}
+}
+
+# EX Annu Mutsube
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType != A
+&& (power >= 500 && map(customcombo) <= 60)
+&& (power != [3000, 3499] && power >= 1000)
+&& (map(juggle_count) < 1 || map(customcombo))
+&& (p2stateType = S || p2stateType = C)
+&& map(ai_p2cannotmove)
+&& p2stateno != [120, 155]
+&& ((p2BodyDist x = [-5, 60]) && (p2, vel y >= 0) && p2dist y >= -60) {
+	if (map(specialcancel) && moveHit)
+	&& random < map(ai_confirm) * 50
+	&& p2, getHitVar(hittime) >= 6 {
+		changeState{value: 1020}
+	}
+}
+
+# EX Lela Mutsube
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType != A
+&& (power >= 500 && map(customcombo) <= 60)
+&& (power != [3000, 3499] && (power >= 1500 || random < 500))
+&& (map(juggle_count) < 2 || map(customcombo))
+&& map(ai_p2cannotmove)
+&& p2stateno != [120, 155]
+&& (p2stateType = A && (p2stateno != [5100, 5119]))
+&& ifelse(p2moveType = H, (p2BodyDist x = [-5, 100]), (p2BodyDist x = [-5, 32]))
+&& ifelse(p2moveType = H, p2dist y < -60, p2dist y >= -60) {
+	if ((ctrl || stateno = 40 || stateno = 52 || stateno = [100, 101])
+	&& random < map(ai_confirm) * 100)
+	|| ((stateno = 1020 && moveHit)
+	&& !animTime
+	&& random < map(ai_confirm) * 666) {
+		changeState{value: 1120}
+	}
+}
+
+# EX Kamui Mutsube
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType = A
+&& (power >= 500 && map(customcombo) <= 60)
+&& (power != [3000, 3499] && (power >= 1500 || random < 500))
+&& (map(juggle_count) < 1 || map(customcombo))
+&& (p2stateType = S || p2stateType = C)
+&& map(ai_p2cannotmove)
+&& ((p2stateno != [120, 155]) || p2stateType = C) {
+	if stateno = 1510
+	&& random < map(ai_confirm) * 333 {
+		changeState{value: 1560}
+	}
+}
+
+# Annu Mutsube
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType != A
+&& (map(juggle_count) < 1 || map(customcombo))
+&& (p2stateType = S || p2stateType = C)
+&& ((p2BodyDist x = [60, 160]) && (p2, vel y >= 0) && p2dist y >= -60)
+&& (map(ai_neutral) || map(ai_attackwindow) >= 10) {
+	if ((map(specialcancel) && p2moveType = H)
+	&& moveHit
+	&& random < map(ai_confirm) * 50)
+	|| (ctrl
+	&& map(ai_p2cannotmove)
+	&& map(ai_p2fireball_super) = 0
+	&& map(ai_p2fireball_disty) <= -60
+	&& map(ai_p2fireball_eta) = [5, 30]
+	&& random < map(ai_confirm) * 200) {
+		changeState{value: 1000}
+	}
+}
+
+# Lela Mutsube
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType != A
+&& (map(juggle_count) < 1 || map(customcombo))
+&& p2stateType = A
+&& ((p2BodyDist x = [-5, 60]) && (p2, vel y >= 0) && p2dist y >= -60)
+&& (map(ai_neutral) || map(ai_attackwindow) >= 10) {
+	if ((ctrl || stateno = 40 || stateno = 52 || stateno = [100, 101])
+	&& random < map(ai_confirm) * 125)
+	|| ((map(specialcancel) && moveHit)
+	&& random < map(ai_confirm) * 25) {
+		changeState{value: 1100}
+	}
+}
+
+# Kamui Rimse - Reflection
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType != A
+&& p2BodyDist x >= 120 {
+	if ctrl
+	&& map(ai_p2fireball_super) = 0
+	&& map(ai_p2fireball_distx) > 60
+	&& map(ai_p2fireball_disty) >= -90
+	&& map(ai_p2fireball_eta) = [16, 20]
+	&& random < map(ai_confirm) * 300 {
+		changeState{value: 1200}
+	}
+}
+
+# Kamui Rimse
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType != A
+&& (map(juggle_count) < 1 || map(customcombo))
+&& (p2stateType = S || p2stateType = C)
+&& (p2BodyDist x = [-5, 30] && p2dist y = [-64, 0])
+&& (map(ai_neutral) || map(ai_attackwindow) >= 8) {
+	if (map(specialcancel) && moveHit)
+	&& random < map(ai_confirm) * 100 {
+		changeState{value: 1200}
+	}
+}
+
+# Amube Yatoro
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType != A
+&& numHelper(10000)
+&& (helper(10000), stateno = 10000 && helper(10000), pos y <= -120)
+&& (map(juggle_count) < 1 || map(customcombo))
+&& !inguarddist
+&& p2stateno != [5110, 5120]
+&& (p2BodyDist x = [130, 260] && p2dist y >= -120)
+&& (map(ai_neutral) || map(ai_attackwindow) >= 25) {
+	if (ctrl || stateno = 40 || stateno = 52 || stateno = [100, 101])
+	&& (p2BodyDist x > 130 || p2stateType = L)
+	&& random < map(ai_confirm) * 50 {
+		changeState{value: 1300}
+	}
+}
+
+# Mamahaha Ni Tsukamaru
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType != A
+&& (map(juggle_count) < 1 || map(customcombo))
+&& numHelper(10000)
+&& (helper(10000), stateno = 10000 && helper(10000), pos y <= -120)
+&& !inguarddist
+&& ((p2BodyDist x = [-5, 102]) && p2dist y >= -60) {
+	if (ctrl
+	&& p2BodyDist x = [-5, 120]
+	&& (!(p2, ctrl) && (p2stateType = C) && (p2, animTime <= -12))
+	&& random < map(ai_confirm) * 100)
+	|| (ctrl
+	&& p2BodyDist x > 120
+	&& random < map(ai_confirm) * 50)
+	|| ((map(specialcancel) && moveguarded)
+	&& (p2, getHitVar(hittime) >= 10 && p2BodyDist x < 72)
+	&& random < map(ai_confirm) * 125) {
+		changeState{value: 1500}
+	}
+}
+
+# Shichikapu Ai
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType = A
+&& (map(juggle_count) < 1 || map(customcombo)) {
+	if stateno = 1510 && p2BodyDist x >= 120 {
+		changeState{value: 1530}
+	}
+}
+
+# Kamui Mutsube
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType = A
+&& (map(juggle_count) < 1 || map(customcombo)) {
+	if stateno = 1510 {
+		changeState{value: 1550}
+	}
+}
+
+# Zetsumei Ougi
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType != A
+&& (power >= 3000 && map(customcombo) <= 60)
+&& (p2stateType = S || p2stateType = C)
+&& map(ai_canthrow)
+&& map(ai_p2cannotmove)
+&& (p2moveType != A || (p2stateno = [200, 499]))
+&& ((p2dist x = [0, 64]) && !(p2, pos y))
+&& (map(ai_neutral) || map(ai_attackwindow) >= 4) {
+	if ((ctrl || stateno = 40 || stateno = 52 || stateno = [100, 101])
+	&& random < map(ai_confirm) * 250)
+	|| ((stateno = 710 && !animTime)
+	&& random < map(ai_confirm) * 750) {
+		changeState{value: 4100}
+	}
+}
+
+# Elerush Kamui Rimse
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType != A
+&& (power >= 2000 && map(customcombo) <= 60)
+&& numHelper(10000)
+&& (helper(10000), stateno = 10000 && helper(10000), pos y <= -120)
+&& (map(juggle_count) < 1 || map(customcombo))
+&& (p2stateType = S || p2stateType = C)
+&& map(ai_p2cannotmove)
+&& ((p2stateno != [120, 155]) || p2stateType = C)
+&& (p2moveType != A || (p2stateno = [200, 499]))
+&& ((p2BodyDist x = [-5, 150]) && !(p2, pos y))
+&& (map(ai_neutral) || map(ai_attackwindow) >= 14) {
+	if ((ctrl || stateno = 40 || stateno = 52 || stateno = [100, 101])
+	&& p2, animTime <= -12
+	&& random < map(ai_confirm) * 200)
+	|| (map(hypercancel)
+	&& (stateno != 3020 && moveHit)
+	&& random < map(ai_confirm) * 100
+	&& p2, getHitVar(hittime) >= 14)
+	|| ((stateno = 1200 && moveHit = 1 && map(supercancel))
+	&& random < map(ai_confirm) * 500)
+	|| (stateno = 3500
+	&& (map(hypercancel) && moveHit = 1)
+	&& (animElemTime(34) >= 0 && animElemTime(35) < 0)
+	&& random < map(ai_confirm) * 500) {
+		changeState{value: 3000}
+	}
+}
+
+# Irusuka Yatoro Lise
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType != A
+&& (power >= 2000 && map(customcombo) <= 60)
+&& numHelper(10000)
+&& (helper(10000), stateno = 10000 && helper(10000), pos y <= -120)
+&& (map(juggle_count) < 1 || map(customcombo))
+&& (p2stateType = S || p2stateType = C || p2stateType = A)
+&& map(ai_p2cannotmove)
+&& (p2stateno != [120, 155] || p2stateType = A)
+&& (p2moveType != A || (p2stateno = [600, 699]))
+&& ((p2BodyDist x = [100, 200]) && (p2dist y = [-120, 0]))
+&& (map(ai_neutral) || map(ai_attackwindow) >= 16) {
+	if ((ctrl || stateno = 40 || stateno = 52 || stateno = [100, 101])
+	&& ((p2, vel x < 3) && (p2, animTime <= -30))
+	&& random < map(ai_confirm) * 100)
+	|| ((ctrl || stateno = 40 || stateno = 52 || stateno = [100, 101])
+	&& p2stateno = 5300
+	&& random < map(ai_confirm) * 250) {
+		changeState{value: 3300}
+	}
+}
+
+# Shichikapu Kamui Irushika
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType != A
+&& (power >= 1000 && map(customcombo) <= 60)
+&& numHelper(10000)
+&& (helper(10000), stateno = 10000 && helper(10000), pos y <= -120)
+&& (map(juggle_count) < 2 || map(customcombo))
+&& !inguarddist
+&& (p2stateType = S || p2stateType = C || p2stateType = A)
+&& map(ai_p2cannotmove)
+&& (p2stateno != [120, 155] || p2stateType = A || p2life <= 40)
+&& (p2moveType != A || (p2stateno = [600, 699]))
+&& (p2BodyDist x = [-5, 240] && (p2dist y = [-120, 0]))
+&& (map(ai_neutral) || map(ai_attackwindow) >= 13) {
+	if ((ctrl || stateno = 40 || stateno = 52 || stateno = [100, 101])
+	&& p2BodyDist x >= 100
+	&& random < map(ai_confirm) * 50)
+	|| (stateno = 1000
+	&& (p2BodyDist x <= 10 || p2, backedgedist <= 0)
+	&& (map(supercancel) && moveHit)
+	&& random < map(ai_confirm) * 100)
+	|| ((stateno = 3020 || stateno = 3500)
+	&& (map(hypercancel) && moveHit = 1)
+	&& p2, hitfall
+	&& random < map(ai_confirm) * 500) {
+		changeState{value: 3100}
+	}
+}
+
+# Ganso Lela Mutsube
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType != A
+&& (power >= 1000 && map(customcombo) <= 60)
+&& (map(juggle_count) < 2 || map(customcombo))
+&& !inguarddist
+&& (p2stateType = S || p2stateType = A)
+&& map(ai_p2cannotmove)
+&& (p2stateno != [120, 155] || p2stateType = A)
+&& (p2moveType != A || (p2stateno = [200, 699]))
+&& p2BodyDist x = [-5, 120]
+&& ((p2dist y = [-120, -90]) || (!(p2, hitfall) && (p2dist y = [-120, 0])))
+&& (map(ai_neutral) || map(ai_attackwindow) >= 9) {
+	if ((map(supercancel) && moveHit)
+	&& random < map(ai_confirm) * 100)
+	|| (stateno = 1000
+	&& (map(supercancel) && moveHit)
+	&& random < map(ai_confirm) * 100)
+	|| (stateno = 3500
+	&& (map(hypercancel) && moveHit = 1)
+	&& (animElemTime(34) >= 0 && animElemTime(35) < 0)
+	&& random < map(ai_confirm) * 500) {
+		changeState{value: 3400}
+	}
+}
+
+# Apefuchi Kamui Rimse
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType != A
+&& (power >= 1000 && map(customcombo) <= 60)
+&& (map(juggle_count) < 1 || map(customcombo))
+&& !inguarddist
+&& (p2stateType = S || p2stateType = C)
+&& map(ai_p2cannotmove)
+&& (p2stateno != [120, 155] || p2stateType = A)
+&& (p2moveType != A || (p2stateno = [200, 499]))
+&& ((p2BodyDist x = [-5, 100]) && !(p2, pos y))
+&& (map(ai_neutral) || map(ai_attackwindow) >= 10) {
+	if (map(supercancel) && moveHit)
+	&& random < map(ai_confirm) * 100 {
+		changeState{value: 3500}
+	}
+}
+
+# Shirikoro Kamui Nomi
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType != A
+&& (power >= 3000 && map(customcombo) <= 60 && life < lifeMax)
+&& (life < 250 && p2life > 500) {
+	if ctrl
+	&& (p2BodyDist x >= 140 && !(p2, ctrl))
+	&& (p2moveType = H && p2, hitfall)
+	&& random < map(ai_confirm) * 500 {
+		changeState{value: 3200}
+	}
+}
+
+# Forward Dash
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& (roundState = 2 && stateType = S)
+&& (p2moveType != A && !inguarddist && p2BodyDist x >= 160) {
+	if (ctrl
+	&& random < 25)
+	|| (ctrl
+	&& (p2stateno = p2, const(statedizzy) || p2stateno = p2, const(stateguardbreakhit) || p2stateno = p2, const(stateguardbreakrecover))
+	&& random < map(ai_confirm) * 100) {
+		changeState{value: 102}
+	}
+}
+
+# Jiketsu
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& roundState = 2
+&& stateType != A
+&& (life < 100 && power < 1000)
+&& (p2life > 500 && p2, decisiveround = 0) {
+	if ctrl
+	&& random < 100 {
+		changeState{value: 4000}
+	}
+}
+
+# Power Charge
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& roundState = 2
+&& stateType != A
+&& (power < const(data.power) && power < powerMax)
+&& !map(customcombo) {
+	if ctrl
+	&& !inguarddist
+	&& (p2moveType != A && p2BodyDist x >= 200)
+	&& random < ifelse(power < 1000, 150, ifelse(power < 2000, 100, 50)) {
+		changeState{value: 730}
+	}
+}
+
+# SD Taunt
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& !map(ai_p2unhittable)
+&& stateType != A
+&& life >= 0.75 * lifeMax
+&& (p2life / p2, lifeMax) < ((life / lifeMax) / 4) {
+	if ctrl
+	&& (p2BodyDist x >= 180 && !(p2, ctrl))
+	&& (p2moveType = H && p2, hitfall)
+	&& random < map(ai_confirm) * 100 {
+		changeState{value: 197}
+	}
+}
+
+# Taunt
+if AIlevel
+&& map(ai_randompass)
+&& (numEnemy && !isAsserted(noinput))
+&& stateType != A
+&& life >= 0.5 * lifeMax
+&& p2, lifeMax != 0 # Division by 0 check just in case
+&& (1.0 * p2life / p2, lifeMax) < (0.5 * life / lifeMax)
+&& prevStateNo != [170, 199] {
+	if ctrl
+	&& (p2BodyDist x >= 140 && !(p2, ctrl))
+	&& (p2moveType = H && p2, hitfall)
+	&& random < 50 {
+		changeState{value: 195}
+	}
+}
+
+
+###################################################################################################
+#											STATE -2											 #
+###################################################################################################
+
+[StateDef -2]
+
+# AI
+ignoreHitPause if AIlevel {
+
+	# AI Fall Recovery and Throw Escape
+	if !isAsserted(noinput) && (inCustomState || hitFall) {
+		if random < (250 * AIlevelF / 8.0) {
+			if random < 500 {
+				assertInput{flag: x; flag2: y; flag3: z}
+			} else {
+				assertInput{flag: a; flag2: b; flag3: c}
+			}
+			if random < 333 {
+				assertInput{flag: L}
+			} else if random < 500 {
+				assertInput{flag: R}
+			}
+			if random < 333 {
+				assertInput{flag: U}
+			} else if random < 500 {
+				assertInput{flag: D}
+			}
+		}
+	}
+
+	# AI Learning
+	if moveType = H && prevmoveType != H && time <= 1 {
+		# Throws
+		if prevStateNo != 40 {
+			if getHitVar(attr) = SCA, AT {
+				mapSet{map: "ai_p2throw"; value: ifelse(p2, time > 1, p2stateNo, p2, prevStateNo)}
+			}
+		# Overheads
+		} else if stateNo = 5010 && prevStateNo = [120, 155] && p2stateType != A {
+			mapSet{map: "ai_p2overhead"; value: p2stateNo}
+		# Standing Lows
+		} else if (stateNo = 5000 || stateNo = 5070) && prevStateNo = [120, 155] && p2stateType != C {
+			mapSet{map: "ai_p2standinglow"; value: p2stateNo}
+		}
+	}
+
+	# AI Learning Safety Check
+	if map(ai_p2throw) = [0, 199] {
+		mapSet{map: "ai_p2throw"; value: -1}
+	}
+	if map(ai_p2overhead) = [0, 199] {
+		mapSet{map: "ai_p2overhead"; value: -1}
+	}
+	if map(ai_p2standinglow) = [0, 199] {
+		mapSet{map: "ai_p2standinglow"; value: -1}
+	}
+
+	# AI Unlearn
+	if roundState = 1 && p2, roundsexisted = 0 {
+		mapSet{map: "ai_p2throw"; value: -1}
+		mapSet{map: "ai_p2overhead"; value: -1}
+		mapSet{map: "ai_p2standinglow"; value: -1}
+	}
+
+}
+
+
+###################################################################################################
+#											STATE -3											 #
+###################################################################################################
+
+[StateDef -3]
+
+# AI
+ignoreHitPause if AIlevel && alive && !standby && roundState = 2 {
+
+	# AI acting frequency by difficulty
+	# This map minimizes the calls for RNG
+	mapSet{map: "ai_randompass"; value: random < (1000 * (AIlevelF / 8.0))}
+
+	# AI confirmation
+	# This reduces the number of missed opportunities without making the AI too hard
+	if map(ai_attackwindow) > 0 {
+		if map(ai_confirm) < 3 {
+			mapAdd{map: "ai_confirm"; value: 0.1}
+		}
+	} else {
+		mapSet{map: "ai_confirm"; value: 1}
+	}
+
+	# AI P2 Unhittable Flag
+	mapSet{map: "ai_p2unhittable"; value: 0}
+	if p2, alive = 0 || p2, standby = 1
+	|| p2stateType = A && p2moveType = H && p2, hitFall = 0
+	|| p2, dizzy && p2stateNo != p2, const(statedizzy) {
+		mapSet{map: "ai_p2unhittable"; value: 1}
+	}
+
+	# P2 wakeup throw invulnerability (from common1)
+	# A HitBy trigger can replace this in the future
+	if p2stateNo = 5120 {
+		mapSet{map: "ai_p2wakeupnhb"; value: 12}
+	} else if map(ai_p2wakeupnhb) > 0 {
+		mapAdd{map: "ai_p2wakeupnhb"; value: -1}
+	}
+
+	# P2 can be thrown
+	mapSet{map: "ai_canthrow"; value: !(map(unthrowable) || map(ai_p2wakeupnhb) > 0)}
+
+	# P2 cannot act
+	mapSet{map: "ai_p2cannotmove"; value: !(p2, ctrl || p2stateNo = [40, 52] || p2stateNo = 100 || p2stateNo = [5201, 5210])}
+
+	# P2 Fireball Detection
+	if ctrl && (p2, numHelper || p2, numProj) {
+		call P2ClosestFireball();
+	} else {
+		map(ai_p2fireball_ID) := -1;
+		map(ai_p2fireball_super) := 0;
+		map(ai_p2fireball_distx) := 9999;
+		map(ai_p2fireball_eta) := 9999;
+	}
+
+	# AI Spacing
+	if AIlevelF >= 6 && !inGuardDist && stateType = S && ctrl {
+		# Set spacing
+		# Unique to each char
+		if p2moveType = H || p2, dizzy {
+			map(ai_spacing) := 10;
+		} else {
+			map(ai_spacing) := 60;
+		}
+		if command != "holddown" && command != "holdup" {
+			# Walk forward
+			if inputTime(B) != [1, 10] && p2BodyDist x > map(ai_spacing) + 20 {
+				if vel x > 0 || p2, vel x < 0 || p2BodyDist x > map(ai_spacing) {
+					if facing = 1 {assertInput{flag: R}} else {assertInput{flag: L}}
+					assertCommand{name: "holdfwd"; buffer.time: 2}
+					assertCommand{name: "holdback"; buffer.time: 0}
+				}
+			}
+			# Walk back
+			if backedgedist > 0 {
+				if inputTime(F) != [1, 10] && p2BodyDist x < map(ai_spacing) - 20 {
+					if vel x < 0 || p2, vel x > 0 || p2BodyDist x < map(ai_spacing) {
+						if facing = 1 {assertInput{flag: L}} else {assertInput{flag: R}}
+						assertCommand{name: "holdback"; buffer.time: 2}
+						assertCommand{name: "holdfwd"; buffer.time: 0}
+					}
+				}
+			}
+		}
+	}
+
+	# AI crouch less
+	if p2moveType = H {
+		assertSpecial{flag: nocrouch}
+	}
+
+	# AI crouch fix
+	if stateNo = 10
+	|| stateNo = 11 && random < 950 {
+		assertInput{flag: D}
+	}
+
+	# AI jump less
+	if inguarddist
+	|| p2, ctrl && !map(projflag)
+	|| p2stateNo = 5120 && p2, animTime > -30
+	|| p2moveType = H && p2stateType != L
+	|| p2stateNo = [5101, 5119] && p2, vel y >= 0 {
+		assertSpecial{flag: nojump}
+	}
+
+	# AI Neutral Flag
+	mapSet{map: "ai_neutral"; value: 0}
+	if moveType != H && p2moveType != H
+	&& stateNo != 5120 && p2stateNo != 5120
+	&& moveContact = 0 && p2, moveContact = 0
+	&& moveReversed = 0 && p2, moveReversed = 0 {
+		mapSet{map: "ai_neutral"; value: 1}
+	}
+	if p2stateType = L
+	&& (p2moveType = H || p2stateNo = 5120) {
+		mapSet{map: "ai_neutral"; value: 1} # okizeme really
+	}
+
+}
+
+###################################################################################################
+#											STATE -4											 #
+###################################################################################################
+
+[StateDef -4]
+
+# AI
+ignoreHitPause if AIlevel && !isHelper {
+
+	# AI block high
+	# Also stand up to parry fireballs
+	# In State -4 so it can react during pauses like a human
+	if p2stateNo != map(ai_p2standinglow)
+	&& (p2stateType = A || p2, hitdefattr = A, AA, AP || p2stateNo = map(ai_p2overhead) || (p2, hitdefattr != SCA, AA, AT, AP && map(ai_p2fireball_eta) = [1, 20])) {
+		if random < (100 * (AIlevelF / 8.0)) {
+			mapSet{map: "ai_blockhigh"; value: 1}
+		}
+	} else {
+		if random < (200 * (AIlevelF / 8.0)) {
+			mapSet{map: "ai_blockhigh"; value: 0}
+		}
+	}
+
+}

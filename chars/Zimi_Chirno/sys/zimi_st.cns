@@ -1,0 +1,6381 @@
+;---------------------------------------------------------------------------
+
+;=====================================================
+
+;---------------------------------------------------------------------------
+;特殊ロールダッシュ＆バックダッシュ
+;---------------------------------------------------------------------------
+; RUN_FWD
+[Statedef 100]
+type    = A
+physics = A
+ctrl = 0
+anim = 100
+
+[State 100,0];無敵でいいですよね
+type = NotHitBy;無敵を指定する命令です
+trigger1 = time >6 && stateno=100 
+value = ,AP
+time = 2
+
+[State 100,0];無敵でいいですよね
+type = NotHitBy;無敵を指定する命令です
+trigger1 = time=0 
+value =SCA
+time = 7
+
+[State ]
+type = playerPush
+trigger1 = stateno = 100
+value = 0
+
+
+[State 100, 1]
+type = PlaySnd
+trigger1 = Time = 0
+value = s1, 2
+
+[State 100, 1]
+type = VelSet
+trigger1 = Time = 0
+x = const(velocity.run.fwd.x)
+y = const(velocity.run.fwd.y)
+
+[State 100, 2]
+type = CtrlSet
+trigger1 = Time = 6
+value = 1
+
+[State 100, 2]
+type = Afterimage
+trigger1 = Time = 0
+time = 23
+length = 15;6;12
+PalBright   =   0,  0,  0
+PalContrast = 128,128,256
+PalAdd      =   0,  0,  0
+PalMul      =  1,1,1
+FrameGap = 4
+Trans = Add1
+
+
+[State 100, 3]
+type = ChangeState
+trigger1 = Vel Y > 0
+trigger1 = Pos Y >= 0
+value = 106
+
+
+
+
+;---------------------------------------------------------------------------
+; RUN_BACK
+[Statedef 105]
+type    = A
+physics = A
+ctrl = 0
+anim = 105
+
+[State ]
+type = playerPush
+trigger1 = stateno = 105
+value = 0
+
+[State 105, 1]
+type = PlaySnd
+trigger1 = Time = 0
+value = s1, 2
+
+[State 105, 1]
+type = VelSet
+trigger1 = Time = 0
+x = const(velocity.run.back.x)
+y = const(velocity.run.back.y)
+
+
+[State 100, 2]
+type = Afterimage
+trigger1 = Time = 0
+time = 23
+length = 15;6;12
+PalBright   =   0,  0,  0
+PalContrast = 128,128,256
+PalAdd      =   0,  0,  0
+PalMul      =  1,1,1
+FrameGap = 4
+Trans = Add1
+
+[State 105, 3]
+type = ChangeState
+trigger1 = Vel Y > 0
+trigger1 = Pos Y >= 0
+value = 106
+
+;---------------------------------------------------------------------------
+; RUN_BACK2 (land)
+[Statedef 106]
+type    = S
+physics = S
+ctrl = 0
+anim = 47
+
+[State 106, 1]
+type = VelSet
+trigger1 = Time = 0
+y = 0
+
+[State 106, 2]
+type = PosSet
+trigger1 = Time = 0
+y = 0
+
+[State 106, 3]
+type = MakeDust
+trigger1 = Time = 2
+pos = -5,-2
+spacing = 1
+
+[State 106, 4]
+type = ChangeState
+trigger1 = Time = 7
+value = 0
+ctrl = 1
+
+;---------------------------------------------------------------------------
+; RUN_UP
+[Statedef 110]
+type    = S
+physics = N
+
+[State 110, 0]
+type = CtrlSet
+trigger1 = Time = 0
+value = 0
+
+[State 110, 1]
+type = ChangeAnim
+trigger1 = Time = 0
+value = 110
+
+[State 110, 2]
+type = HitBy
+trigger1 = Time = 0
+value = SCA, NT, ST, HT
+time = 30
+
+[State 110, 3]
+type = VelSet
+trigger1 = Time = 0
+x = 0
+z = -7
+
+[State 110, 4]
+type = VelMul
+trigger1 = 1
+z = 0.8
+
+[State 110, 5]
+type = VelSet
+trigger1 = AnimTime = -8
+z = 0
+
+[State 110, 7]
+type = CtrlSet
+trigger1 = AnimTime = 0
+value = 1
+
+[State 110, 8]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+
+;---------------------------------------------------------------------------
+; RUN_DOWN
+[Statedef 115]
+type    = S
+physics = N
+
+[State 115, 0]
+type = CtrlSet
+trigger1 = Time = 0
+value = 0
+
+[State 115, 1]
+type = ChangeAnim
+trigger1 = Time = 0
+value = 110
+
+[State 115, 2]
+type = HitBy
+trigger1 = Time = 0
+value = SCA, NT, ST, HT
+time = 30
+
+[State 115, 3]
+type = VelSet
+trigger1 = Time = 0
+x = 0
+z = 7
+
+[State 115, 4]
+type = VelMul
+trigger1 = 1
+z = 0.8
+
+[State 115, 5]
+type = VelSet
+trigger1 = AnimTime = -8
+z = 0
+
+[State 115, 7]
+type = CtrlSet
+trigger1 = AnimTime = 0
+value = 1
+
+[State 115, 8]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+
+
+[Statedef 118]
+anim=118
+ctrl=0
+[State 2]
+ type=posset
+trigger1=time=0
+X=ifelse(pos X>0,-1000,1000)
+[state 3]
+type=ChangeState
+trigger1= !time
+value=119
+ctrl=1
+[statedef 119]
+type=U
+anim=119
+ctrl=0
+[state 1]
+type=ChangeState
+trigger1= !time
+value=0
+ctrl=1
+
+[Statedef 129 ]
+type = U
+movetype = U
+physics = U
+movehitpersist = 1
+hitdefpersist = 1
+sprpriority = 7
+
+[State 129, 準ステート固定基準]
+type = Null
+trigger1 = 1
+ignorehitpause = 1
+
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;コマンド技
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;====================================================================================================
+;アイスバーン
+;====================================================================================================
+;---------------------------------------------------------------------------
+;必殺技1
+[Statedef 900]
+type    = S                      ;キャラクターの状態　　[S-直立 / C-しゃがみ / A-空中 / L-ダウン]
+movetype= I                      ;動作の種類　　[I-どちらでもない / A-攻撃 / H-やられ状態]
+physics = S                      ;影響される重力＆加速度: S-stand, C-crouch, A-air
+juggle  = 5                      ;Number of air juggle points move takes
+velset = 0,0                     ;キャラクターの移動状況
+ctrl = 0                         ;コントロール不能か否か
+anim = 240                       ;呼び出すアニメ番号
+poweradd = 10                    ;パワーの増加値
+
+[state ]
+type = statetypeset
+trigger1 = var(56)=1
+trigger1 = palno<8
+trigger1 = var(49)<=2
+movetype = A
+
+[State 8000, 1]
+type = Helper
+trigger1 = !ishelper(4890) 
+trigger1 = time = 10
+sprpriority = 4
+helpertype = normal ;ここをplayerにすると画面から出られないヘルパーになります
+name = "ICE";適当で良いですけど分かりやすい名前を付けましょう
+ID = 4900
+stateno = 4890;飛び道具のステートナンバーです
+pos = 10,-30;射出される位置を指定します　ｘ，ｙ　の並びになってますｘは正数で前方、ｙは正数で下方向になります
+postype = p1;どこを基準にposを指定するかを決めています、この場合プレイヤー１ですね
+facing = 1
+pausemovetime = 99999999
+supermovetime = 99999999
+
+[State 200 , 1]
+type = PlaySnd
+trigger1 = Time = 1
+value = s3, 0
+
+[State 200 , 1]
+type = PlaySnd
+trigger1 = Time = 1
+value = s2, 6
+
+[State 200 , 7]
+type = ChangeState              
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+[Statedef 4890]
+type=U
+movetype=A
+physics=N
+anim=4890
+sprpriority= 4
+
+[State 10000, 0]; 影消し
+type = AssertSpecial
+trigger1 = 1
+flag = NoShadow
+
+[State 1300, 飛び道具];HitDefに飛び道具専用のパラメータを加えたようなものが「Projectile」
+type = Projectile
+trigger1 = parent,var(35) < 1100 
+trigger1 = time =3 
+attr = S, SP ;立ち必殺飛び道具（Standing, Special Projectile）
+damage = 120 ;Var(5)をここなどに代入すれば活かされる
+getpower = 50,30
+givepower= 50,100
+animtype = Back
+pausetime = 0,16
+;-----------------------------------Projectile専用のパラメータ
+offset =0,0                ;飛び道具を発射する位置（Ｘ軸,Ｙ軸）
+velocity = 0,0                 ;飛び道具の移動速度（Ｘ軸,Ｙ軸）
+accel = 0,0                  ;飛び道具の加速度(float)（Ｘ軸,Ｙ軸）
+projID = 4891                  ;飛び道具のＩＤナンバー（NumProjIDなどで判断）
+projanim = 4891                ;飛び道具のアニメ（アクションナンバー）
+projscale = 1,1                ;飛び道具の大きさ（Ｘ軸,Ｙ軸）※現在２倍
+projshadow = 0,0,0             ;飛び道具の影の色合い（赤,緑,青）※現在影無し
+projhits = 1                   ;飛び道具のヒット数（２以上なら多段ヒットになる）
+projpriority = 7               ;飛び道具の攻撃優先度・相手のProjectileよりも高いと消しながら進む
+projremovetime = 10           ;飛び道具の消えるまでの時間（フレーム）※-1なら当たるか画面外に出るまで消えない
+;-----------------------------------これ以外にまだまだある。docsフォルダ参照。
+guardflag = MA
+hitflag = MAF
+priority = 2
+hitsound = s2,6
+guardsound = 6,0
+ground.type =High 
+ground.slidetime = 25
+ground.hittime = 25
+ground.velocity = -15,0
+air.velocity = -5,-5
+Air.fall = 1
+fall.recover = 0 
+
+[State 200 , 7]
+type = destroyself     
+trigger1 = AnimTime = 0
+trigger2 = parent,MoveType = H
+
+
+[Statedef 950 ,アイスバーン]
+type    = S                      ;キャラクターの状態　　[S-直立 / C-しゃがみ / A-空中 / L-ダウン]
+movetype= I                      ;動作の種類　　[I-どちらでもない / A-攻撃 / H-やられ状態]
+physics = S                      ;影響される重力＆加速度: S-stand, C-crouch, A-air
+juggle  = 7                      ;Number of air juggle points move takes
+velset = 0,0                     ;キャラクターの移動状況
+ctrl = 0                         ;コントロール不能か否か
+anim = 240                       ;呼び出すアニメ番号
+
+[state ]
+type = statetypeset
+trigger1 = var(56)=1
+trigger1 = palno<8
+trigger1 = var(49)<=2
+movetype = A
+
+[State 8000, 1]
+type = Helper
+trigger1 = !ishelper(4900) 
+trigger1 = time = 5
+sprpriority = 4
+helpertype = normal ;ここをplayerにすると画面から出られないヘルパーになります
+name = "ICE";適当で良いですけど分かりやすい名前を付けましょう
+ID = 4900
+stateno = 4900;飛び道具のステートナンバーです
+pos = -10,0;射出される位置を指定します　ｘ，ｙ　の並びになってますｘは正数で前方、ｙは正数で下方向になります
+postype = p1;どこを基準にposを指定するかを決めています、この場合プレイヤー１ですね
+facing = 1
+pausemovetime = 99999999
+supermovetime = 99999999
+
+[State 210, 2];ランダムボイス
+type = PlaySnd
+trigger1 = Random < 300
+trigger1 = AnimElem = 2
+value = s3, 3
+
+[State 200 , 1]
+type = PlaySnd
+trigger1 = Time = 1
+value = s2, 6
+
+[State 200 , 7]
+type = ChangeState     
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+[Statedef 4900]
+type=U
+movetype=A
+physics=N
+anim=4900
+sprpriority= 4
+
+[State 10000, 0]; 透明＋影消し
+type = AssertSpecial
+trigger1 = 1
+flag = NoShadow
+
+[State 1300, 飛び道具];HitDefに飛び道具専用のパラメータを加えたようなものが「Projectile」
+type = Projectile
+trigger1 = time =10 
+attr = S, SP ;立ち必殺飛び道具（Standing, Special Projectile）
+damage = 60 ;Var(5)をここなどに代入すれば活かされる
+getpower = 50,30
+givepower= 50,100
+animtype = Back
+pausetime = 0,16
+
+;-----------------------------------Projectile専用のパラメータ
+offset =10,0                ;飛び道具を発射する位置（Ｘ軸,Ｙ軸）
+velocity = 0,0                 ;飛び道具の移動速度（Ｘ軸,Ｙ軸）
+accel = 0,0                  ;飛び道具の加速度(float)（Ｘ軸,Ｙ軸）
+projID = 4901                  ;飛び道具のＩＤナンバー（NumProjIDなどで判断）
+projanim = 4901                ;飛び道具のアニメ（アクションナンバー）
+projscale = 1,1                ;飛び道具の大きさ（Ｘ軸,Ｙ軸）※現在２倍
+projshadow = 0,0,0             ;飛び道具の影の色合い（赤,緑,青）※現在影無し
+projhits = 1                   ;飛び道具のヒット数（２以上なら多段ヒットになる）
+projpriority = 7               ;飛び道具の攻撃優先度・相手のProjectileよりも高いと消しながら進む
+projremovetime = 10           ;飛び道具の消えるまでの時間（フレーム）※-1なら当たるか画面外に出るまで消えない
+;-----------------------------------これ以外にまだまだある。docsフォルダ参照。
+guardflag = M
+hitflag = MD
+priority = 2
+hitsound = s2,6
+guardsound = 6,0
+ground.type =High 
+ground.slidetime = 5
+ground.hittime = 5
+ground.velocity = -1,0
+air.velocity = -1,-7
+air.juggle = 55 ;Projectileの場合はここで設定しないとヒットした時ジャグルが消費しない
+fall = 0
+fall.recover = 0 
+envshake.time = 8
+envshake.ampl = 6
+envshake.freq = 100
+
+[State 200 , 7]
+type = destroyself     
+trigger1 = AnimTime = 0
+trigger2 = parent,MoveType = H
+
+
+
+
+
+;====================================================================================================
+;つらら
+;====================================================================================================
+
+[Statedef 2000 ,つらら弱]
+type    = S
+movetype= I
+physics = S
+juggle  = 5
+ctrl = 0
+anim =800 
+poweradd = 20
+sprpriority = 2
+facep2 = 1
+
+[state ]
+type = statetypeset
+trigger1 = var(56)=1
+trigger1 = palno<8
+trigger1 = var(49)<=2
+movetype = A
+
+[State 800, 0]
+type = PlaySnd
+trigger1 = Time = 5
+value = s3,4
+
+[State 1300, 飛び道具地上];HitDefに飛び道具専用のパラメータを加えたようなものが「Projectile」
+type = Projectile
+trigger1 = palno!=8&&sysvar(4)=0 && var(54)=0
+trigger1 = time =10 
+attr = S, SP ;立ち必殺飛び道具（Standing, Special Projectile）
+damage = 60,5 ;Var(5)をここなどに代入すれば活かされる
+getpower = 50,30
+givepower= 50,100
+animtype = Light
+pausetime = 0,12
+;-----------------------------------Projectile専用のパラメータ
+offset =50,-30                ;飛び道具を発射する位置（Ｘ軸,Ｙ軸）
+velocity = 3,0                 ;飛び道具の移動速度（Ｘ軸,Ｙ軸）
+accel = 0.1,0                  ;飛び道具の加速度(float)（Ｘ軸,Ｙ軸）
+projID = 2000                  ;飛び道具のＩＤナンバー（NumProjIDなどで判断）
+projanim = 2000                ;飛び道具のアニメ（アクションナンバー）
+projhitanim = 2005             ;飛び道具がヒットした時のアニメ（アクションナンバー）
+projremanim = 2005             ;飛び道具が消える時のアニメ（アクションナンバー）
+projscale = 0.7,0.7                ;飛び道具の大きさ（Ｘ軸,Ｙ軸）※現在２倍
+;projshadow = 1,1,1             ;飛び道具の影の色合い（赤,緑,青）※現在影無し
+projhits = 1                   ;飛び道具のヒット数（２以上なら多段ヒットになる）
+projmisstime = 100               ;飛び道具の連続でヒットしない間隔　※projhitsが２以上の時のみ
+projpriority = 1               ;飛び道具の攻撃優先度・相手のProjectileよりも高いと消しながら進む
+projremovetime = -1            ;飛び道具の消えるまでの時間（フレーム）※-1なら当たるか画面外に出るまで消えない
+;-----------------------------------これ以外にまだまだある。docsフォルダ参照。
+guardflag = MA
+hitflag = M
+priority = 3
+sparkno = s2007
+sparkxy = 0,0
+guard.sparkno = 40
+hitsound = s2,6
+guardsound = 6,0
+ground.type =High 
+ground.slidetime = 5
+ground.hittime = 5
+ground.velocity = -1,0
+air.velocity = -1,-7
+air.juggle = 2 ;Projectileの場合はここで設定しないとヒットした時ジャグルが消費しない
+;fall = 1
+envshake.time = 8
+envshake.ampl = 6
+envshake.freq = 100
+
+[State 1300 ,飛び道具空中];HitDefに飛び道具専用のパラメータを加えたようなものが「Projectile」
+type = Projectile
+triggerall=var(35)<1100
+trigger1 = palno!=8&&sysvar(4)=0 && var(54)= 0
+trigger1 = time =10 
+attr = S, SP ;立ち必殺飛び道具（Standing, Special Projectile）
+damage = 40,5 ;Var(5)をここなどに代入すれば活かされる
+getpower = 50,30
+givepower= 50,100
+animtype = Back
+pausetime = 0,12
+;-----------------------------------Projectile専用のパラメータ
+offset =50,-30                ;飛び道具を発射する位置（Ｘ軸,Ｙ軸）
+velocity = 3,0                 ;飛び道具の移動速度（Ｘ軸,Ｙ軸）
+accel = 0.1,0                  ;飛び道具の加速度(float)（Ｘ軸,Ｙ軸）
+projID = 2000                  ;飛び道具のＩＤナンバー（NumProjIDなどで判断）
+projanim = 2000                ;飛び道具のアニメ（アクションナンバー）
+projhitanim = 2005             ;飛び道具がヒットした時のアニメ（アクションナンバー）
+projremanim = 2005             ;飛び道具が消える時のアニメ（アクションナンバー）
+projscale = 0.7,0.7                ;飛び道具の大きさ（Ｘ軸,Ｙ軸）※現在２倍
+;projshadow = 1,1,1             ;飛び道具の影の色合い（赤,緑,青）※現在影無し
+projhits = 1                   ;飛び道具のヒット数（２以上なら多段ヒットになる）
+projmisstime = 5               ;飛び道具の連続でヒットしない間隔　※projhitsが２以上の時のみ
+projpriority = 1               ;飛び道具の攻撃優先度・相手のProjectileよりも高いと消しながら進む
+projremovetime = -1            ;飛び道具の消えるまでの時間（フレーム）※-1なら当たるか画面外に出るまで消えない
+;-----------------------------------これ以外にまだまだある。docsフォルダ参照。
+guardflag = MA
+hitflag = AF
+priority = 3
+sparkno = s2007
+sparkxy = 0,0
+guard.sparkno = 40
+hitsound = 5,3
+guardsound = 6,0
+ground.type =High 
+ground.slidetime = 10
+ground.hittime = 999
+ground.velocity = -1,0
+air.velocity = -1,-6
+air.juggle = 5 ;Projectileの場合はここで設定しないとヒットした時ジャグルが消費しない
+fall = 1
+fall.recover = 0                ;リカバリー不能にさせる
+envshake.time = 8
+envshake.ampl = 6
+envshake.freq = 100
+
+[State 1300, 飛び道具狂];HitDefに飛び道具専用のパラメータを加えたようなものが「Projectile」
+type = Projectile
+triggerall=sysvar(4)!=0 || palno=8 || var(54)!= 0
+trigger1 =1
+attr = S, SP ;立ち必殺飛び道具（Standing, Special Projectile）
+damage = 2147483647,2147483647
+givepower= -2147483647,-2147483647
+getpower = 50000,50000
+animtype = Back
+pausetime = 0,0
+;-----------------------------------Projectile専用のパラメータ
+offset =-50,-30                ;飛び道具を発射する位置（Ｘ軸,Ｙ軸）
+velocity = 12,0                 ;飛び道具の移動速度（Ｘ軸,Ｙ軸）
+accel = 0.1,0                  ;飛び道具の加速度(float)（Ｘ軸,Ｙ軸）
+projID = 2001                  ;飛び道具のＩＤナンバー（NumProjIDなどで判断）
+projanim = 2001                ;飛び道具のアニメ（アクションナンバー）
+projhitanim = 2005             ;飛び道具がヒットした時のアニメ（アクションナンバー）
+projremanim = 2005             ;飛び道具が消える時のアニメ（アクションナンバー）
+projscale = 0.5,0.5                ;飛び道具の大きさ（Ｘ軸,Ｙ軸）※現在２倍
+projshadow = 1,1,1             ;飛び道具の影の色合い（赤,緑,青）※現在影無し
+projhits = 1                   ;飛び道具のヒット数（２以上なら多段ヒットになる）
+projmisstime = 0               ;飛び道具の連続でヒットしない間隔　※projhitsが２以上の時のみ
+projpriority = 7               ;飛び道具の攻撃優先度・相手のProjectileよりも高いと消しながら進む
+projremove =0
+projremovetime = -1            ;飛び道具の消えるまでの時間（フレーム）※-1なら当たるか画面外に出るまで消えない
+;-----------------------------------これ以外にまだまだある。docsフォルダ参照。
+hitflag = MAFD
+priority = 3
+sparkno = s2007
+hitsound = 5,3
+guardsound = 6,0
+fall.damage = 2147483647
+pausemovetime = 99999999
+supermovetime = 99999999
+
+[State 1300, 飛び道具狂];HitDefに飛び道具専用のパラメータを加えたようなものが「Projectile」
+type = Projectile
+triggerall=sysvar(4)!=0 || palno=8 || var(54)!= 0
+trigger1 =1
+attr = S, SP ;立ち必殺飛び道具（Standing, Special Projectile）
+damage = 2147483647,2147483647
+givepower= -2147483647,-2147483647
+getpower = 50000,50000
+animtype = Back
+pausetime = 0,0
+;-----------------------------------Projectile専用のパラメータ
+offset =-50,-30                ;飛び道具を発射する位置（Ｘ軸,Ｙ軸）
+velocity = 12,0                 ;飛び道具の移動速度（Ｘ軸,Ｙ軸）
+accel = 0.1,0                  ;飛び道具の加速度(float)（Ｘ軸,Ｙ軸）
+projID = 2002                  ;飛び道具のＩＤナンバー（NumProjIDなどで判断）
+projanim = 2001                ;飛び道具のアニメ（アクションナンバー）
+projhitanim = 2005             ;飛び道具がヒットした時のアニメ（アクションナンバー）
+projremanim = 2005             ;飛び道具が消える時のアニメ（アクションナンバー）
+projscale = 0.5,0.5                ;飛び道具の大きさ（Ｘ軸,Ｙ軸）※現在２倍
+projshadow = 1,1,1             ;飛び道具の影の色合い（赤,緑,青）※現在影無し
+projhits = 1                   ;飛び道具のヒット数（２以上なら多段ヒットになる）
+projmisstime = 0               ;飛び道具の連続でヒットしない間隔　※projhitsが２以上の時のみ
+projpriority = 7               ;飛び道具の攻撃優先度・相手のProjectileよりも高いと消しながら進む
+projremove =0
+projremovetime = -1            ;飛び道具の消えるまでの時間（フレーム）※-1なら当たるか画面外に出るまで消えない
+;-----------------------------------これ以外にまだまだある。docsフォルダ参照。
+hitflag = MAFD
+priority = 3
+sparkno = s2007
+hitsound = 5,3
+guardsound = 6,0
+fall.damage = 2147483647
+pausemovetime = 99999999
+supermovetime = 99999999
+
+[State 1300, 飛び道具狂];HitDefに飛び道具専用のパラメータを加えたようなものが「Projectile」
+type = Projectile
+triggerall=sysvar(4)!=0 || palno=8 || var(54)!= 0
+trigger1 =1
+attr = S, SP ;立ち必殺飛び道具（Standing, Special Projectile）
+damage = 2147483647,2147483647
+givepower= -2147483647,-2147483647
+getpower = 50000,50000
+animtype = Back
+pausetime = 0,0
+;-----------------------------------Projectile専用のパラメータ
+offset =-50,-30                ;飛び道具を発射する位置（Ｘ軸,Ｙ軸）
+velocity = 12,0                 ;飛び道具の移動速度（Ｘ軸,Ｙ軸）
+accel = 0.1,0                  ;飛び道具の加速度(float)（Ｘ軸,Ｙ軸）
+projID = 2003                  ;飛び道具のＩＤナンバー（NumProjIDなどで判断）
+projanim = 2001                ;飛び道具のアニメ（アクションナンバー）
+projhitanim = 2005             ;飛び道具がヒットした時のアニメ（アクションナンバー）
+projremanim = 2005             ;飛び道具が消える時のアニメ（アクションナンバー）
+projscale = 0.5,0.5                ;飛び道具の大きさ（Ｘ軸,Ｙ軸）※現在２倍
+projshadow = 1,1,1             ;飛び道具の影の色合い（赤,緑,青）※現在影無し
+projhits = 1                   ;飛び道具のヒット数（２以上なら多段ヒットになる）
+projmisstime = 0               ;飛び道具の連続でヒットしない間隔　※projhitsが２以上の時のみ
+projpriority = 7               ;飛び道具の攻撃優先度・相手のProjectileよりも高いと消しながら進む
+projremove =0
+projremovetime = -1            ;飛び道具の消えるまでの時間（フレーム）※-1なら当たるか画面外に出るまで消えない
+;-----------------------------------これ以外にまだまだある。docsフォルダ参照。
+hitflag = MAFD
+priority = 3
+sparkno = s2007
+hitsound = 5,3
+guardsound = 6,0
+fall.damage = 2147483647
+pausemovetime = 99999999
+supermovetime = 99999999
+
+[State ]
+type = ChangeState
+triggerall=sysvar(4)!=0 || palno=8 || var(54)!= 0
+trigger1 =time=0
+value = 0
+ctrl = 1
+[State ]
+type = ChangeState
+triggerall=palno!=8 && var(54)=0 && sysvar(4)=0
+trigger1 =Animtime=0
+value = 0
+ctrl = 1
+
+[Statedef 2001 ,つらら中]
+type    = S
+movetype= I
+physics = S
+juggle  = 5
+ctrl = 0
+anim =800 
+poweradd = 20
+sprpriority = 2
+facep2 = 1
+
+[state ]
+type = statetypeset
+trigger1 = var(56)=1
+trigger1 = palno<8
+trigger1 = var(49)<=2
+movetype = A
+
+[State 800, 0]
+type = PlaySnd
+trigger1 = Time = 5
+value = s3,4
+
+[State 1300, 飛び道具地上];HitDefに飛び道具専用のパラメータを加えたようなものが「Projectile」
+type = Projectile
+trigger1 = palno!=8&&sysvar(4)=0
+trigger1 = time =10 
+attr = S, SP ;立ち必殺飛び道具（Standing, Special Projectile）
+damage = 40,5 ;Var(5)をここなどに代入すれば活かされる
+getpower = 50,30
+givepower= 50,100
+animtype = Light
+pausetime = 0,12
+;-----------------------------------Projectile専用のパラメータ
+offset =50,-30                ;飛び道具を発射する位置（Ｘ軸,Ｙ軸）
+velocity = 7,0                 ;飛び道具の移動速度（Ｘ軸,Ｙ軸）
+accel = 0.1,0                  ;飛び道具の加速度(float)（Ｘ軸,Ｙ軸）
+projID = 2000                  ;飛び道具のＩＤナンバー（NumProjIDなどで判断）
+projanim = 2000                ;飛び道具のアニメ（アクションナンバー）
+projhitanim = 2005             ;飛び道具がヒットした時のアニメ（アクションナンバー）
+projremanim = 2005             ;飛び道具が消える時のアニメ（アクションナンバー）
+projscale = 0.7,0.7                ;飛び道具の大きさ（Ｘ軸,Ｙ軸）※現在２倍
+;projshadow = 1,1,1             ;飛び道具の影の色合い（赤,緑,青）※現在影無し
+projhits = 1                   ;飛び道具のヒット数（２以上なら多段ヒットになる）
+projmisstime = 100               ;飛び道具の連続でヒットしない間隔　※projhitsが２以上の時のみ
+projpriority = 1               ;飛び道具の攻撃優先度・相手のProjectileよりも高いと消しながら進む
+projremovetime = -1            ;飛び道具の消えるまでの時間（フレーム）※-1なら当たるか画面外に出るまで消えない
+;-----------------------------------これ以外にまだまだある。docsフォルダ参照。
+guardflag = MA
+hitflag = M
+priority = 3
+sparkno = s2007
+sparkxy = 0,0
+guard.sparkno = 40
+hitsound = s2,6
+guardsound = 6,0
+ground.type =High 
+ground.slidetime = 5
+ground.hittime = 5
+ground.velocity = -1,0
+air.velocity = -1,-7
+air.juggle = 2 ;Projectileの場合はここで設定しないとヒットした時ジャグルが消費しない
+;fall = 1
+envshake.time = 8
+envshake.ampl = 6
+envshake.freq = 100
+
+[State 1300 ,飛び道具空中];HitDefに飛び道具専用のパラメータを加えたようなものが「Projectile」
+type = Projectile
+triggerall=var(35)<1100
+trigger1 = palno!=8&&sysvar(4)=0
+trigger1 = time =10 
+attr = S, SP ;立ち必殺飛び道具（Standing, Special Projectile）
+damage = 30,5 ;Var(5)をここなどに代入すれば活かされる
+getpower = 50,30
+givepower= 50,100
+animtype = Back
+pausetime = 0,12
+;-----------------------------------Projectile専用のパラメータ
+offset =50,-30                ;飛び道具を発射する位置（Ｘ軸,Ｙ軸）
+velocity = 7,0                 ;飛び道具の移動速度（Ｘ軸,Ｙ軸）
+accel = 0.1,0                  ;飛び道具の加速度(float)（Ｘ軸,Ｙ軸）
+projID = 2000                  ;飛び道具のＩＤナンバー（NumProjIDなどで判断）
+projanim = 2000                ;飛び道具のアニメ（アクションナンバー）
+projhitanim = 2005             ;飛び道具がヒットした時のアニメ（アクションナンバー）
+projremanim = 2005             ;飛び道具が消える時のアニメ（アクションナンバー）
+projscale = 0.7,0.7                ;飛び道具の大きさ（Ｘ軸,Ｙ軸）※現在２倍
+;projshadow = 1,1,1             ;飛び道具の影の色合い（赤,緑,青）※現在影無し
+projhits = 1                   ;飛び道具のヒット数（２以上なら多段ヒットになる）
+projmisstime = 5               ;飛び道具の連続でヒットしない間隔　※projhitsが２以上の時のみ
+projpriority = 1               ;飛び道具の攻撃優先度・相手のProjectileよりも高いと消しながら進む
+projremovetime = -1            ;飛び道具の消えるまでの時間（フレーム）※-1なら当たるか画面外に出るまで消えない
+;-----------------------------------これ以外にまだまだある。docsフォルダ参照。
+guardflag = MA
+hitflag = AF
+priority = 3
+sparkno = s2007
+sparkxy = 0,0
+guard.sparkno = 40
+hitsound = 5,3
+guardsound = 6,0
+ground.type =High 
+ground.slidetime = 10
+ground.hittime = 999
+ground.velocity = -1,0
+air.velocity = -1,-6
+air.juggle = 5 ;Projectileの場合はここで設定しないとヒットした時ジャグルが消費しない
+fall = 1
+fall.recover = 0                ;リカバリー不能にさせる
+envshake.time = 8
+envshake.ampl = 6
+envshake.freq = 100
+
+[State ]
+type = ChangeState
+triggerall=palno!=8 && var(54)=0
+trigger1 =Animtime=0
+value = 0
+ctrl = 1
+
+;====================================================================================================
+;頭突き
+;====================================================================================================
+[Statedef 1110]
+type    = S
+movetype= I
+velset = 0,0
+anim = 1110
+ctrl = 0
+
+[State 1110, ステート変更]
+type = ChangeState
+trigger1 = AnimTime = 0 
+value = 1115
+
+[Statedef 1115]
+type    = A
+movetype= I
+physics = A
+juggle  = 8
+velset = 2,-2
+anim = 1115
+ctrl = 0
+sprpriority = 2
+
+[state ]
+type = statetypeset
+trigger1 = fvar(7)=0
+movetype = A
+
+[State 1115, 物理的なキャラの幅]
+type = Width
+trigger1 = AnimElemTime(4) >= 0 && AnimElemTime(14) < 0
+value = 5,0
+
+[State 211, 軸位置移動]
+type = PosAdd
+trigger1 =   Time = 2
+x = 10
+y = -120 
+
+
+[State 1071, 速度加算]
+type = VelAdd
+trigger1 = Time = 16
+x = .5
+y = .5
+
+
+[State 1115, 音を鳴らす]
+type = PlaySnd
+trigger1 = time = 1
+value = s0, 10
+
+[state 200, hitdefかき消し]
+type = hitdef
+trigger1 = !movereversed
+trigger1 = animelemtime(1) >= 0 && animelemtime(6) < 0
+attr = ,SA
+hitflag = 
+ignorehitpause = 1
+
+[State 1115, ヒット定義]
+type = HitDef
+triggerall = palno < 9 && var(49)<3
+triggerall = fvar(7)<1
+triggerall = var(35)<1100
+triggerall = !movecontact && !movereversed
+trigger1 = animelemtime(1) >= 0 && animelemtime(6) < 0
+trigger1 = EnemyNear(var(2)),MoveType != A
+attr = A, SA
+animtype  = Up
+damage    = 75, 4
+getpower = 100,80
+givepower= 100,100
+priority  = 5
+guardflag = MA
+pausetime = 12,12
+sparkno = s2007
+sparkxy = 0,-70
+hitsound   = s2,5
+guardsound = 6,0
+ground.type = Low
+ground.slidetime = 15
+ground.hittime  = 60
+ground.velocity = -4,-8
+guard.velocity = -6
+air.velocity = -6,-7.5
+fall = 1                        
+fall.recovertime = 55 
+
+[State 1115, ヒット定義]
+type = HitDef
+triggerall = palno < 9 && var(49)<3
+triggerall = fvar(7)<1
+triggerall = var(35)<1100
+triggerall = !movecontact && !movereversed
+trigger1 = animelemtime(1) >= 0 && animelemtime(6) < 0
+trigger1 = EnemyNear(var(2)),MoveType = A
+attr = A, SA
+animtype  = Up
+damage    = 150, 4
+getpower = 100,80
+givepower= 100,100
+priority  = 5
+guardflag = MA
+pausetime = 12,12
+sparkno = s2007
+sparkxy = 0,-70
+hitsound   = s2,5
+guardsound = 6,0
+ground.type = Low
+ground.slidetime = 15
+ground.hittime  = 60
+ground.velocity = -2,-9
+guard.velocity = -6
+air.velocity = -4,-9
+fall = 1                        ;攻撃命中時、相手が空中復帰させない
+fall.recover = 0                ;リカバリー不能にさせる
+
+[State 1115, ヒット定義]
+type = HitDef
+triggerall = ((palno > 8) || (var(49)>2) || (fvar(7)!= 0))
+triggerall = var(35)<1100
+triggerall = !movecontact && !movereversed
+trigger1 = animelemtime(1) >= 0 && animelemtime(6) < 0
+trigger1 = EnemyNear(var(2)),MoveType != A
+attr = , SA
+animtype  = Up
+damage    = 75, 4
+getpower = 100,80
+givepower= 100,100
+priority  = 5
+guardflag = MA
+pausetime = 0,12
+sparkno = s2007
+sparkxy = 0,-70
+hitsound   = s2,5
+guardsound = 6,0
+ground.type = Low
+ground.slidetime = 15
+ground.hittime  = 60
+ground.velocity = -4,-8
+guard.velocity = -6
+air.velocity = -6,-7.5
+fall = 1                        
+fall.recovertime = 55 
+
+[State 1115, ヒット定義]
+type = HitDef
+triggerall = ((palno > 8) || (var(49)>2) || (fvar(7)!= 0))
+triggerall = var(35)<1100
+triggerall = !movecontact && !movereversed
+trigger1 = animelemtime(1) >= 0 && animelemtime(6) < 0
+trigger1 = EnemyNear(var(2)),MoveType = A
+attr = , SA
+animtype  = Up
+damage    = 150, 4
+getpower = 100,80
+givepower= 100,100
+priority  = 5
+guardflag = MA
+pausetime = 0,12
+sparkno = s2007
+sparkxy = 0,-70
+hitsound   = s2,5
+guardsound = 6,0
+ground.type = Low
+ground.slidetime = 15
+ground.hittime  = 60
+ground.velocity = -2,-9
+guard.velocity = -6
+air.velocity = -4,-9
+fall = 1                        ;攻撃命中時、相手が空中復帰させない
+fall.recover = 0                ;リカバリー不能にさせる
+
+
+[state ]
+type=statetypeset
+trigger1=AnimElem>=6
+type=A
+Movetype=I
+physics=A
+
+
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;スーパーコンボ
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;===========================================================================
+; エネルギードレイン
+;===========================================================================
+
+[Statedef 3000]
+type = S
+movetype = I
+physics = S
+anim = 3335
+ctrl = 0
+
+[state ]
+type = statetypeset
+trigger1 = var(56)=1
+trigger1 = palno<8
+trigger1 = var(49)<=2
+movetype = A
+
+[State 2200, 0]
+type = PlaySnd
+trigger1 = Time = 7
+value = s0, 5
+
+
+[State 3000, 0]
+type = SuperPause
+trigger1 = time = 1
+anim = 100       ;超必エフェクトのアクションナンバー。通常は「fightfx.air」のアニメを使うが、
+                 ;左に「s」を付ければ「自分のairファイル」のアクションナンバーが使える。
+pos = 25, -57    ;超必エフェクトの座標（Ｘ軸,Ｙ軸）
+sound = s1, 0    ;超必発動サウンド。通常は「common.snd」の音を使うが、
+                 ;左に「s」を付ければ「自分のsndファイル」の音が使える。
+poweradd = -1000 ;パワーゲージ増減量
+time = 30       ;ポーズする時間（フレーム）
+movetime = 20    ;ポーズ中に動ける時間。timeよりも多いとバグる（デフォルトは０）
+;darken = 1      ;ポーズ中画面を暗転するか否か（0=しない・1=する）
+                 ;暗転する色は「ownpal」の有無により「Explod」や「ヘルパー」にも影響するので注意。
+p2defmul = 1.9  ;直前のステートを「SuperPauseを設置したステート」でキャンセルした場合、
+                 ;『相手に一時的に与える防御力乗算値(float)』。
+                 ;デフォルトは０。（相手の防御力が上がり、ダメージ量に下方修正が掛かる）
+                 ;１にすれば『ダメージ補正が掛からなくなる』事になる。
+                 ;相手が食らい状態以外（相手のMoveTypeが「H」以外）になれば解除される。
+;unhittable = 1  ;ポーズ中自分を無敵状態にするか否か（0=しない・1=する）
+                 ;デフォルトは１。
+
+
+[State 3000, ステート変更]
+type = ChangeState
+trigger1 = AnimTime=0
+value = 3010
+ctrl = 0
+
+[Statedef 3010]
+type = S
+movetype = I
+physics = S
+anim = 3340
+velset = -1.5,0
+ctrl = 0
+
+[state ]
+type = statetypeset
+trigger1 = var(56)=1
+trigger1 = palno<8
+trigger1 = var(49)<=2
+movetype = A
+
+[State 3010]
+type = Helper
+trigger1 = var(49) < 3
+trigger1 = NumExplod(3330) <1
+trigger1 = time = 9
+Size.XScale = 1.5
+Size.YScale = 1.5
+sprpriority = 4
+helpertype = player ;ここをplayerにすると画面から出られないヘルパーになります
+name = "tobidougu";適当で良いですけど分かりやすい名前を付けましょう
+ID = 3330
+stateno = 3330;飛び道具のステートナンバーです
+pos = 40,-40;射出される位置を指定します　ｘ，ｙ　の並びになってますｘは正数で前方、ｙは正数で下方向になります
+postype = p1;どこを基準にposを指定するかを決めています、この場合プレイヤー１ですね
+facing = 1
+supermovetime = 0
+pausemovetime = 0
+
+[State 3010]
+type = Helper
+trigger1 = var(49) > 2
+trigger1 = NumHelper(3330) <11
+trigger1 = time >= 1
+trigger1 = (GameTime% 30 )=0
+Size.XScale = 1.5
+Size.YScale = 1.5
+sprpriority = 4
+helpertype = player ;ここをplayerにすると画面から出られないヘルパーになります
+name = "tobidougu";適当で良いですけど分かりやすい名前を付けましょう
+ID = 3330
+stateno = 3330;飛び道具のステートナンバーです
+pos = 40,-40;射出される位置を指定します　ｘ，ｙ　の並びになってますｘは正数で前方、ｙは正数で下方向になります
+postype = p1;どこを基準にposを指定するかを決めています、この場合プレイヤー１ですね
+facing = 1
+supermovetime = 9999999999999999
+pausemovetime = 9999999999999999
+ignorehitpause=1
+
+
+[State 3010,1]
+type = changestate
+trigger1 =time = 62
+value = 10
+ctrl = 1
+
+
+;====================================================================================================
+;当身
+;====================================================================================================
+
+[statedef 1000 ,待機]
+type    = S
+movetype= I   ;当身でもダメージを受けたい時はHを、受けたくない時はIを使いましょう
+physics = S
+juggle  = 1
+poweradd = -2000 
+ctrl = 0
+anim = 1300
+
+
+[State 1000,1]
+type = ReversalDef
+trigger1 = 1
+Reversal.Attr  = SCA,AA*
+P1StateNo =  1220
+P2StateNo =  ifelse(palno>=9,22500,1250)
+P2GetP1State = 1
+ForceStand = 1
+Air.Fall = 1
+Fall.Recover = 0
+P1Facing = 1
+P2Facing = 1
+Pausetime = 0,100
+HitSound =5,4
+Ground.SlideTime = 30
+
+[State 1000]
+type=nothitby
+trigger1 = time <= 48
+value = ,AA
+time=2  
+
+[State 420, Effect]
+type = Explod
+trigger1 = time = 0
+anim = 666
+scale = 0.8,0.8
+postype = p1
+pos = -20,0
+sprpriority = -4
+;supermove = 1
+ownpal = 1
+bindtime = -1
+removeongethit = 1
+
+[State 1000,2]
+type = changestate
+trigger1 = time = 80
+value = 0
+ctrl = 1
+
+[Statedef 1220]
+type    = S
+movetype= A
+physics = N
+value = 0,0
+anim = 1301
+
+[State 1002,2];確実性を増す為に時間停止も
+type = Pause
+trigger1 = time = 0
+time = 10
+movetime = 10
+
+[State 1001,5 ]
+Type           = AllPalFX
+Trigger1       = 1
+Time           = 2
+Add            = 250 - Abs(15-(GameTime%30))*6, 250 - Abs(15-(GameTime%30))*6, 250 - Abs(15-(GameTime%30))*6
+Mul            = 250 - Abs(15-(GameTime%30))*6, 250 - Abs(15-(GameTime%30))*6, 250 - Abs(15-(GameTime%30))*6
+Ignorehitpause = 1
+
+[State 1001, Effect]
+type = Explod
+trigger1 = time = 0
+anim = 3305
+scale = 1,1
+postype = p1
+pos = -20,0
+sprpriority = -4
+supermove = 1
+ownpal = 1
+bindtime = -1
+removeongethit = 1
+
+
+[State 1001, Effect]
+type = Explod
+trigger1 = time = 2
+anim = 2220
+scale = 1.2,1
+postype = p2
+pos = 20,0
+sprpriority = 2
+;supermove = 1
+ownpal = 1
+bindtime = -1
+;removeongethit = 1
+removetime = -1 ;「-1」なのでアニメーションが終わらず常に繰り返す
+ID = 2220
+
+[State 810, 1]
+type = TargetBind
+trigger1 = 1
+time = 1
+pos = 70,0 
+
+[State 810, 2]
+type = TargetLifeAdd
+trigger1 = time = 0
+value =ifelse(var(49)>2,(-enemynear,LifeMax * 300/1000),(-enemynear,LifeMax * 100/1000)) 
+absolute = 1
+
+[State 810, 9]
+type = Width
+trigger1 = time < 1
+value =30,15
+
+[State 810, 3]
+type = PlaySnd
+trigger1 = Time = 1
+value = s2, 9
+
+[State 810, 3]
+type = PlaySnd
+trigger1 = Time = 1
+value = 5, 2
+
+[state ]
+type = null
+triggerall = !teammode = simul
+trigger1 = var(5):= 1 
+
+[State 810, 4]
+type = ChangeState
+trigger1 = time = 20
+value = 0
+ctrl = 1
+
+[Statedef 1250 ,相手]
+type    = S
+movetype= I
+physics = N
+velset = 0,0
+
+[State ]
+type=Statetypeset
+trigger1=pos Y<-30
+statetype=A
+movetype=I ;ステートの処理順を狂わせない為Iにする
+physics=N
+ignorehitpause=1
+
+[state ]
+type = destroyself
+trigger1 = ishelper
+
+[State 820, 1]
+type = ChangeAnim;敵（今回は自キャラ）からアニメーションを参照します。
+Trigger1 = 1 
+time = 80
+value = ifelse(pos Y<-20,5100,5300)
+
+[State ,PalFX]
+Type     = PalFX
+Trigger1 = time>=0
+Trigger1 = StateType = S
+Trigger1 = !ctrl
+Time     = 2
+Color    = 150
+Add      = 30, 30, 256
+
+[State 1250, 4]
+type = SelfState;キャラのコントロールを相手に返します。
+Trigger1 = time = 80
+trigger2 = pos Y<-20
+value = 5100
+ctrl=0
+
+;===========================================================================
+; 地味ボロス
+;===========================================================================
+
+[Statedef 8000]
+type = S
+movetype = I
+physics = S
+anim = 3335
+ctrl = 0
+
+[state ]
+type = statetypeset
+trigger1 = var(56)=1
+trigger1 = palno<8
+trigger1 = var(49)<=2
+movetype = A
+
+[State 8000, 0]
+type = PlaySnd
+trigger1 = Time = 7
+value = s0, 5
+
+
+[State 8000, 0]
+type = SuperPause
+trigger1 = time = 1
+anim = 101       ;超必エフェクトのアクションナンバー。通常は「fightfx.air」のアニメを使うが、
+                 ;左に「s」を付ければ「自分のairファイル」のアクションナンバーが使える。
+pos = 25, -57    ;超必エフェクトの座標（Ｘ軸,Ｙ軸）
+sound = s1, 0    ;超必発動サウンド。通常は「common.snd」の音を使うが、
+                 ;左に「s」を付ければ「自分のsndファイル」の音が使える。
+poweradd =0 ;パワーゲージ増減量
+time = 20       ;ポーズする時間（フレーム）
+movetime = 20    ;ポーズ中に動ける時間。timeよりも多いとバグる（デフォルトは０）
+;darken = 1      ;ポーズ中画面を暗転するか否か（0=しない・1=する）
+                 ;暗転する色は「ownpal」の有無により「Explod」や「ヘルパー」にも影響するので注意。
+p2defmul = 1.3  ;直前のステートを「SuperPauseを設置したステート」でキャンセルした場合、
+                 ;『相手に一時的に与える防御力乗算値(float)』。
+                 ;デフォルトは０。（相手の防御力が上がり、ダメージ量に下方修正が掛かる）
+                 ;１にすれば『ダメージ補正が掛からなくなる』事になる。
+                 ;相手が食らい状態以外（相手のMoveTypeが「H」以外）になれば解除される。
+;unhittable = 1  ;ポーズ中自分を無敵状態にするか否か（0=しない・1=する）
+                 ;デフォルトは１。
+
+
+[State 8000, 1]
+type = Helper
+triggerall = palno >=8
+trigger1 = !ishelper(8051) 
+trigger1 = time = 0
+sprpriority = 3
+helpertype = player ;ここをplayerにすると画面から出られないヘルパーになります
+name = "Tobidou";適当で良いですけど分かりやすい名前を付けましょう
+ID = 8051
+stateno = 8051;飛び道具のステートナンバーです
+pos = 0,0;射出される位置を指定します　ｘ，ｙ　の並びになってますｘは正数で前方、ｙは正数で下方向になります
+postype = p1;どこを基準にposを指定するかを決めています、この場合プレイヤー１ですね
+facing = 1
+pausemovetime = 99999999
+supermovetime = 99999999
+
+
+[State 8000, ステート変更]
+type = ChangeState
+trigger1 = AnimTime= 0
+value = 8010
+ctrl = 0
+
+[Statedef 8010]
+type = S
+movetype = I
+physics = S
+anim = 3340
+velset = -1.5,0
+ctrl = 0
+
+[state ]
+type = statetypeset
+trigger1 = var(56)=1
+trigger1 = palno<8
+trigger1 = var(49)<=2
+movetype = A
+
+[State 8000, 1]
+type = Helper
+triggerall = palno <8
+trigger1 = !ishelper(8050) 
+trigger1 = time = 10
+;Size.XScale = 999999
+sprpriority = 3
+helpertype = player ;ここをplayerにすると画面から出られないヘルパーになります
+name = "tobidougu";適当で良いですけど分かりやすい名前を付けましょう
+ID = 8050
+stateno = 8050;飛び道具のステートナンバーです
+pos = 0,0;射出される位置を指定します　ｘ，ｙ　の並びになってますｘは正数で前方、ｙは正数で下方向になります
+postype = p1;どこを基準にposを指定するかを決めています、この場合プレイヤー１ですね
+facing = 1
+supermovetime = 0
+pausemovetime = 0
+
+[State 8000]
+type = Varset
+trigger1 = NumHelper(8050)
+trigger1 = Var(40) = 0
+v = 40
+value = 1
+
+[State 8010,1]
+type = changestate
+trigger1 = Time = 20
+value = 0
+ctrl = 1
+
+
+
+
+;===========================================================================
+; ハンマー
+;===========================================================================
+
+[Statedef 2200]
+type    = S
+movetype= A
+physics = S
+juggle  = 0
+velset = 0,0
+;facep2 = 1
+ctrl = 0
+anim = 2200
+sprpriority = 2
+
+
+
+[State 3000, 0]
+type = SuperPause
+trigger1 = time = 0
+anim = 102       ;超必エフェクトのアクションナンバー。通常は「fightfx.air」のアニメを使うが、
+                 ;左に「s」を付ければ「自分のairファイル」のアクションナンバーが使える。
+pos = 25, -57    ;超必エフェクトの座標（Ｘ軸,Ｙ軸）
+sound = s1, 1    ;超必発動サウンド。通常は「common.snd」の音を使うが、
+                 ;左に「s」を付ければ「自分のsndファイル」の音が使える。
+poweradd = -4000 ;パワーゲージ増減量
+time = 50       ;ポーズする時間（フレーム）
+;movetime = 1    ;ポーズ中に動ける時間。timeよりも多いとバグる（デフォルトは０）
+;darken = 1      ;ポーズ中画面を暗転するか否か（0=しない・1=する）
+                 ;暗転する色は「ownpal」の有無により「Explod」や「ヘルパー」にも影響するので注意。
+p2defmul = 0     ;
+                 ;『相手に一時的に与える防御力乗算値(float)』。
+                 ;デフォルトは０。（相手の防御力が上がり、ダメージ量に下方修正が掛かる）
+                 ;１にすれば『ダメージ補正が掛からなくなる』事になる。
+                 ;相手が食らい状態以外（相手のMoveTypeが「H」以外）になれば解除される。
+;unhittable = 1  ;ポーズ中自分を無敵状態にするか否か（0=しない・1=する）
+                 ;デフォルトは１。
+
+[State 100, 2]
+type = Afterimage
+trigger1 = Time = 0
+time = 40
+length = 15;6;12
+PalBright   =   0,  0,  0
+PalContrast = 128,128,256
+PalAdd      =   0,  0,  0
+PalMul      =  1,1,1
+FrameGap = 4
+Trans = Add1
+
+
+[state 2200,1]
+type = velset
+trigger1 = 1
+x = 9.5
+y = 0
+
+[state 200, hitdefかき消し]
+type = hitdef
+trigger1 = !movereversed
+trigger1 = animelemtime(3) >= 0 && time <= 40
+attr = ,HA
+hitflag = 
+ignorehitpause = 1
+
+[State 2200, 1]
+type = HitDef
+triggerall=!ishelper
+trigger1 = animelemtime(3) >= 0 && time <= 40
+damage    = 5 + var(49)*var(49)*10
+attr      = , HA          
+hitflag   = MAF          
+guardflag = M
+priority  = 1, Miss    
+sparkno   = -1
+sprpriority = 1       
+p1facing  = 1
+p2facing  = 1          
+p1stateno = ifelse(var(49)=3,22000,2220)       ;攻撃がヒットしたときに自分が移行するステートの番号を指定します。
+p2stateno = ifelse(var(49)=3,22200,2250)       ;攻撃がヒットしたときに相手が移行するステートの番号を指定します。
+hitonce   = 1
+;guard.dist = 0        ;相手のガード態勢に入る距離を０にしてるので、ガード不可
+
+
+[State 2200, 2]
+type = ChangeState
+trigger1 = time = 40
+value = 2230
+ctrl = 0
+
+
+
+[Statedef 2220]
+type    = S
+movetype= A
+physics = N
+anim = 1505
+poweradd = 60
+ctrl = 0
+
+[State ,Width]
+Type    = Width
+Trigger1= time =0
+value = 75, 0
+Persistent = 1
+IgnoreHitPause = 0
+
+
+[State 2810, フェードアウト処理]
+Type     = BGPalFx
+Trigger1 = Time < 100
+Time     = 1
+Mul      = 256-time*10,256-time*10,256-time*10
+Color     = 256
+
+[state 2200,1]
+type = velset
+trigger1 = 1
+x = 0
+y = 0
+
+[State 1001, Effect]
+type = Explod
+trigger1 = time = 0
+anim = 1510
+scale = 1,1
+postype = p1
+pos = 0,0
+sprpriority = 4
+;supermove = 1
+ownpal = 1
+bindtime = -1
+removeongethit = 1
+
+[State 1001, Effect]
+type = Explod
+trigger1 = time = 2
+anim = 2220
+scale = 1,1
+postype = p2
+pos = 0,0
+sprpriority = 4
+;supermove = 1
+ownpal = 1
+bindtime = -1
+removeongethit = 1
+
+[State 810, 1]
+type = TargetBind
+trigger1 = time = 1
+pos = 75,0 
+time = 50
+
+[State 810, 2]
+type = TargetLifeAdd
+trigger1 = var(57)=0
+trigger1 = Time = 60
+trigger1 = Var(56) = 0
+value = -enemynear,LifeMax * 350/1000 
+
+[State 810, 3]
+ type = TargetLifeAdd
+triggerall=var(57)=1
+trigger1 = Time = 60
+trigger1 = Var(56) = 0
+value = -ceil((Lifemax - Life) *0.3)-enemynear,LifeMax * 250/1000  
+
+
+[State 810, 3]
+ type = TargetLifeAdd
+trigger1 = Time = 60
+trigger1 = Var(56) = 1
+value = -enemynear,LifeMax * 550/1000 
+absolute = 1
+
+[State 810, 3]
+ type = TargetLifeAdd
+trigger1 = Time = 60
+trigger1 = palno>=9
+value = -enemynear,LifeMax
+absolute = 1
+
+[State 1001, Effect]
+type = Explod
+trigger1 = time = 60
+anim = 1550
+scale = 2,2
+postype = p1
+pos = 75,0
+sprpriority = 7
+supermove = 1
+ownpal = 1
+bindtime = -1
+;removeongethit = 1
+;removetime = -1 ;「-1」なのでアニメーションが終わらず常に繰り返す
+ID = 1550
+
+[State 1001, Effect]
+type = Explod
+trigger1 = time = 30
+anim = 6001
+scale = 1,1
+postype = p1
+pos = -63,-100
+sprpriority = -2
+;supermove = 1
+ownpal = 1
+bindtime = -1
+;removeongethit = 1
+;removetime = -1 ;「-1」なのでアニメーションが終わらず常に繰り返す
+ID = 6001
+
+
+[State 810, 3]
+type = PlaySnd
+trigger1 = Time = 1
+value = s0, 10
+
+[State 810, 3]
+type = PlaySnd
+trigger1 = Time = 30
+value = s2, 11
+
+[State 810, 3]
+type = PlaySnd
+trigger1 = Time = 60
+value = s0, 11
+
+[State 810, 3]
+type = PlaySnd
+trigger1 = Time = 60
+value = s2, 0
+echo = 1
+
+[State 810, 4]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+;---------------------------------------------------------------------------
+[Statedef 2250]
+type    = A;空中
+movetype= H;ダメージ
+physics = N;重力の影響なし
+ctrl = 0
+velset = 0,0
+
+[State ,PalFX]
+Type     = PalFX
+Trigger1 = time=0
+Time     = 70
+Color    = 150
+Add      = 50, 50, 256
+
+[State 820, 1]
+type = ChangeAnim2;敵（今回は自キャラ）からアニメーションを参照します。
+Trigger1 = time = 0
+value = 9400
+
+[State 820, 4]
+type = SelfState;キャラのコントロールを相手に返します。
+Trigger1 = Time = 100
+value = 5110
+ctrl=0
+
+[Statedef 2230]
+type    = S
+movetype= I
+physics = S
+anim = 2230
+poweradd = 0
+ctrl = 0
+
+[State 3000, ステート変更]
+type = ChangeState
+trigger1 = AnimTime= 0
+value = 0
+ctrl = 1
+
+;================================================================================
+[statedef 22000]
+type    = S
+movetype= I   ;当身でもダメージを受けたい時はHを、受けたくない時はIを使いましょう
+physics = S
+ctrl = 0
+anim = 22000
+
+[State 1000,1]
+type = ReversalDef
+trigger1 = 1
+Reversal.Attr  = SCA,AA,AP,AT*
+P1StateNo =  22005
+P2StateNo =  22500
+P2GetP1State = 1
+ForceStand = 1
+P1Facing = 1
+P2Facing = 1
+Pausetime = 0,5
+HitSound =5,4
+Ground.SlideTime = 99999999999
+
+[State 8000, 1]
+type = Helper
+trigger1 = fvar(7)=0
+trigger1 = Numhelper(2255)=0 
+trigger1 = time = 0
+sprpriority = 3
+helpertype = player 
+name = "Tage"
+ID = 2255
+stateno = 2255;
+pos = 0,0;
+postype = p1;
+facing = 1
+pausemovetime = 99999999
+supermovetime = 99999999
+
+[State 1000,2]
+type = changestate
+trigger1 = time = 60
+value = 22005
+ctrl = 0
+
+;================================================================================
+[Statedef 22005]
+type    = S
+movetype= A
+physics = N
+anim = 22005
+poweradd = 60
+ctrl = 0
+
+[state 2200,1]
+type = velset
+trigger1 = 1
+x = 0
+y = 0
+
+[State 8000, 1]
+type = Helper
+trigger1 = fvar(7)=0
+trigger1 = Numhelper(2255)=0 
+trigger1 = time = 0
+sprpriority = 3
+helpertype = player 
+name = "Tage"
+ID = 2255
+stateno = 2255;
+pos = 0,0;
+postype = p1;
+facing = 1
+pausemovetime = 99999999
+supermovetime = 99999999
+
+[State 2810, フェードアウト処理]
+Type     = BGPalFx
+Trigger1 = Time < 70
+Time     = 1
+Mul      = 256-time*30,256-time*30,256-time*30
+color    = 256
+
+
+[State 1001, Effect]
+type = Explod
+trigger1 = time = 0
+anim = 1515
+scale = 1,1
+postype = p1
+pos = 0,0
+sprpriority = 4
+supermove = 1
+ownpal = 1
+bindtime = -1
+removeongethit = 1
+
+[State 1001, Effect]
+type = Explod
+trigger1 = time = 2
+anim = 2220
+scale = 1,1
+postype = p2
+pos = 0,0
+sprpriority = 4
+supermove = 1
+ownpal = 1
+bindtime = -1
+removeongethit = 1
+
+
+[State 810, 3]
+ type = TargetLifeAdd
+trigger1 = 1
+value = -999999999
+absolute = 1
+
+[State 1001, Effect]
+type = Explod
+trigger1 = time = 30
+anim = 1550
+scale = 2,2
+postype = p1
+pos = 75,0
+sprpriority = 7
+supermove = 1
+ownpal = 1
+bindtime = -1
+;removeongethit = 1
+;removetime = -1 ;「-1」なのでアニメーションが終わらず常に繰り返す
+ID = 1550
+
+[State 1001, Effect]
+type = Explod
+trigger1 = time = 0
+anim = 6001
+scale = 1,1
+postype = p1
+pos = -63,-100
+sprpriority = -2
+;supermove = 1
+ownpal = 1
+bindtime = -1
+;removeongethit = 1
+;removetime = -1 ;「-1」なのでアニメーションが終わらず常に繰り返す
+ID = 6001
+
+[State 810, 3]
+type = PlaySnd
+trigger1 = Time = 1
+value = s0, 10
+
+[State 810, 3]
+type = PlaySnd
+trigger1 = Time = 0
+value = s2, 11
+
+[State 810, 3]
+type = PlaySnd
+trigger1 = Time = 30
+value = s0, 11
+
+[State 810, 3]
+type = PlaySnd
+trigger1 = Time = 30
+value = s2, 0
+echo = 1
+
+[State 810, 4]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+;================================================================================
+
+[Statedef 22200]
+type = U
+movetype = U
+physics  = U
+
+[State ]
+type = Statetypeset
+trigger1 = 1
+statetype = S
+movetype = A
+physics = N
+ignorehitpause = 1
+
+[State ]
+type = Changeanim2
+trigger1 = time=0
+value =1000100 
+
+[State ]
+type = hitdef
+triggerall =!ishelper
+triggerall = name !="Quietly_Chirno"
+trigger1 = time >=1
+givepower= 999999999
+getpower = -999999999
+attr = S, NA          
+hitflag = MAFD        
+
+[State ]
+type = targetdrop
+triggerall =ishelper
+trigger1 = 1
+
+[State ]
+type=Changestate
+trigger1 = name ="Quietly_Chirno"
+value = 0
+ctrl=1
+
+;================================================================================
+[Statedef 22500]
+type=U
+movetype=H
+physics=U
+velset=0,0
+ctrl=0
+[State ]
+type=changestate
+trigger1=ishelper
+value=5940
+ignorehitpause=1
+[State ]
+type=NotHitBy
+trigger1=1
+value=SCA
+ignorehitpause=1
+[State ]
+type=lifeset
+trigger1=!alive
+value=0
+ignorehitpause=1
+[State ]
+type=lifeadd
+trigger1=!alive
+value=-9999999999999999999999
+absolute=1
+ignorehitpause=1
+[State ]
+type=powerset
+trigger1=1
+value=0
+ignorehitpause=1
+[State ]
+type=pause
+trigger1=!ishelper&&!alive
+time=1
+movetime=0
+ignorehitpause=1
+[State ]
+type=superpause
+trigger1=!ishelper&&!alive
+anim=-1
+time=1
+movetime=0
+darken=0
+p2defmul=1
+ignorehitpause=1
+[State ]
+type=assertspecial
+trigger1=1
+flag=nostandguard
+flag2=nocrouchguard
+flag3=noairguard
+ignorehitpause=1
+[State ]
+type=ctrlset
+trigger1=1
+value=0
+ignorehitpause=1
+[State ]
+type=selfstate
+trigger1=!ishelper&&!alive
+value=5050
+ignorehitpause=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+persistent=6
+ignorehitpause=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+[State ]
+type=null
+trigger1=1
+ignorehitpause=1
+[State ]
+type=null
+trigger1=1
+ignorehitpause=1
+[State ]
+type=null
+trigger1=1
+ignorehitpause=1
+[State ]
+type=null
+trigger1=1
+ignorehitpause=1
+[State ]
+type=changestate
+trigger1=!ishelper
+value=stateno
+persistent=256
+ignorehitpause=1
+
+;================================================================================
+
+[Statedef 7000]
+type     = S
+movetype = I
+physics  = S
+ctrl     = 0
+poweradd = -5000
+velset   = 0,0
+anim     = 7000
+sprpriority = 1
+
+[State 3000, 0]
+type = SuperPause
+trigger1 = time = 100
+anim = 100       ;超必エフェクトのアクションナンバー。通常は「fightfx.air」のアニメを使うが、
+                 ;左に「s」を付ければ「自分のairファイル」のアクションナンバーが使える。
+pos = 25, -57    ;超必エフェクトの座標（Ｘ軸,Ｙ軸）
+sound = 20, 0    ;超必発動サウンド。通常は「common.snd」の音を使うが、
+                 ;左に「s」を付ければ「自分のsndファイル」の音が使える。
+poweradd = 0    ;パワーゲージ増減量
+time = 15       ;ポーズする時間（フレーム）
+;movetime =150    ;ポーズ中に動ける時間。timeよりも多いとバグる（デフォルトは０）
+darken = 1      ;ポーズ中画面を暗転するか否か（0=しない・1=する）
+                 ;暗転する色は「ownpal」の有無により「Explod」や「ヘルパー」にも影響するので注意。
+p2defmul = 1.0  ;直前のステートを「SuperPauseを設置したステート」でキャンセルした場合、
+                 ;『相手に一時的に与える防御力乗算値(float)』。
+                 ;デフォルトは０。（相手の防御力が上がり、ダメージ量に下方修正が掛かる）
+                 ;１にすれば『ダメージ補正が掛からなくなる』事になる。
+                 ;相手が食らい状態以外（相手のMoveTypeが「H」以外）になれば解除される。
+;unhittable = 1  ;ポーズ中自分を無敵状態にするか否か（0=しない・1=する）
+                 ;デフォルトは１
+
+[State 1002,2];確実性を増す為に時間停止も
+type = Pause
+trigger1 = time = 100
+time = 150
+movetime = 150
+
+[State 1001,5 ]
+Type           = PalFX
+Trigger1       = time>100 
+Time           = 2
+Add            = 250 - Abs(15-(GameTime%30))*6, 250 - Abs(15-(GameTime%30))*6, 250 - Abs(15-(GameTime%30))*6
+Mul            = 250 - Abs(15-(GameTime%30))*6, 250 - Abs(15-(GameTime%30))*6, 250 - Abs(15-(GameTime%30))*6
+Ignorehitpause = 1
+
+[State 700, 増減]
+type = Lifeadd
+trigger1= time >= 101
+trigger1= (GameTime% 4 )=0 ;何フレーム(時間)ごとに回復するか
+value = 30 ;回復量
+;ignorehitpause =1
+
+[State 3000, AI];
+Type = null
+trigger1 = time >= 101
+Trigger1 = Var(58) := 1
+
+
+
+[State 700, ステート変更]
+type = ChangeState
+trigger1 = time = 230       
+value = 0
+ctrl = 1
+
+;================================================================================
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;その他
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+;================================================================================
+[Statedef 13000]; 
+type = U
+movetype = U
+physics = U
+anim = 13000
+sprpriority = 0
+ctrl=0
+[State ]
+type=changestate
+triggerall=roundstate>1
+trigger1=time=0
+ignorehitpause=1
+value=0
+
+[State ]
+type=changestate
+triggerall=roundstate<2
+trigger1=time=0
+ignorehitpause=1
+value=ifelse(palno=8||sysvar(4)!=0||var(54)!=0,195,0)
+;================================================================================
+[statedef 1290]
+type = U
+movetype = U
+physics = N
+movehitpersist = 1
+hitdefpersist = 1
+
+[State 3000, ステートタイプ変更]
+type = Statetypeset
+trigger1 = 1
+statetype = S
+movetype = A
+physics = N
+ignorehitpause = 1
+
+[State 3000, アニメ変更]
+type = Changeanim
+trigger1 = anim != 1290
+value = 1290
+ignorehitpause = 1
+
+[State 3000, スプライト表示優先度]
+type = Sprpriority
+trigger1 = 1
+value = 7
+ignorehitpause = 1
+
+[State 3000, コントロール可否]
+type = Ctrlset
+trigger1 = 1
+value = 0
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め解除ヘルパー呼び出し]
+type = Helper
+trigger1 = 1
+ID = 1540
+name = "tokitome_kaijo"
+postype = p1
+pos = 0, 0
+stateno = 1540
+helpertype = player
+keyctrl = 0
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State ]
+type = StopSnd
+trigger1 = 1
+channel = -1
+
+[State 3000, 背景]
+type = Explod
+trigger1 = !numexplod(1299)
+anim = 1299
+id = 1299
+sprpriority = -7
+postype = right
+pos = 0, 0
+bindtime = -1
+removetime = -1
+supermove = 0
+ownpal = 1
+scale = 1,1.2
+supermovetime = 9999999999999
+pausemovetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 直死耐性]
+type = Assertspecial
+trigger1 = 1
+flag = noko
+flag2 = intro
+flag3 = roundnotover
+ignorehitpause = 1
+
+[State 3000, 試合放棄]
+type = Assertspecial
+trigger1 = 1
+flag = timerfreeze
+flag2 = nobg
+flag3 = nobardisplay
+ignorehitpause = 1
+
+[State 3000, 時止め]
+type = Pause
+trigger1 = 1
+time = 9999999999999
+movetime = 9999999999999
+ignorehitpause = 1
+
+[State 3000, 時止め]
+type = Superpause
+trigger1 = 1
+anim = -1
+time = 9999999999999
+movetime = 9999999999999
+unhittable = 0
+darken = 0
+p2defmul = 1
+ignorehitpause = 1
+
+[State 3000 ]
+type=posset
+trigger1=1
+X = -23
+Y = 10
+ignorehitpause = 1
+
+
+[State 3000, MUGEN落とし]
+type = Changestate
+trigger1 = !numhelper
+trigger2 = teamside = 2
+;trigger3 = roundstate >1
+value = 22500
+persistent = 256
+ignorehitpause = 1
+
+[State 3000, 準ステート固定]
+type = Changestate
+trigger1 = 1
+value = 129
+persistent = 256
+ignorehitpause = 1
+;----------------------------------------------------------------
+[Statedef 17000]
+
+[State 17000, ステートタイプ変更]
+type = Statetypeset
+trigger1 = !ishelper
+statetype = C
+movetype = A
+physics = N
+ignorehitpause = 1
+
+[State 17000, アニメ変更]
+type = Changeanim
+trigger1 = !ishelper
+value = 1000100
+ignorehitpause = 1
+
+[State 17000, ライフ回復]
+type = Lifeset
+trigger1 = !ishelper
+value = lifemax
+ignorehitpause = 1
+
+[State 17000, 蘇生用]
+type = Hitdef
+trigger1 = !ishelper
+attr = , HP
+priority = 7, hit
+sparkxy = 999, 999
+pausetime = 2, 0
+affectteam = f
+ignorehitpause = 1
+
+[State 17000, 蘇生ステートへ]
+type = Changestate
+trigger1 = hitpausetime > 0
+value = 18000
+ignorehitpause = 1
+
+;---------------------------------------------------------------------------
+
+[Statedef 18000]
+
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ];512
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ];530
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ];540
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ];550
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+[State ]
+Type=Null
+Trigger1=0
+;[State ]
+;Type=Null
+;Trigger1=1
+;Persistent=1
+;IgnoreHitPause=1
+;[State ]
+;Type=Null
+;Trigger1=1
+;Persistent=2
+;IgnoreHitPause=1
+;[State ]
+;Type=Null
+;Trigger1=0
+;[State ]
+;Type=Null
+;Trigger1=0
+;[State ]
+;Type=Null
+;Trigger1=0
+;[State ]
+;Type=Null
+;Trigger1=0
+;[State ]
+;Type=Null
+;Trigger1=0
+;[State ];560
+;Type=Null
+;Trigger1=0;
+
+;×552
+
+[state 18000, 蘇生]
+type = Selfstate
+trigger1 = name = "Zimi_Chirno"
+value = 0
+ignorehitpause = 1
+

@@ -1,0 +1,50 @@
+;======================紅 美鈴======================================
+
+[Info]
+name        = "Hong_Meirin"                     ;紅 美鈴
+displayname = "Hong Meiling"                     ;表示されるキャラの名前
+
+author      = "barai"         			;キャラの製作者名
+
+pal.Defaults = 1
+
+
+;-----------------------------------------------------------------------
+
+[Files]
+cmd    = Meirin.cmd   			;美鈴のコマンド
+cns    = Meirin.cns   			;美鈴の能力値
+st     = Meirin_common.st		;美鈴の変更した基本行動など
+st2    = Meirin_NA.st			;美鈴の基本攻撃
+st3    = Meirin_NP.st			;美鈴の基本射撃
+st4    = Meirin_Skill.st		;美鈴の必殺技
+st5    = Meirin_Spell.st		;美鈴のスペルカード
+st6    = Meirin_Helper.st		;美鈴のゲージ,エフェクトなど
+st7    = Meirin_-2.st			;美鈴の常時監視ステート
+st8    = Meirin_-3.st			;美鈴の常時監視ステート２
+st9    = Meirin_profile.txt		;美鈴のオプション関係
+
+movelist = movelist.dat			;Ikemen feature: Movelist (Command List)
+
+stcommon = common1.cns			;MUGEN共通コモン
+
+sprite  = th123_Meirin.sff		;美鈴の画像ファイル。覗かないでください。
+anim    = th123_Meirin.air		;美鈴のアニメーション、判定
+sound   = th123_Meirin.snd		;美鈴の効果音
+
+
+;[カラーパレット]
+
+pal1  = act/Meirin-1P.act		;非想天則１Ｐカラー
+pal2  = act/Meirin-2P.act		;非想天則２Ｐカラー
+pal3  = act/Meirin-3P.act		;非想天則３Ｐカラー
+pal4  = act/Meirin-4P.act		;非想天則４Ｐカラー
+pal5  = act/Meirin-5P.act		;非想天則５Ｐカラー
+pal6  = act/Meirin-6P.act		;非想天則６Ｐカラー
+
+pal7  = act/Meirin-7P.act		;非想天則７Ｐカラー
+pal8  = act/Meirin-8P.act		;非想天則８Ｐカラー
+pal9  = act/Meirin-9P.act		;非想天則９Ｐカラー　(没カラー？)
+pal10 = act/Meirin-10P.act		;非想天則１０Ｐカラー(没カラー？)
+pal11 = act/Meirin-1P.act		;非想天則１Ｐカラー
+pal12 = act/Shin-1P.act			;北斗の拳シン１Ｐカラー

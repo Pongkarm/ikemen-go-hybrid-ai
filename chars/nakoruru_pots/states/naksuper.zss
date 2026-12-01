@@ -1,0 +1,3217 @@
+# ___________________________________
+#| Nakoruru by Phantom.of.the.Server |
+# ¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯
+#==============================================================================================
+#========================================<SUPER STATES>========================================
+#==============================================================================================
+
+#======================<ELERUSH KAMUI RIMSE>=============================
+
+#============================================================
+# State 3000
+#============================================================
+[StateDef 3000;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 1500;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	facep2: 1;
+]
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	map(cmd_erase_motion_super) := 1;
+	map(cmd_erase_completed) := 1;
+}
+
+# Cancel Flags
+persistent(0) ignoreHitPause if time <= 0 {
+	mapSet{map: "supercancelflag"; value: (prevStateNo = [1000, 2999] && map(supercancel) && !map(customcombo))}
+	mapSet{map: "hypercancelflag"; value: (prevStateNo = [3000, 4999] && map(hypercancel))}
+}
+
+# Super Cancel Flash
+ignoreHitPause if time % 2 && time = [1, 11]
+&& (map(supercancelflag) || map(hypercancelflag)) {
+	palFx{time: 1; add: 255, 255, 255}
+	map(juggle_count) := 0;
+}
+
+# Custom Combo End
+if !time && map(customcombo) > 0 {
+	mapSet{map: "customcombo"; value: 0}
+	mapSet{map: "juggle_count"; value: 0}
+	palFx{time: 1}
+}
+
+if !time {
+	# Sound
+	playSnd{value: 0, 40}
+	# Dust
+	helper{
+		helpertype: normal;
+		stateno: 8100;
+		id: 8100;
+		name: "Jump Dust";
+		posType: p1;
+		ownpal: 1;
+	}
+}
+
+# Accel
+veladd{y: 0.5}
+
+# Vel
+if !time {
+	velSet{y: -8}
+}
+
+# NHB
+if vel y <= 0 {
+	notHitBy{value2: , AP; time: 1}
+}
+
+# OK
+if time >= 10
+&& pos y <= -52
+&& numHelper(10000)
+&& pos y <= (helper(10000), pos y + 94) {
+	changeState{value: ifelse(power >= 2000, 3001, 1509)}
+}
+
+# End
+if vel y > 0
+&& pos y > -vel y {
+	changeState{value: 1591}
+}
+
+#----- Caught -----
+
+#============================================================
+# State 3001
+#============================================================
+[StateDef 3001;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 3001;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	powerAdd: -2000 + 0 * (map(superlevel) := 2);
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: 1}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# NHB
+notHitBy{time: 1; value: SCA}
+
+# Superpause FX
+if map(cfg_superfx)
+&& time = 3 {
+	helper{
+		helpertype: normal;
+		stateno: 8510;
+		id: 8500;
+		name: "Super Charge";
+		posType: p1;
+		pos: 5, -83;
+		supermovetime: 255;
+		size.xscale: 1;
+		size.yscale: 1;
+		ownpal: 1;
+	}
+}
+
+# Superpause
+if time = 3 {
+	superpause{
+		time: 43;
+		movetime: 43;
+		p2defmul: 1;
+		unhittable: 0;
+		anim: ifelse(map(cfg_superfx), -1, 101);
+		pos: 5, -83;
+		sound: s0, 8510;
+		darken: !map(cfg_superfx);
+	}
+}
+
+# End
+if !animTime {
+	changeState{value: 3010}
+}
+
+#----- Dive -----
+
+#============================================================
+# State 3010
+#============================================================
+[StateDef 3010;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 3010;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+]
+
+# Pos
+if !time
+&& prevStateNo = 3001 {
+	posadd{y: -16}
+}
+
+# Vel
+velSet{x: 12.635; y: 5.985}
+
+if !time {
+	# Sound
+	playSnd{value: 4, 4; channel: 0}
+	# Sound
+	playSnd{value: 7, 1}
+	# FX
+	helper{
+		helpertype: normal;
+		stateno: 1005;
+		id: 1005;
+		name: "Mutsube FX";
+		posType: p1;
+		supermovetime: cond(numEnemy, (p2, pausetime), 60);
+		size.xscale: 0.5;
+		size.yscale: 0.5;
+		ownpal: 1;
+	}
+	# Hit
+	hitdef{
+		id: 3000;
+		attr: A, HA;
+		hitflag: MAF;
+		guardflag: H;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 2);
+		damage: 80, 20;
+		dizzypoints: 0;
+		getpower: 0, 0;
+		givepower: 40, 40;
+		pausetime: 12, 12;
+		guard.pausetime: 12, 12;
+		animtype: Hard;
+		air.animtype: Hard;
+		fall.animtype: Hard;
+		ground.type: High;
+		air.type: High;
+		ground.hittime: 1 + 18;
+		ground.slidetime: 12;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		ground.velocity: -4.49, 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: -10.52;
+		guard.cornerpush.veloff: 0;
+		air.velocity: -4.31, -7.27;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		air.fall: 1;
+		fall.recover: 0;
+		down.recover: 1;
+		forcestand: 1;
+		hitsound: s2, 8;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8024);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8001);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 30) * (map(sparkx.max) := 38), map(sparky) := -10;
+		envshake.time: 12; # super;
+		envshake.freq: 180;
+		envshake.ampl: ifelse((gametime % 2), -4, 4);
+		envshake.decay: 1.0; # envshake.mul = 0.667;
+	}
+}
+
+# P2 State
+ignoreHitPause if moveHit = 1
+&& numTarget(3000)
+&& target(3000), alive
+&& (target(3000), pos x - pos x) * facing > 0
+&& (target(3000), stateno = 5000 || target(3000), stateno = 5010) {
+	targetState{id: 3000; value: 3030}
+}
+
+# P1 State
+ignoreHitPause if moveHit = 1
+&& numTarget(3000)
+&& ((target(3000), stateType != A) && !(target(3000), hitshakeover)) {
+	changeState{value: 3019}
+}
+
+# P1 State
+if (moveHit = 1 && !numTarget)
+|| (moveguarded = 1 || moveReversed = 1) {
+	changeState{value: 3015}
+}
+
+# End
+if vel y > 0
+&& pos y > -vel y {
+	changeState{value: 3011}
+}
+
+#----- Land -----
+
+#============================================================
+# State 3011
+#============================================================
+[StateDef 3011;
+	type: S;
+	physics: N;
+	moveType: I;
+	anim: 3011;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	moveHitpersist: 1;
+]
+
+# Pos
+posSet{y: 0}
+
+if !time {
+	# Sound
+	playSnd{value: 0, 52}
+	# Dust
+	explod{
+		anim: 8104;
+		sprPriority: -3;
+		posType: p1;
+		scale: 0.5, 0.5;
+		pausemovetime: -1;
+		supermovetime: -1;
+		ownpal: 1;
+	}
+}
+
+# End
+if !animTime {
+	changeState{value: 11; ctrl: 1}
+}
+
+#----- Jump back if blocked -----
+
+#============================================================
+# State 3015
+#============================================================
+[StateDef 3015;
+	type: A;
+	physics: N;
+	moveType: I;
+	anim: 3015;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+]
+
+# Accel
+veladd{y: 0.6}
+
+# Vel
+if !time {
+	velSet{x: 0; y: -6}
+}
+
+# End
+if vel y > 0
+&& pos y > -vel y {
+	changeState{value: 3011}
+}
+
+#----- Jump back if connected -----
+
+#============================================================
+# State 3019
+#============================================================
+[StateDef 3019;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 3015;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+]
+
+# Accel
+veladd{y: 0.6}
+
+if !time {
+	# Vel
+	velSet{x: 0; y: -6}
+	# Track
+	velSet{x: p2BodyDist x / 28.0}
+}
+
+# Limits
+if !time
+&& vel x != [0, 4] {
+	velSet{x: ifelse(vel x < 0, 0, 4)}
+}
+
+# End
+if vel y > 0
+&& pos y > -vel y {
+	changeState{value: 3020}
+}
+
+#----- Combo -----
+
+#============================================================
+# State 3020
+#============================================================
+[StateDef 3020;
+	type: S;
+	physics: N;
+	moveType: A;
+	anim: 3020;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+]
+
+# Pos
+posSet{y: 0}
+
+if !time {
+	# Sound
+	playSnd{value: 0, 52}
+	# Dust
+	explod{
+		anim: 8104;
+		sprPriority: -3;
+		posType: p1;
+		scale: 0.5, 0.5;
+		pausemovetime: -1;
+		supermovetime: -1;
+		ownpal: 1;
+	}
+}
+
+# Accel
+if vel x > 0 {
+	veladd{x: -0.125}
+}
+
+# Vel
+if vel x < 0 {
+	velSet{x: 0}
+}
+
+# Vel
+if animElem = 3 || animElem = 10 || animElem = 17 || animElem = 24 || animElem = 33 {
+	velSet{x: 3.0}
+}
+
+# Sound
+if animElem = 3 {
+	playSnd{value: 5, 9; channel: 0}
+}
+
+# Sound
+if animElem = 5 || animElem = 12 || animElem = 19 || animElem = 26 || animElem = 33 {
+	playSnd{value: 7, 2; freqmul: 1.1; stopongethit: 1}
+}
+
+# Sparkles
+if (animElemTime(6) >= 0 && animElemTime(8) < 0)
+|| (animElemTime(13) >= 0 && animElemTime(15) < 0)
+|| (animElemTime(20) >= 0 && animElemTime(22) < 0)
+|| (animElemTime(27) >= 0 && animElemTime(29) < 0)
+|| (animElemTime(35) >= 0 && animElemTime(37) < 0) {
+	explod{
+		anim: 8160;
+		sprPriority: 3;
+		posType: p1;
+		pos: 59, -66;
+		random: 50, 100;
+		facing: ifelse(random < 500, -1, 1);
+		vfacing: ifelse(random < 500, -1, 1);
+		scale: 0.5, 0.5;
+		ownpal: 1;
+	}
+}
+
+# Hit
+if animElem = 6 || animElem = 13 || animElem = 20 || animElem = 27 {
+	hitdef{
+		#id: stateNo;
+		attr: S, HA;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 40, 10;
+		dizzypoints: 0;
+		getpower: 0, 0;
+		givepower: 40, 40;
+		pausetime: 4, 4;
+		guard.pausetime: 4, 4;
+		animtype: Hard;
+		air.animtype: Hard;
+		fall.animtype: Hard;
+		ground.type: Low;
+		air.type: Low;
+		ground.hittime: 1 + 18;
+		ground.slidetime: 12;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		ground.velocity: -4.49, 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: -4.49;
+		guard.cornerpush.veloff: 0;
+		air.velocity: -4.31, -7.27;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		air.fall: 1;
+		fall.recover: 0;
+		down.recover: 0; # cannot mash;
+		down.recovertime: 30;
+		hitsound: s2, 2;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8014);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8001);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 30) * (map(sparkx.max) := 84), map(sparky) := -56;
+		envshake.time: 12; # super;
+		envshake.freq: 180;
+		envshake.ampl: ifelse((gametime % 2), -4, 4);
+		envshake.decay: 1.0; # envshake.mul = 0.667;
+	}
+}
+
+# Hit Final
+if animElem = 35 {
+	hitdef{
+		#id: stateNo;
+		attr: S, HA;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+		damage: 40, 10;
+		dizzypoints: 0;
+		getpower: 0, 0;
+		givepower: 40, 40;
+		pausetime: 12, 12;
+		guard.pausetime: 12, 12;
+		animtype: Diagup;
+		air.animtype: Diagup;
+		fall.animtype: Diagup;
+		ground.type: High;
+		air.type: Low;
+		ground.hittime: 1 + 18;
+		ground.slidetime: 12;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		ground.velocity: -5.0, -7.0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: -4.49;
+		guard.cornerpush.veloff: 0;
+		air.velocity: -5.0, -7.0;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 1;
+		fall.recover: 0;
+		down.recover: 0; # cannot mash;
+		down.recovertime: 30;
+		hitsound: s2, 2;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8014);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8001);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 30) * (map(sparkx.max) := 94), map(sparky) := -64;
+		envshake.time: 12; # super;
+		envshake.freq: 180;
+		envshake.ampl: ifelse((gametime % 2), -4, 4);
+		envshake.decay: 1.0; # envshake.mul = 0.667;
+	}
+}
+
+# Type
+if animElem = 36 {
+	stateTypeSet{moveType: I}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#----- Target Wait -----
+
+#============================================================
+# State 3030
+#============================================================
+[StateDef 3030;
+	type: S;
+	physics: N;
+	moveType: H;
+	velSet: 0, 0;
+]
+
+# Pos
+posSet{y: 0}
+# Fall
+hitfallset{value: 0}
+
+# Anim
+if !time {
+	changeAnim{value: ifelse((getHitVar(groundtype) = 1), 5002, 5012)}
+}
+
+# Anim
+if time > 0 {
+	changeAnim{value: anim}
+}
+
+# FFB Hard
+if !time {
+	forcefeedback{time: 15; ampl: 140; waveform: sinesquare}
+}
+
+# End
+if hitshakeover {
+	changeState{value: 3031}
+}
+
+#============================================================
+# State 3031
+#============================================================
+
+[StateDef 3031;
+	type: S;
+	physics: S;
+	moveType: H;
+]
+
+# Vel
+if !time {
+	velSet{x: const240p(-10.52)}
+}
+
+# Anim
+if !animTime {
+	changeAnim{value: 5017}
+}
+
+if time >= 18 {
+	# Vel
+	velSet{x: 0}
+	# Defense
+	defencemulset{value: 1}
+	# End
+	changeState{value: 3032}
+}
+
+#============================================================
+# State 3032
+#============================================================
+
+[StateDef 3032;
+	type: S;
+	physics: S;
+	moveType: H;
+	anim: 5300;
+	velSet: 0, 0;
+]
+
+if time >= 48 {
+	# Defense
+	defencemulset{value: 1}
+	# End
+	selfState{value: 0; ctrl: 1}
+}
+
+#======================<SHICHIKAPU KAMUI IRUSHIKA>=============================
+
+#============================================================
+# State 3100
+#============================================================
+[StateDef 3100;
+	type: S;
+	physics: S;
+	moveType: A;
+	anim: 3100;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	powerAdd: -1000 + 0 * (map(superlevel) := 1);
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: ifelse((prevStateNo = [3000, 4999]), 3, ifelse((prevStateNo = [1000, 2999]) && !map(customcombo), 2, 1))}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Strength
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "strength"; value: ifelse(map(cmd_strength_z), 2, ifelse(map(cmd_strength_y), 1, 0))}
+}
+
+# Button AI
+ignoreHitPause if AIlevel && time <= 0 {
+	mapSet{map: "strength"; value: ifelse(random < 333, 2, ifelse(random < 500, 1, 0))}
+}
+
+# Strength
+ignoreHitPause if !time
+&& prevStateNo = 3020 {
+	mapSet{map: "strength"; value: 2}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	map(cmd_erase_motion_super) := 1;
+	map(cmd_erase_completed) := 1;
+}
+
+# Cancel Flags
+persistent(0) ignoreHitPause if time <= 0 {
+	mapSet{map: "supercancelflag"; value: (prevStateNo = [1000, 2999] && map(supercancel) && !map(customcombo))}
+	mapSet{map: "hypercancelflag"; value: (prevStateNo = [3000, 4999] && map(hypercancel))}
+}
+
+# Super Cancel Flash
+ignoreHitPause if time % 2 && time = [1, 11]
+&& (map(supercancelflag) || map(hypercancelflag)) {
+	palFx{time: 1; add: 255, 255, 255}
+	map(juggle_count) := 0;
+}
+
+# Custom Combo End
+if !time && map(customcombo) > 0 {
+	mapSet{map: "customcombo"; value: 0}
+	mapSet{map: "juggle_count"; value: 0}
+	palFx{time: 1}
+}
+
+# NHB
+if animElemTime(6) < 0 {
+	notHitBy{time: 1; value: SCA}
+}
+
+if time = 3 {
+	# Sound
+	playSnd{value: 5, ifelse(prevStateNo = 3020, 4, 5); channel: 0}
+	# Mamahaha
+	helper{
+		helpertype: normal;
+		stateno: 10400;
+		id: 10000;
+		name: "Mamahaha";
+		posType: p1;
+		pos: map(mamahaha_dist_x), map(mamahaha_dist_y);
+		ownpal: 1;
+		supermovetime: 44;
+	}
+}
+
+# Superpause FX
+if map(cfg_superfx)
+&& time = 3
+&& numHelper(10000) {
+	helper{
+		helpertype: normal;
+		stateno: 8500;
+		id: 8500;
+		name: "Super Charge";
+		posType: p1;
+		pos: map(mamahaha_dist_x), map(mamahaha_dist_y) - 26;
+		supermovetime: 255;
+		size.xscale: 1;
+		size.yscale: 1;
+		ownpal: 1;
+	}
+}
+
+# Superpause
+if time = 3 {
+	superpause{
+		time: 41;
+		movetime: 41;
+		p2defmul: 1;
+		unhittable: 1;
+		anim: ifelse(map(cfg_superfx), -1, 100);
+		pos: map(mamahaha_dist_x), map(mamahaha_dist_y) - 26;
+		sound: s0, 8500;
+		darken: !map(cfg_superfx);
+	}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#======================<SHIRIKORO KAMUI NOMI>=============================
+
+#============================================================
+# State 3200
+#============================================================
+[StateDef 3200;
+	type: S;
+	physics: S;
+	moveType: I;
+	anim: 3200;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	powerAdd: -3000 + 0 * (map(superlevel) := 3);
+]
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	map(cmd_erase_motion_super) := 1;
+	map(cmd_erase_completed) := 1;
+}
+
+# Cancel Flags
+persistent(0) ignoreHitPause if time <= 0 {
+	mapSet{map: "supercancelflag"; value: (prevStateNo = [1000, 2999] && map(supercancel) && !map(customcombo))}
+	mapSet{map: "hypercancelflag"; value: (prevStateNo = [3000, 4999] && map(hypercancel))}
+}
+
+# Super Cancel Flash
+ignoreHitPause if time % 2 && time = [1, 11]
+&& (map(supercancelflag) || map(hypercancelflag)) {
+	palFx{time: 1; add: 255, 255, 255}
+	map(juggle_count) := 0;
+}
+
+# Custom Combo End
+if !time && map(customcombo) > 0 {
+	mapSet{map: "customcombo"; value: 0}
+	mapSet{map: "juggle_count"; value: 0}
+	palFx{time: 1}
+}
+
+# NHB
+notHitBy{time: 1; value: SCA}
+
+# Sound
+if time = 3 {
+	playSnd{value: 5, 6; channel: 0}
+}
+
+# Superpause FX
+if map(cfg_superfx)
+&& time = 3 {
+	helper{
+		helpertype: normal;
+		stateno: 8520;
+		id: 8500;
+		name: "Super Charge";
+		posType: p1;
+		pos: 1, -69;
+		supermovetime: 255;
+		size.xscale: 1;
+		size.yscale: 1;
+		ownpal: 1;
+	}
+}
+
+# Superpause
+if time = 3 {
+	superpause{
+		time: 45;
+		movetime: 45;
+		p2defmul: 1;
+		unhittable: 1;
+		anim: ifelse(map(cfg_superfx), -1, 102);
+		pos: 1, -69;
+		sound: s0, 8520;
+		darken: !map(cfg_superfx);
+	}
+}
+
+# End
+if !animTime {
+	changeState{value: 3201}
+}
+
+#----- Channeling -----
+
+#============================================================
+# State 3201
+#============================================================
+[StateDef 3201;
+	type: S;
+	physics: S;
+	moveType: I;
+	anim: 3201;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+]
+
+# Heal
+lifeadd{value: ifelse(time <= 60, 3, ifelse(time <= 120, 2, 1)); absolute: 1}
+
+# FX
+if !numHelper(3210) {
+	helper{
+		helpertype: normal;
+		stateno: 3210;
+		id: 3210;
+		name: "Healing FX";
+		posType: p1;
+		size.xscale: 0.5;
+		size.yscale: 16;
+		pausemovetime: 65535;
+		supermovetime: 65535;
+		ownpal: 1;
+	}
+}
+
+# End
+if roundState != 2
+|| life >= lifeMax
+|| time >= 180
+|| (!AIlevel
+&& (command = "a" || command = "b" || command = "c" || command = "x" || command = "y" || command = "z"))
+|| (AIlevel
+&& (inguarddist || (p2dist x = [-80, 80]))) {
+	changeState{value: 3202}
+}
+
+#----- Finished -----
+
+#============================================================
+# State 3202
+#============================================================
+[StateDef 3202;
+	type: S;
+	physics: S;
+	moveType: I;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+]
+
+# Anim
+if !time
+&& anim != 3201 {
+	changeAnim{value: 3201}
+}
+
+# Anim
+if time >= 16 && anim != 3202 {
+	changeAnim{value: 3202}
+}
+
+if anim = 3202 && animElem = 1 {
+	# Sound
+	playSnd{value: 5, 7; channel: 0}
+	# FX
+	helper{
+		helpertype: normal;
+		stateno: 3215;
+		id: 3215;
+		name: "Healing FX";
+		posType: p1;
+		ownpal: 1;
+	}
+}
+
+# End
+if !animTime
+&& anim = 3202 {
+	changeState{value: 0; ctrl: 1}
+}
+
+#======================<IRUSUKA YATORO LISE>=============================
+
+#============================================================
+# State 3300
+#============================================================
+[StateDef 3300;
+	type: S;
+	physics: S;
+	moveType: A;
+	anim: 3300;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	powerAdd: -2000 + 0 * (map(superlevel) := 2);
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: ifelse((prevStateNo = [3000, 4999]), 3, ifelse((prevStateNo = [1000, 2999]) && !map(customcombo), 2, 1))}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Strength
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "strength"; value: ifelse(map(cmd_strength_yz), 2, ifelse(map(cmd_strength_xz), 1, 0))}
+}
+
+# Button AI
+ignoreHitPause if AIlevel && time <= 0 {
+	mapSet{map: "strength"; value: ifelse(p2BodyDist x >= 160, 2, ifelse(p2BodyDist x >= 80, 1, 0))}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	map(cmd_erase_motion_super) := 1;
+	map(cmd_erase_completed) := 1;
+}
+
+# NHB
+if animElemTime(8) < 1 {
+	notHitBy{time: 1; value: SCA}
+}
+
+# Sound
+if time = 4 {
+	playSnd{value: 5, 10; channel: 0}
+}
+
+# Mamahaha
+if time = 3 {
+	helper{
+		helpertype: normal;
+		stateno: 10600;
+		id: 10000;
+		name: "Mamahaha";
+		posType: p1;
+		pos: map(mamahaha_dist_x), map(mamahaha_dist_y);
+		ownpal: 1;
+		supermovetime: 46;
+	}
+}
+
+# Superpause FX
+if map(cfg_superfx)
+&& time = 3 {
+	helper{
+		helpertype: normal;
+		stateno: 8510;
+		id: 8500;
+		name: "Super Charge";
+		posType: p1;
+		pos: -1, -73;
+		supermovetime: 255;
+		size.xscale: 1;
+		size.yscale: 1;
+		ownpal: 1;
+	}
+}
+
+# Superpause
+if time = 3 {
+	superpause{
+		time: 43;
+		movetime: 43;
+		p2defmul: 1;
+		unhittable: 1;
+		anim: ifelse(map(cfg_superfx), -1, 101);
+		pos: -1, -73;
+		sound: s0, 8510;
+		darken: !map(cfg_superfx);
+	}
+}
+
+# FX
+if animElemTime(7) >= 0
+&& !numHelper(3305) {
+	helper{
+		helpertype: normal;
+		stateno: 3305;
+		id: 3305;
+		name: "I.Y.L. FX";
+		posType: p1;
+		size.xscale: 0.5;
+		size.yscale: 0.5;
+		ownpal: 1;
+	}
+}
+
+# End
+if animElemTime(9) >= 0 {
+	if !numHelper(10000)
+	|| (numHelper(10000)
+	&& helper(10000), stateno != [10600, 10639]) {
+		changeState{value: 3301}
+	}
+}
+
+#----- Recovery -----
+
+#============================================================
+# State 3301
+#============================================================
+[StateDef 3301;
+	type: S;
+	physics: S;
+	moveType: A;
+	anim: 3301;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+]
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#======================<GANSO LELA MUTSUBE>=============================
+
+#============================================================
+# State 3400
+#============================================================
+[StateDef 3400;
+	type: S;
+	physics: N;
+	moveType: A;
+	anim: 3400;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	powerAdd: -1000 + 0 * (map(superlevel) := 1);
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: ifelse((prevStateNo = [3000, 4999]), 3, ifelse((prevStateNo = [1000, 2999]) && !map(customcombo), 2, 1))}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	map(cmd_erase_motion_super) := 1;
+	map(cmd_erase_completed) := 1;
+}
+
+# Cancel Flags
+persistent(0) ignoreHitPause if time <= 0 {
+	mapSet{map: "supercancelflag"; value: (prevStateNo = [1000, 2999] && map(supercancel) && !map(customcombo))}
+	mapSet{map: "hypercancelflag"; value: (prevStateNo = [3000, 4999] && map(hypercancel))}
+}
+
+# Super Cancel Flash
+ignoreHitPause if time % 2 && time = [1, 11]
+&& (map(supercancelflag) || map(hypercancelflag)) {
+	palFx{time: 1; add: 255, 255, 255}
+	map(juggle_count) := 0;
+}
+
+# Custom Combo End
+if !time && map(customcombo) > 0 {
+	mapSet{map: "customcombo"; value: 0}
+	mapSet{map: "juggle_count"; value: 0}
+	palFx{time: 1}
+}
+
+# NHB
+if animElemTime(10) < 0 {
+	notHitBy{time: 1; value: SCA}
+}
+
+# Sound
+if time = 3 {
+	playSnd{value: 4, 2; channel: 0}
+}
+
+# Superpause FX
+if map(cfg_superfx)
+&& time = 3 {
+	helper{
+		helpertype: normal;
+		stateno: 8500;
+		id: 8500;
+		name: "Super Charge";
+		posType: p1;
+		pos: -16, -27;
+		supermovetime: 255;
+		size.xscale: 1;
+		size.yscale: 1;
+		ownpal: 1;
+	}
+}
+
+# Superpause
+if time = 3 {
+	superpause{
+		time: 41;
+		movetime: 41;
+		p2defmul: 1;
+		unhittable: 1;
+		anim: ifelse(map(cfg_superfx), -1, 100);
+		pos: -16, -27;
+		sound: s0, 8500;
+		darken: !map(cfg_superfx);
+	}
+}
+
+# Type
+if animElem = 10 {
+	stateTypeSet{stateType: A; physics: N}
+}
+
+# Accel
+if animElemTime(10) >= 0 && animElemTime(12) < 0 {
+	veladd{x: 0.125; y: -0.4375}
+}
+
+# Vel
+if animElem = 10 {
+	velSet{x: 10.1875; y: -3.84375}
+}
+
+# Accel
+if animElemTime(12) >= 0 {
+	veladd{x: -0.125; y: 0.5}
+}
+
+# Vel
+if vel x < 0 {
+	velSet{x: 0}
+}
+
+persistent(0) if animElem = 12 {
+	# Vel
+	velSet{x: 6.5; y: -2.5}
+	# Pos
+	posadd{y: 36}
+}
+
+# Sound
+if animElem = 9 {
+	playSnd{value: 5, 1; channel: 0}
+}
+
+if animElem = 10 {
+	# Sound
+	playSnd{value: 7, 1}
+	# FX
+	helper{
+		helpertype: normal;
+		stateno: 3405;
+		id: 3405;
+		name: "Mutsube FX";
+		posType: p1;
+		size.xscale: 0.5;
+		size.yscale: 0.5;
+		ownpal: 1;
+	}
+	# Dust
+	helper{
+		helpertype: normal;
+		stateno: 8100;
+		id: 8100;
+		name: "Jump Dust";
+		posType: p1;
+		ownpal: 1;
+	}
+	# Hit
+	hitdef{
+		id: 3400;
+		attr: A, HA;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 2);
+		damage: 80, 20;
+		dizzypoints: 0;
+		getpower: 0, 0;
+		givepower: 40, 40;
+		pausetime: 12, 18;
+		guard.pausetime: 12, 12;
+		animtype: Hard;
+		air.animtype: Hard;
+		fall.animtype: Hard;
+		ground.type: Low;
+		air.type: Low;
+		ground.hittime: 1 + 18;
+		ground.slidetime: 18;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		ground.velocity: -6, -7.27;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: -10.52;
+		guard.cornerpush.veloff: 0;
+		air.velocity: -6, -7.27;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 1;
+		air.fall: 1;
+		fall.recover: 0;
+		down.recover: 1;
+		forcestand: 1;
+		hitsound: s2, 8;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8024);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8001);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 30) * (map(sparkx.max) := 64), map(sparky) := -10;
+		envshake.time: 12; # super;
+		envshake.freq: 180;
+		envshake.ampl: ifelse((gametime % 2), -4, 4);
+		envshake.decay: 1.0; # envshake.mul = 0.667;
+	}
+}
+
+# Hit Late
+if animElem = 11 {
+	modifyhitDef{
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+	}
+}
+
+# p1state
+if (moveHit = 1 && numTarget(3400))
+&& animElemTime(11) < 0 {
+	changeState{value: 3410}
+}
+
+# Idle
+persistent(0) if animElemTime(12) >= 0 {
+	stateTypeSet{moveType: I}
+}
+
+# End
+if animElemTime(12) >= 0
+&& vel y > 0
+&& vel y > 0
+&& pos y > -vel y {
+	changeState{value: 3401}
+}
+
+#----- Land -----
+
+#============================================================
+# State 3401
+#============================================================
+[StateDef 3401;
+	type: S;
+	physics: N;
+	moveType: I;
+	anim: 3401;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	moveHitpersist: 1;
+]
+
+# Pos
+posSet{y: 0}
+
+if !time {
+	# Sound
+	playSnd{value: 0, 52}
+	# Dust
+	explod{
+		anim: 8104;
+		sprPriority: -3;
+		posType: p1;
+		scale: 0.5, 0.5;
+		pausemovetime: -1;
+		supermovetime: -1;
+		ownpal: 1;
+	}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#----- Spinning -----
+
+#============================================================
+# State 3410
+#============================================================
+[StateDef 3410;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 3410;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	hitcountpersist: 1;
+]
+
+# Push
+playerPush{value: 0}
+
+# Pos
+if !time {
+	posadd{x: 16}
+}
+
+# Vel
+if !time
+&& numTarget(3400) {
+	velSet{
+		x: ((target(3400), pos x - pos x) * facing) / 35.0;
+		y: (target(3400), const(size.head.pos.y) + 8 + (target(3400), pos y) - pos y) / 35.0;
+	}
+}
+
+# Sound
+if !(time % 8) {
+	playSnd{value: 1, 7; stopongethit: 1}
+}
+
+# FX
+if !numHelper(6000) {
+	helper{
+		helpertype: normal;
+		stateno: 6000;
+		id: 6000;
+		name: "Blade";
+		posType: p1;
+		size.xscale: 0.5;
+		size.yscale: 0.5;
+		ownpal: 1;
+	}
+}
+
+# Hit
+if time = 2 || time = 8 || time = 14 || time = 20 || time = 26 || time = 32 {
+	hitdef{
+		id: 3410;
+		attr: A, HA;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := (2 + hitcount));
+		damage: 15, 4;
+		dizzypoints: 0;
+		getpower: 0, 0;
+		givepower: 40, 40;
+		pausetime: 0, 12;
+		guard.pausetime: 0, 12;
+		animtype: Hard;
+		air.animtype: Hard;
+		fall.animtype: Hard;
+		ground.type: High;
+		air.type: High;
+		ground.hittime: 1 + 18;
+		ground.slidetime: 18;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		ground.velocity: -10.52, 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: -10.52;
+		guard.cornerpush.veloff: 0;
+		air.velocity: 0, -2;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		air.fall: 1;
+		fall.recover: 0;
+		down.recover: 1;
+		forcestand: 1;
+		hitsound: s2, 8;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8024);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8001);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 30) * (map(sparkx.max) := 40), map(sparky) := -10;
+		envshake.time: 12; # super;
+		envshake.freq: 180;
+		envshake.ampl: ifelse((gametime % 2), -4, 4);
+		envshake.decay: 1.0; # envshake.mul = 0.667;
+	}
+}
+
+# End
+if time >= 33 {
+	changeState{value: ifelse((moveContact || moveReversed), 3411, 3412)}
+}
+
+# End
+if vel y > 0
+&& pos y > -vel y {
+	changeState{value: 3401}
+}
+
+#----- Kick -----
+
+#============================================================
+# State 3411
+#============================================================
+[StateDef 3411;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 3411;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	hitcountpersist: 1;
+]
+
+# Accel
+if animElemTime(2) >= 0 {
+	veladd{y: 0.5}
+}
+
+if animElem = 2 {
+	# Vel
+	velSet{x: -2; y: -8}
+	# Sound
+	playSnd{value: 4, 4; channel: 0}
+	# Sound
+	playSnd{value: 1, 3; stopongethit: 1}
+	# Hit
+	hitdef{
+		#id: stateNo;
+		attr: A, HA;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := (2 + hitcount));
+		damage: 30, 8;
+		dizzypoints: 0;
+		getpower: 0, 0;
+		givepower: 40, 40;
+		pausetime: 18, 18;
+		guard.pausetime: 12, 12;
+		animtype: Hard;
+		air.animtype: Hard;
+		fall.animtype: Hard;
+		ground.type: High;
+		air.type: High;
+		ground.hittime: 32;
+		ground.slidetime: 18;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		ground.velocity: -6, -6;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: -10.52;
+		guard.cornerpush.veloff: 0;
+		air.velocity: -6, -6;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 1;
+		air.fall: 1;
+		fall.recover: 0;
+		down.recover: 1;
+		forcestand: 1;
+		hitsound: s2, 5;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8014);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8001);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 30) * (map(sparkx.max) := 20), map(sparky) := -10;
+		envshake.time: 12; # super;
+		envshake.freq: 180;
+		envshake.ampl: ifelse((gametime % 2), -4, 4);
+		envshake.decay: 1.0; # envshake.mul = 0.667;
+	}
+}
+
+# End
+if animElemTime(2) >= 0
+&& vel y > 0
+&& vel y > 0
+&& pos y > -vel y {
+	changeState{value: 3401}
+}
+
+#----- Miss -----
+
+#============================================================
+# State 3412
+#============================================================
+[StateDef 3412;
+	type: A;
+	physics: N;
+	moveType: I;
+	ctrl: 0;
+	sprPriority: 2;
+	moveHitpersist: 1;
+]
+
+# Anim
+if !time
+&& anim = 3410 {
+	changeAnim{value: 3412; elem: animElemno(0)}
+}
+
+# Accel
+veladd{y: 0.5}
+
+# End
+if vel y > 0
+&& pos y > -vel y {
+	changeState{value: 3401}
+}
+
+#======================<APEFUCHI KAMUI RIMSE>=============================
+
+#============================================================
+# State 3500
+#============================================================
+[StateDef 3500;
+	type: S;
+	physics: N;
+	moveType: A;
+	anim: 3500;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	powerAdd: -1000 + 0 * (map(superlevel) := 1);
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: ifelse((prevStateNo = [3000, 4999]), 3, ifelse((prevStateNo = [1000, 2999]) && !map(customcombo), 2, 1))}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Strength
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	mapSet{map: "strength"; value: ifelse(map(cmd_strength_c), 2, ifelse(map(cmd_strength_b), 1, 0))}
+}
+
+# Button AI
+ignoreHitPause if AIlevel && time <= 0 {
+	mapSet{map: "strength"; value: 2}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	map(cmd_erase_motion_super) := 1;
+	map(cmd_erase_completed) := 1;
+}
+
+# Cancel Flags
+persistent(0) ignoreHitPause if time <= 0 {
+	mapSet{map: "supercancelflag"; value: (prevStateNo = [1000, 2999] && map(supercancel) && !map(customcombo))}
+	mapSet{map: "hypercancelflag"; value: (prevStateNo = [3000, 4999] && map(hypercancel))}
+}
+
+# Super Cancel Flash
+ignoreHitPause if time % 2 && time = [1, 11]
+&& (map(supercancelflag) || map(hypercancelflag)) {
+	palFx{time: 1; add: 255, 255, 255}
+	map(juggle_count) := 0;
+}
+
+# Custom Combo End
+if !time && map(customcombo) > 0 {
+	mapSet{map: "customcombo"; value: 0}
+	mapSet{map: "juggle_count"; value: 0}
+	palFx{time: 1}
+}
+
+# Correct Projectile Trade
+if (animElem = 7 || animElem = 14 || animElem = 22 || animElem = 26 || animElem = 34)
+|| (numHelper(1250)
+&& helper(1250), stateno = 1250) {
+	hitBy{value2: SCA, AA, AT; time: 1}
+}
+
+# NHB
+if animElemTime(7) < 0 {
+	notHitBy{time: 1; value: SCA}
+}
+
+# Sound
+if time = 3 {
+	playSnd{value: 4, 2; channel: 0}
+}
+
+# Superpause FX
+if map(cfg_superfx)
+&& time = 3 {
+	helper{
+		helpertype: normal;
+		stateno: 8500;
+		id: 8500;
+		name: "Super Charge";
+		posType: p1;
+		pos: -23, -64;
+		supermovetime: 255;
+		size.xscale: 1;
+		size.yscale: 1;
+		ownpal: 1;
+	}
+}
+
+# Superpause
+if time = 3 {
+	superpause{
+		time: 41;
+		movetime: 41;
+		p2defmul: 1;
+		unhittable: 1;
+		anim: ifelse(map(cfg_superfx), -1, 100);
+		pos: -23, -64;
+		sound: s0, 8500;
+		darken: !map(cfg_superfx);
+	}
+}
+
+# Vel
+if animElemTime(38) < 0 {
+	velmul{x: 0.8}
+}
+
+# Vel
+if animElem = 5 {
+	velSet{x: ifelse(map(strength) = 2, 12, ifelse(map(strength) = 1, 8, 4))}
+}
+
+# Vel
+if animElem = 12 || animElem = 20 || animElem = 28 || animElem = 33 || animElem = 38 {
+	velSet{x: ifelse(map(strength) = 2, 6, ifelse(map(strength) = 1, 5, 4))}
+}
+
+# Vel
+if animElem = 45 {
+	velSet{x: 0}
+}
+
+# Sound
+if animElem = 5 {
+	playSnd{value: 5, 11; channel: 0}
+}
+
+# Sound
+if animElem = 6 || animElem = 13 {
+	playSnd{value: 7, 2; stopongethit: 1}
+}
+
+# Sound
+if animElem = 20 || animElem = 25 || animElem = 32 {
+	playSnd{value: 7, 2; freqmul: 1.1; stopongethit: 1}
+}
+
+# Sound
+if animElem = 39 {
+	playSnd{value: 1, 5; stopongethit: 1}
+}
+
+# Sound
+if animElem = 5 {
+	playSnd{value: 0, 102}
+}
+
+# Sound
+if animElem = 38 {
+	playSnd{value: 0, 41}
+}
+
+if animElem = 45 {
+	# Sound
+	playSnd{value: 0, 52}
+	# Dust
+	explod{
+		anim: 8104;
+		sprPriority: -3;
+		posType: p1;
+		scale: 0.5, 0.5;
+		pausemovetime: -1;
+		supermovetime: -1;
+		ownpal: 1;
+	}
+}
+
+# Reflector
+if animElem = 7 || animElem = 14 || animElem = 22 || animElem = 26 || animElem = 34 {
+	helper{
+		helpertype: normal;
+		stateno: 1250;
+		id: 1250;
+		name: "Reflector";
+		posType: p1;
+		ownpal: 1;
+	}
+}
+
+# Sparkles
+if (animElemTime(7) >= 0 && animElemTime(9) < 0)
+|| (animElemTime(14) >= 0 && animElemTime(16) < 0)
+|| (animElemTime(21) >= 0 && animElemTime(23) < 0)
+|| (animElemTime(26) >= 0 && animElemTime(28) < 0)
+|| (animElemTime(33) >= 0 && animElemTime(35) < 0) {
+	explod{
+		anim: 8160;
+		sprPriority: 3;
+		posType: p1;
+		pos: 59, -66;
+		random: 50, 100;
+		facing: ifelse(random < 500, -1, 1);
+		vfacing: ifelse(random < 500, -1, 1);
+		scale: 0.5, 0.5;
+		ownpal: 1;
+	}
+}
+
+# Hit
+if animElem = 7 || animElem = 14 || animElem = 26 {
+	hitdef{
+		#id: stateNo;
+		attr: S, HA;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := (2 + hitcount));
+		damage: 35, 9;
+		dizzypoints: 0;
+		getpower: 0, 0;
+		givepower: 40, 40;
+		pausetime: 4, 4;
+		guard.pausetime: 4, 4;
+		animtype: Hard;
+		air.animtype: Hard;
+		fall.animtype: Hard;
+		ground.type: Low;
+		air.type: Low;
+		ground.hittime: 1 + 24;
+		ground.slidetime: 12;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		ground.velocity: -4.49, 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: -4.49;
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.75, -7.27; # -4.31, -7.27;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		air.fall: 1;
+		fall.recover: 0;
+		down.recover: 1;
+		hitsound: s2, 2;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8014);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8001);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 30) * (map(sparkx.max) := 84), map(sparky) := -56;
+		envshake.time: 12; # super;
+		envshake.freq: 180;
+		envshake.ampl: ifelse((gametime % 2), -4, 4);
+		envshake.decay: 1.0; # envshake.mul = 0.667;
+	}
+}
+
+# Hit
+if animElem = 22 || animElem = 34 {
+	hitdef{
+		#id: stateNo;
+		attr: S, HA;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := (2 + hitcount));
+		damage: 35, 9;
+		dizzypoints: 0;
+		getpower: 0, 0;
+		givepower: 40, 40;
+		pausetime: 4, 4;
+		guard.pausetime: 4, 4;
+		animtype: Hard;
+		air.animtype: Hard;
+		fall.animtype: Hard;
+		ground.type: High;
+		air.type: Low;
+		ground.hittime: 1 + 24;
+		ground.slidetime: 12;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		ground.velocity: -4.49, 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: -4.49;
+		guard.cornerpush.veloff: 0;
+		air.velocity: -2.75, -7.27; # -4.31, -7.27;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 0;
+		air.fall: 1;
+		fall.recover: 0;
+		down.recover: 1;
+		hitsound: s2, 2;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8014);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8001);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 30) * (map(sparkx.max) := 84), map(sparky) := -56;
+		envshake.time: 12; # super;
+		envshake.freq: 180;
+		envshake.ampl: ifelse((gametime % 2), -4, 4);
+		envshake.decay: 1.0; # envshake.mul = 0.667;
+	}
+}
+
+# Hit Final
+if animElem = 40 {
+	hitdef{
+		#id: stateNo;
+		attr: S, HA;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := (2 + hitcount));
+		damage: 45, 11;
+		dizzypoints: 0;
+		getpower: 0, 0;
+		givepower: 40, 40;
+		pausetime: 12, 12;
+		guard.pausetime: 12, 12;
+		animtype: Hard;
+		air.animtype: Hard;
+		fall.animtype: Hard;
+		ground.type: High;
+		air.type: Low;
+		ground.hittime: 1 + 18;
+		ground.slidetime: 12;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		ground.velocity: -8, -4;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: -4.49;
+		guard.cornerpush.veloff: 0;
+		air.velocity: -8, -4;
+		air.cornerpush.veloff: 0;
+		yaccel: 0.4850;
+		fall: 1;
+		fall.recover: 0;
+		down.recover: 1;
+		hitsound: s2, 5;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8014);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8001);
+		sparkxy: -10 + 0 * (map(sparkx.min) := 30) * (map(sparkx.max) := 94), map(sparky) := -64;
+		envshake.time: 12; # super;
+		envshake.freq: 180;
+		envshake.ampl: ifelse((gametime % 2), -4, 4);
+		envshake.decay: 1.0; # envshake.mul = 0.667;
+	}
+}
+
+# Type
+if animElem = 42 {
+	stateTypeSet{moveType: I}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#======================<SUICIDE>=============================
+
+#============================================================
+# State 4000
+#============================================================
+[StateDef 4000;
+	type: S;
+	physics: S;
+	moveType: I;
+	anim: 4000;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+]
+
+# Assert
+assertSpecial{flag: timerfreeze}
+
+# Trans
+ignoreHitPause if time >= 30 {
+	trans{trans: addAlpha; alpha: 256 -ceil(4.27 * (time -30)), ceil(4.27 * (time -30))}
+}
+
+# Soul
+if time = 30 {
+	helper{
+		helpertype: normal;
+		stateno: 4005;
+		id: 4005;
+		name: "Soul";
+		posType: p1;
+		ownpal: 1;
+	}
+}
+
+# Sound
+if animElem = 2 {
+	playSnd{value: 6, 5; channel: 0}
+}
+
+# Sound
+if time = 30 {
+	playSnd{value: 7, 3}
+}
+
+# Sparkles
+if time >= 30
+&& !(time % 2) {
+	explod{
+		anim: 8161;
+		sprPriority: 3;
+		posType: p1;
+		pos: -5, -45;
+		random: 40, 90;
+		vel: 0, -(random / 500.0);
+		facing: ifelse(random < 500, -1, 1);
+		vfacing: ifelse(random < 500, -1, 1);
+		scale: 0.5, 0.5;
+		ownpal: 1;
+	}
+}
+
+# Assert
+if time >= 90 {
+	assertSpecial{flag: nokoslow; flag2: nokosnd}
+}
+
+if time = 90 {
+	# Power
+	powerAdd{value: 3000}
+	# Life
+	lifeset{value: 0}
+}
+
+# End
+if time >= 90 {
+	changeState{value: 5150}
+}
+
+#======================<ZETSUMEI OUGI>=============================
+
+#============================================================
+# State 4100
+#============================================================
+[StateDef 4100;
+	type: S;
+	physics: N;
+	moveType: A;
+	anim: 4100;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+	powerAdd: -3000 + 0 * (map(superlevel) := 3);
+]
+
+# Damage Scaling - Add
+if !time && map(combocheck) {
+	mapAdd{map: "combototal"; value: ifelse((prevStateNo = [3000, 4999]), 3, ifelse((prevStateNo = [1000, 2999]) && !map(customcombo), 2, 1))}
+	mapSet{map: "combocheck"; value: 0}
+}
+
+# Erase Inputs
+persistent(0) ignoreHitPause if !AIlevel && time <= 0 {
+	map(cmd_erase_motion_super) := 1;
+	map(cmd_erase_completed) := 1;
+}
+
+# Cancel Flags
+persistent(0) ignoreHitPause if time <= 0 {
+	mapSet{map: "supercancelflag"; value: (prevStateNo = [1000, 2999] && map(supercancel) && !map(customcombo))}
+	mapSet{map: "hypercancelflag"; value: (prevStateNo = [3000, 4999] && map(hypercancel))}
+}
+
+# Super Cancel Flash
+ignoreHitPause if time % 2 && time = [1, 11]
+&& (map(supercancelflag) || map(hypercancelflag)) {
+	palFx{time: 1; add: 255, 255, 255}
+	map(juggle_count) := 0;
+}
+
+# Custom Combo End
+if !time && map(customcombo) > 0 {
+	mapSet{map: "customcombo"; value: 0}
+	mapSet{map: "juggle_count"; value: 0}
+	palFx{time: 1}
+}
+
+# NHB
+if animElemTime(14) < 0 {
+	notHitBy{time: 1; value: SCA}
+}
+
+# Sound
+if time = 3 {
+	playSnd{value: 6, 8; channel: 0}
+}
+
+# Superpause FX
+if map(cfg_superfx)
+&& time = 3 {
+	helper{
+		helpertype: normal;
+		stateno: 8520;
+		id: 8500;
+		name: "Super Charge";
+		posType: p1;
+		pos: 12, -36;
+		supermovetime: 255;
+		size.xscale: 1;
+		size.yscale: 1;
+		ownpal: 1;
+	}
+}
+
+# Superpause
+if time = 3 {
+	superpause{
+		time: 45;
+		movetime: 45;
+		p2defmul: 1;
+		unhittable: 1;
+		anim: ifelse(map(cfg_superfx), -1, 102);
+		pos: 12, -36;
+		sound: s0, 8520;
+		darken: !map(cfg_superfx);
+	}
+}
+
+# No proximity block
+attackdist{value: 0}
+
+# Hit
+if animElem = 13
+&& (!map(unthrowable) && !map(grabbehind))
+&& map(truebodydistx) <= 36 {
+	hitdef{
+		#id: stateNo;
+		attr: S, HT;
+		hitflag: M;
+		priority: 7, Miss;
+		getpower: 0, 0;
+		givepower: 0, 0;
+		yaccel: 0.4850;
+		fall: 1;
+		fall.recover: 0;
+		down.recover: 0; # cannot mash;
+		down.recovertime: 30;
+		hitsound: s2, 800;
+		hitsound.channel: 2;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + (map(sparkno) := 0) * 0;
+		guard.sparkno: -1 + (map(guard.sparkno) := 0) * 0;
+		sparkxy: -10 + 0 * (map(sparkx.min) := 30) * (map(sparkx.max) := 40), map(sparky) := -50;
+		numhits: 0;
+		p1stateno: 4110;
+		p2stateno: 4115;
+	}
+}
+
+if animElem = 14 {
+	# Sound
+	playSnd{value: 5000, 0; channel: 0}
+	# Sound
+	playSnd{value: 1, 0; stopongethit: 1}
+	# Type
+	stateTypeSet{moveType: I}
+}
+
+# End
+if !animTime {
+	changeState{value: 0; ctrl: 1}
+}
+
+#----- Throw -----
+
+#============================================================
+# State 4110
+#============================================================
+[StateDef 4110;
+	type: S;
+	physics: S;
+	moveType: A;
+	anim: 4110;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 1;
+]
+
+# Safety
+if !time
+&& !numTarget {
+	changeState{value: 0; ctrl: 1}
+}
+
+# Safety
+if !time {
+	superpause{
+		time: 0;
+		p2defmul: 1;
+		anim: -1;
+		sound: -1;
+		darken: 0;
+	}
+}
+
+# Throw
+if !time
+&& numTarget {
+	targetState{value: 4115}
+}
+
+# Throw
+if numTarget {
+	targetfacing{value: -1}
+}
+
+# Width
+width{edge: 48, 0}
+
+# Bind 1
+if numTarget
+&& animElemTime(2) < 0 {
+	targetbind{pos: 40, 0}
+}
+
+# Bind 2
+if numTarget
+&& (animElemTime(2) >= 0 && animElemTime(3) < 0) {
+	targetbind{pos: 14, 0}
+}
+
+# Bind 3
+if numTarget
+&& (animElemTime(3) >= 0 && animElemTime(4) < 0) {
+	targetbind{pos: -14, 0}
+}
+
+# Bind 4
+if numTarget
+&& (animElemTime(4) >= 0 && animElemTime(5) < 0) {
+	targetbind{pos: -40, 0}
+}
+
+# Bind 5
+if numTarget
+&& (animElemTime(5) >= 0 && animElemTime(6) < 0) {
+	targetbind{pos: -24, 0}
+}
+
+# Bind 6
+if numTarget
+&& (animElemTime(6) >= 0 && animElemTime(7) < 0) {
+	targetbind{pos: -8, 0}
+}
+
+# Bind 7
+if numTarget
+&& animElem = 7 {
+	targetbind{pos: 0, 0}
+}
+
+if animElem = 7 {
+	# Throw
+	targetState{value: 4116}
+	# sound
+	playSnd{value: 4, 2; channel: 0}
+	# sound
+	playSnd{value: 1, 5; stopongethit: 1}
+}
+
+# End
+if !animTime {
+	changeState{value: 4111}
+}
+
+#----- Follow -----
+
+#============================================================
+# State 4111
+#============================================================
+[StateDef 4111;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 4111;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+]
+
+if animElem = 2 {
+	# Dust
+	helper{
+		helpertype: normal;
+		stateno: 8100;
+		id: 8100;
+		name: "Jump Dust";
+		posType: p1;
+		ownpal: 1;
+	}
+	# Sound
+	playSnd{value: 0, 41}
+	# Dust
+	helper{
+		helpertype: normal;
+		stateno: 8100;
+		id: 8100;
+		name: "Jump Dust";
+		posType: p1;
+		ownpal: 1;
+	}
+}
+
+# Accel
+if animElemTime(2) >= 0 {
+	veladd{y: 0.6}
+}
+
+# Vel
+if animElem = 2 {
+	velSet{x: 4.5; y: -12}
+}
+
+# End
+if numTarget
+&& vel y >= 0
+&& target, stateno = 4116
+&& (abs(target, pos x -pos x) <= 32 && abs(target, pos y -pos y) <= 32) {
+	changeState{value: 4112}
+}
+
+# End
+if vel y > 0
+&& pos y > -vel y {
+	changeState{value: 52}
+}
+
+#----- Grab midair -----
+
+#============================================================
+# State 4112
+#============================================================
+[StateDef 4112;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 4112;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+]
+
+# Throw
+if !time
+&& numTarget {
+	targetState{value: 4117}
+}
+
+# Throw
+if numTarget {
+	targetfacing{value: -1}
+}
+
+# Width
+width{edge: 16, 0}
+
+# Bind 1
+if numTarget
+&& animElemTime(2) < 0 {
+	targetbind{pos: 12, -20}
+}
+
+# Bind 2
+if numTarget
+&& animElemTime(2) >= 0 {
+	targetbind{pos: 6, -16}
+}
+
+# Sound
+if !time {
+	playSnd{value: 2, 800; channel: 2}
+}
+
+# sound
+if animElem = 2 {
+	playSnd{value: 4, 0; channel: 0}
+	playSnd{value: 1, 5; stopongethit: 1}
+}
+
+# Accel
+if animElemTime(2) >= 0 {
+	veladd{y: 0.5}
+}
+
+# Vel
+if animElem = 2 {
+	velSet{x: 8; y: 8}
+}
+
+# End
+if vel y > 0
+&& pos y > -vel y {
+	changeState{value: 4113}
+}
+
+#----- Hit Ground -----
+
+#============================================================
+# State 4113
+#============================================================
+[StateDef 4113;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 4113;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+]
+
+# Throw
+if !time
+&& numTarget {
+	targetState{value: 4118}
+}
+
+# Throw
+if numTarget {
+	targetfacing{value: -1}
+}
+
+# Width
+width{edge: 16, 0}
+# Pos
+posSet{y: 0}
+
+# Vel
+if animElemTime(2) >= 0 {
+	velSet{x: 6; y: 0}
+}
+
+# Bind 1
+if numTarget
+&& animElemTime(2) < 0 {
+	targetbind{pos: 6, 0}
+}
+
+# Bind 2
+if numTarget
+&& (animElemTime(2) >= 0 && animElemTime(3) < 0) {
+	targetbind{pos: -2, -12}
+}
+
+# Bind 3
+if numTarget
+&& (animElemTime(3) >= 0 && animElemTime(4) < 0) {
+	targetbind{pos: -19, -25}
+}
+
+# Bind 4
+if numTarget
+&& (animElemTime(4) >= 0 && animElemTime(5) < 0) {
+	targetbind{pos: -21, -30}
+}
+
+# Bind 5
+if numTarget
+&& (animElemTime(5) >= 0 && animElemTime(6) < 0) {
+	targetbind{pos: -5, -59}
+}
+
+# Bind 6
+if numTarget
+&& (animElemTime(6) >= 0 && animElemTime(7) < 0) {
+	targetbind{pos: 24, -45}
+}
+
+# Bind 7
+if numTarget
+&& animElemTime(7) >= 0 {
+	targetbind{pos: 27, -33}
+}
+
+if !time
+&& numTarget {
+	# Damage
+	targetlifeadd{value: floor(-80 * map(damagescaling)); dizzy: 0; kill: 0}
+	# GivePower
+	targetpowerAdd{
+		value: 40; # GivePower
+	}
+	# Hitcount
+	hitadd{value: 1}
+}
+
+if !time {
+	# Shake
+	envshake{
+		time: 24;
+		freq: 180;
+		ampl: -4;
+		decay: 1.0;
+	}
+	# FX
+	playSnd{value: 7, 11}
+}
+
+# Dust
+if map(cfg_sparks)
+&& !time {
+	helper{
+		helpertype: normal;
+		stateno: 8110;
+		id: 8110;
+		name: "Impact Dust";
+		posType: p1;
+		pos: 0, -pos y;
+		ownpal: 1;
+	}
+}
+
+# Dust
+if !map(cfg_sparks)
+&& !time {
+	explod{
+		anim: F 62;
+		posType: p1;
+		pos: 0, -pos y;
+		sprPriority: -10;
+		ownpal: 1;
+	}
+}
+
+# Sound
+if animElem = 2 {
+	playSnd{value: 1, 5; stopongethit: 1}
+}
+
+# Dust
+if animElemTime(2) >= 0
+&& !(time % 3) {
+	explod{
+		anim: 8103;
+		sprPriority: 3;
+		posType: p1;
+		pos: 0, -pos y;
+		vel: -2, 0;
+		scale: 0.5, 0.5;
+		pausemovetime: -1;
+		supermovetime: -1;
+		ownpal: 1;
+	}
+}
+
+# Throw
+if !time {
+	targetState{value: 4118}
+}
+
+# End
+if !animTime {
+	changeState{value: 4120}
+}
+
+#----- Stab -----
+
+#============================================================
+# State 4120
+#============================================================
+[StateDef 4120;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 4120;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+]
+
+# Kill
+if numTarget {
+	if ((animElem = 2 || animElem = 6 || animElem = 10)
+	&& target, life <= (80 * map(damagescaling)))
+	|| (animElem = 14
+	&& target, life <= (80 * map(damagescaling))) {
+		changeState{value: 4130}
+	}
+}
+
+# Throw
+if !time
+&& numTarget {
+	targetState{value: 4125}
+}
+
+# Throw
+if numTarget {
+	targetfacing{value: -1}
+}
+
+# Bind
+if numTarget
+&& (time && animElemTime(17) < 0) {
+	bindtotarget{pos: 0, 34 -(target, const(size.ground.front))}
+}
+
+# Bind
+if numTarget
+&& animElemTime(17) >= 0 {
+	bindtotarget{pos: 0, -(target, const(size.ground.front))}
+}
+
+# Damage
+if numTarget
+&& (animElem = 4 || animElem = 8 || animElem = 12) {
+	targetlifeadd{value: floor(-80 * map(damagescaling)); dizzy: 0; kill: 0}
+}
+
+# Damage
+if numTarget
+&& animElem = 17 {
+	targetlifeadd{value: floor(-80 * map(damagescaling)); dizzy: 0; kill: 1}
+}
+
+if numTarget
+&& (animElem = 4 || animElem = 8 || animElem = 12 || animElem = 17) {
+	# GivePower
+	targetpowerAdd{
+		value: 40; # GivePower
+	}
+	# Hitcount
+	hitadd{value: 1}
+	# Throw
+	targetState{value: 4126}
+}
+
+# speech
+if animElem = 4 || animElem = 8 || animElem = 12 {
+	playSnd{value: 4, 4; channel: 0}
+}
+
+# speech
+if animElem = 17 {
+	playSnd{value: 4, 1; channel: 0}
+}
+
+# whiffsound
+if animElem = 4 || animElem = 8 || animElem = 12 {
+	playSnd{value: 1, 8; stopongethit: 1}
+}
+
+# whiffsound
+if animElem = 17 {
+	playSnd{value: 1, 5; stopongethit: 1}
+}
+
+# Hitsound
+if numTarget
+&& (animElem = 4 || animElem = 8 || animElem = 12) {
+	playSnd{value: 2, 8; channel: 2}
+}
+
+# Hitsound
+if numTarget
+&& animElem = 17 {
+	playSnd{value: 2, 5; channel: 2}
+}
+
+# Shake
+if numTarget
+&& (animElem = 4 || animElem = 8 || animElem = 12 || animElem = 17) {
+	envshake{
+		time: 24;
+		freq: 180;
+		ampl: -4;
+		decay: 1.0;
+	}
+}
+
+# Throw
+if numTarget {
+	if (target, name = "Bulleta" || target, name = "Baby Bonnie Hood")
+	|| target, name = "Dizzy"
+	|| (target, name = "Felicia" || target, name = "cvsfelicia")
+	|| (target, name = "Jam" || target, name = "Jam Kuradoberi" || target, name = "Kuradoberi Jam")
+	|| (target, name = "Lei-Lei" || target, name = "Hsien-ko")
+	|| target, name = "Makoto"
+	|| target, name = "Q-Bee"
+	|| target, name = "Yamazaki" {
+		targetState{value: 4129}
+	}
+}
+
+# End
+if !animTime {
+	changeState{value: 4122}
+}
+
+#----- Jump off -----
+
+#============================================================
+# State 4122
+#============================================================
+[StateDef 4122;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 4122;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+]
+
+# Throw
+if !time
+&& numTarget
+&& target, alive {
+	targetState{value: 4127}
+}
+
+# Throw
+if !time
+&& numTarget
+&& !(target, alive) {
+	targetState{value: 4135}
+}
+
+# Throw
+if numTarget {
+	targetfacing{value: -1}
+}
+
+# Pos
+if !time
+&& pos y > 0 {
+	posSet{y: 0}
+}
+
+# Accel
+veladd{y: 0.6}
+
+# Vel
+if !time {
+	velSet{x: -4; y: -8}
+}
+
+# End
+if vel y > 0
+&& pos y > -vel y {
+	changeState{value: 52}
+}
+
+#----- Finisher -----
+
+#============================================================
+# State 4130
+#============================================================
+[StateDef 4130;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 4130;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+]
+
+# Throw
+if !time
+&& numTarget {
+	targetState{value: 4125}
+}
+
+if numTarget {
+	# Throw
+	targetfacing{value: -1}
+	# Bind
+	bindtotarget{pos: 0, 34 -(target, const(size.ground.front))}
+}
+
+if numTarget
+&& animElem = 20 {
+	# Damage
+	targetlifeadd{value: -9999; dizzy: 0; absolute: 1}
+	# GivePower
+	targetpowerAdd{
+		value: 40; # GivePower
+	}
+	# Hitcount
+	hitadd{value: 1}
+	# Throw
+	targetState{value: 4126}
+}
+
+# speech
+if animElem = 1 {
+	playSnd{value: 6, 6; channel: 0}
+}
+
+# speech
+if animElem = 10 {
+	playSnd{value: 6, 7; channel: 0}
+}
+
+# whiffsound
+if animElem = 20 {
+	playSnd{value: 1, 8; stopongethit: 1}
+}
+
+if numTarget
+&& animElem = 20 {
+	# Hitsound
+	playSnd{value: 2, 8; channel: 2}
+	# Shake
+	envshake{
+		time: 24;
+		freq: 180;
+		ampl: -4;
+		decay: 1.0;
+	}
+}
+
+# Throw
+if numTarget {
+	if (target, name = "Bulleta" || target, name = "Baby Bonnie Hood")
+	|| target, name = "Dizzy"
+	|| (target, name = "Felicia" || target, name = "cvsfelicia")
+	|| (target, name = "Jam" || target, name = "Jam Kuradoberi" || target, name = "Kuradoberi Jam")
+	|| (target, name = "Lei-Lei" || target, name = "Hsien-ko")
+	|| target, name = "Makoto"
+	|| target, name = "Q-Bee"
+	|| target, name = "Yamazaki" {
+		targetState{value: 4129}
+	}
+}
+
+# End
+if ((animElemTime(23) >= 6 && numTarget)
+&& (target, alive || target, stateno = 4129))
+|| ((animElemTime(23) >= 6 && numEnemy)
+&& (enemynear, stateno != 5150 || (enemynear, anim != 5110 && enemynear, anim != 5150))) {
+	changeState{value: 4122}
+}
+
+# End
+if winko
+&& animElemTime(23) >= 60 {
+	changeState{value: 4131}
+}
+
+#----- Win Pose -----
+
+#============================================================
+# State 4131
+#============================================================
+[StateDef 4131;
+	type: S;
+	physics: N;
+	moveType: I;
+	velSet: 0, 0;
+	sprPriority: 2;
+]
+
+# Wait
+if time < 180 {
+	assertSpecial{flag: roundnotover}
+}
+
+# Anim
+if anim != 4131 {
+	changeAnim{value: 4131}
+}
+
+# Speech
+if animElem = 1 {
+	playSnd{value: 6, 5; channel: 0}
+}
+
+# Throw
+if numTarget {
+	if (target, name = "Bulleta" || target, name = "Baby Bonnie Hood")
+	|| target, name = "Dizzy"
+	|| (target, name = "Felicia" || target, name = "cvsfelicia")
+	|| (target, name = "Jam" || target, name = "Jam Kuradoberi" || target, name = "Kuradoberi Jam")
+	|| (target, name = "Lei-Lei" || target, name = "Hsien-ko")
+	|| target, name = "Makoto"
+	|| target, name = "Q-Bee"
+	|| target, name = "Yamazaki" {
+		targetState{value: 4129}
+	}
+}
+
+# Allow Round End
+if time >= 120
+&& roundState = [2, 3]
+&& time > (fightscreenvar(round.over.hittime) + fightscreenvar(round.over.waittime) + fightscreenvar(round.over.wintime)) {
+	ctrlset{value: 1}
+}
+
+# End
+if (numTarget
+&& (target, alive || target, stateno = 4129))
+|| (numEnemy
+&& (enemynear, stateno != 5150 || (enemynear, anim != 5110 && enemynear, anim != 5150))) {
+	changeState{value: 4122}
+}
+
+#----- Target -----
+
+#============================================================
+# State 4115
+#============================================================
+[StateDef 4115;
+	type: A;
+	physics: N;
+	moveType: H;
+	velSet: 0, 0;
+	sprPriority: 2;
+]
+
+# Anim
+if !time {
+	changeAnim2{value: 4115}
+}
+
+# Camera
+screenBound{value: 0; movecamera: 0, 0}
+# Sprite Priority
+sprPriority{value: ifelse(animElemTime(2) >= 0, 2, 0)}
+
+# Safety
+if time >= 180 {
+	selfState{value: 5040}
+}
+
+#----- Target Thrown -----
+
+#============================================================
+# State 4116
+#============================================================
+[StateDef 4116;
+	type: A;
+	physics: N;
+	moveType: H;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+]
+
+# NHB
+notHitBy{time: 1; value: SCA}
+# Camera
+screenBound{value: 1; movecamera: 1, 0}
+# Push
+playerPush{value: 0}
+
+# Anim
+if !time
+|| vel y < -2 {
+	changeAnim{value: 5030}
+}
+
+# Anim
+if selfanimexist(5035)
+&& (anim = 5030 && vel y >= -2) {
+	changeAnim{value: 5035}
+}
+
+# Anim
+if (!selfanimexist(5035)
+&& (anim = 5030 && vel y >= -2))
+|| (!animTime
+&& anim = 5035) {
+	changeAnim{value: 5050}
+}
+
+# Accel
+veladd{y: 0.6}
+
+# Vel
+if !time {
+	velSet{x: -3; y: -15}
+}
+
+# End
+if vel y > 0
+&& pos y >= 0 {
+	selfState{value: 5100}
+}
+
+#----- Target Caught -----
+
+#============================================================
+# State 4117
+#============================================================
+[StateDef 4117;
+	type: A;
+	physics: N;
+	moveType: H;
+	velSet: 0, 0;
+	sprPriority: 0;
+]
+
+# Anim
+if !time {
+	changeAnim2{value: 4117}
+}
+
+# Camera
+screenBound{value: 0; movecamera: 0, 0}
+
+# Safety
+if time >= 180 {
+	selfState{value: 5040}
+}
+
+#----- Target Grounded -----
+
+#============================================================
+# State 4118
+#============================================================
+[StateDef 4118;
+	type: A;
+	physics: N;
+	moveType: H;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 0;
+]
+
+# Anim
+if !time {
+	changeAnim2{value: 4118}
+}
+
+# Camera
+screenBound{value: 0; movecamera: 0, 0}
+
+# Safety
+if time >= 180 {
+	selfState{value: 5040}
+}
+
+#----- Target Ready -----
+
+#============================================================
+# State 4125
+#============================================================
+[StateDef 4125;
+	type: L;
+	physics: N;
+	moveType: H;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 0;
+]
+
+# Pos
+posSet{y: 0}
+# Width
+width{edge: 0, 32}
+# Var
+varSet{sysv: 0; value: 1}
+# Anim
+changeAnim2{value: 4125}
+
+# End
+if time >= 300 {
+	selfState{value: 5110}
+}
+
+# End
+if !alive {
+	selfState{value: 5150}
+}
+
+#----- Target Stabbed -----
+
+#============================================================
+# State 4126
+#============================================================
+[StateDef 4126;
+	type: L;
+	physics: N;
+	moveType: H;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 0;
+]
+
+# NHB
+notHitBy{time: 1; value: SCA}
+# Pos
+posSet{y: 0}
+# Width
+width{edge: 0, 32}
+
+# Anim
+if !time {
+	changeAnim{value: 5080}
+}
+
+# End
+if !animTime || time >= 12 {
+	changeState{value: 4125}
+}
+
+#----- Target hit back -----
+
+#============================================================
+# State 4127
+#============================================================
+[StateDef 4127;
+	type: A;
+	physics: N;
+	moveType: H;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 0;
+]
+
+# Anim
+if !time {
+	changeAnim{value: 5030}
+}
+
+# Anim
+if selfanimexist(5035)
+&& anim = 5030
+&& !animTime {
+	changeAnim{value: 5035}
+}
+
+# Anim
+if (!selfanimexist(5035)
+&& !animTime
+&& anim = 5030)
+|| (!animTime
+&& anim = 5035) {
+	changeAnim{value: 5050}
+}
+
+# Accel
+veladd{y: 0.6}
+
+# Vel
+if !time {
+	velSet{x: -2.66; y: -6}
+}
+
+# End
+if vel y > 0
+&& pos y > -vel y {
+	selfState{value: 5100}
+}
+
+#----- Target Recover -----
+
+#============================================================
+# State 4128
+#============================================================
+[StateDef 4128;
+	type: L;
+	physics: N;
+	moveType: H;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 0;
+]
+
+# Pos
+posSet{y: 0}
+
+# Anim
+if !time
+&& anim != 5110 {
+	changeAnim{value: 5110}
+}
+
+# End
+if time >= 24 {
+	selfState{value: 5120}
+}
+
+#----- Target Ready -----
+
+#============================================================
+# State 4129
+#============================================================
+[StateDef 4129;
+	type: L;
+	physics: N;
+	moveType: H;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 0;
+]
+
+# Pos
+posSet{y: 0}
+# Width
+width{edge: 0, 32}
+# Var
+varSet{sysv: 0; value: 1}
+# Anim
+changeAnim2{value: 4129}
+
+# End
+if time >= 300 {
+	selfState{value: 5110}
+}
+
+#----- Target KO -----
+
+#============================================================
+# State 4135
+#============================================================
+[StateDef 4135;
+	type: L;
+	physics: N;
+	moveType: H;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 0;
+]
+
+# Pos
+posSet{y: 0}
+# End
+selfState{value: ifelse(alive, 5110, 5150)}

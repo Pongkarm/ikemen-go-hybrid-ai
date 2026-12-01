@@ -1,0 +1,73 @@
+;===============================================================================================
+;---| キャラクター定義 |------------------------------------------------------------------------
+;===============================================================================================
+;
+;===========================================================================
+;-| 基本情報 |--------------------------------------------------------------
+[Info]
+Name         = "TFS Lilly"; Tsundere Familiar Spirit
+DisplayName  = "Lilly"
+Author       = "CSNkz"
+VersionDate  = 09,02,2018
+MugenVersion = 04,14,2002
+Pal.Defaults = 1
+
+;===========================================================================
+;-| 各種ファイル |----------------------------------------------------------
+[Files]
+Cmd    = Sys/Lilly_CMD.cns
+Cns    = Sys/Lilly.cns
+Sprite = Dat/Lilly.sff
+Anim   = Dat/Lilly.air
+Sound  = Dat/Lilly.snd
+
+StCommon = Sys/Lilly_Common.cns
+St  = Sys/Lilly_00_IN.st	;基本動作
+St1 = Sys/Lilly_01_NA.st	;通常技
+St2 = Sys/Lilly_02_SA.st	;必殺技
+St3 = Sys/Lilly_03_HA.st	;超必殺技
+St4 = Sys/Lilly_04_HL.st	;ヘルパー
+St5 = Sys/Lilly_05_-2.st	;常時監視
+St6 = Sys/Lilly_06_-3.st	;AI
+;St7 = Sys/Lilly_07_		;
+;St8 = Sys/Lilly_08_		;
+;St9 = Sys/Lilly_09_		;
+
+;===========================================================================
+;-| カラーパレット |--------------------------------------------------------
+Pal1  = Act/Lilly_Tsundere.act	;ツンデレ思春期タイプ
+Pal2  = Act/Lilly_Maou.act	;まおーさま
+Pal3  = Act/Lilly_Sylphy.act	;シルフィーヌ姫
+Pal4  = Act/Lilly_Eushully.act	;エウシュリーちゃん
+Pal5  = Act/Lilly_Celica.act	;神殺しセリカ
+Pal6  = Act/Lilly_Forneus.act	;魔神フォルネウス
+Pal7  = Act/Lilly_Valefor.act	;魔神ヴァレフォル
+Pal8  = Act/Lilly_Berial.act	;魔神ベリアル
+Pal9  = Act/Lilly_Latenneal.act	;魔神ラテンニール
+Pal10 = Act/Lilly_Tiamat.act	;古神ティアマト
+Pal11 = Act/Lilly_N11.act	;
+Pal12 = Act/Lilly_N12.act	;
+
+;-| 未使用カラーパレット |--------------------------------------------------
+;	Act/Lilly_Lori.act	;少女タイプ
+;	Act/Lilly_obsn.act	;成人タイプ
+;	Act/Lilly_Colette.act	;コレット
+;	Act/Lilly_Bridget.act	;ブリジット
+;	Act/Lilly_Deadra.act	;ディアドラ
+;	Act/Lilly_BlackEu.act	;黒エウシュリー
+;	Act/Lilly_Yuera.act	;ユエラ
+;	Act/Lilly_Noelia.act	;ノエリア
+;	Act/Lilly_12P.act	;12P一発ネタカラー
+;
+; エウシュリー以外
+;	Act/Lilly_Koakuma.act	;小悪魔
+;		
+;
+;===========================================================================
+;-| ストーリーボード設定 |--------------------------------------------------
+;[Arcade]
+;Intro.Storyboard  = Intro.def
+;Ending.Storyboard = Ending.def
+;
+;===============================================================================================
+;===============================================================================================

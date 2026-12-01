@@ -1,0 +1,46 @@
+# Python virtual environments & bytecode
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# macOS OS files
+.DS_Store
+._*
+
+# Ikemen GO engine binaries & default assets (download from https://ikemen-engine.github.io)
+I.K.E.M.E.N-Go.app/
+Ikemen_GO.command
+LICENSES.txt
+font/
+sound/
+stages/
+video/
+save/
+
+# Keep only data/select.def from data/
+data/*
+!data/select.def
+
+# Keep only Lua mods from external/mods/
+external/*
+!external/mods/
+external/mods/*
+!external/mods/*.lua
+
+# Exclude default engine characters (keep only the 6 custom characters)
+chars/kfm/
+chars/kfm720/
+chars/kfm_zaxis/
+chars/kfm_zss/
+
+# Runtime logs, telemetry dumps, backups, and teacher reference folder
+*.log
+ai_telemetry.tsv
+shared_telemetry.json
+*_backup.*
+ai_model_old.json
+version_recap.md
+ที่ครูให้มา/

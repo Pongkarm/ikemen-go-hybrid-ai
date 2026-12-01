@@ -1,0 +1,316 @@
+;===================================
+;　基本設定・基本動作・通常技 の設定
+;  ===================================
+[Data]
+life = 950          ;スタート時の体力総計
+power  = 5000        ;パワーゲージ最大値（オプション・デフォルトは5000=Lv.5）
+attack =  85        ;攻撃力パーセンテージ （多いほど強くなります Def:85%）
+defence = 90         ;防御力パーセンテージ （多いほど強くなります Def:90%）
+fall.defence_up = 90 ;ダウン時に攻撃された時に一時的に上がる防御力のパーセンテージ
+liedown.time = 60    ;ダウンしてから起き上がるまでの時間
+airjuggle = 6000         ;ジャグルポイント数
+sparkno = 2        ;ディフォルトのスパーク番号
+guard.sparkno = 40 ;ガード時のディフォルトスパーク番
+KO.echo = 0          ;1にするとKOされた時に声にエコーがかかります
+volume = 270           ;ボリュームオフセット (negative for softer)
+intpersistindex=48     ;次のラウンドに引き継ぐ変数（Def:Var(48)以降）
+FloatPersistIndex = 0  ;次のラウンドに引き継ぐ変数（Def:Fvar(0)以降）
+
+[Size]
+xscale = 1           ;水平方向の縮尺
+yscale = 1           ;垂直方向の縮尺
+ground.back = 15     ;キャラクターの幅（後方、地上）
+ground.front = 15     ;キャラクターの幅（前方、地上）
+air.back = 15        ;キャラクターの幅（後方、空中）
+air.front = 15       ;キャラクターの幅（前方、空中）
+z.width = 3          ;Player width (into and out)（現在使用されていないと思われます）
+height = 60	     ;キャラクターの高さ
+attack.width = 4,4   ;Default attack width: back, front（現在使用されていないと思われます）
+attack.dist = 160    ;攻撃時に相手がガード体勢に入る最低距離（最大320）
+proj.attack.dist = 160 ;相手がガード体勢に入る発射物との最低距離（最大320）
+proj.doscale = 0     ;xscale, yscaleの設定が発射物にも適用するかどうか（1で有効）
+head.pos = -5, -60   ;頭の大体の座標（BindToTarget使用時に必要です。）
+mid.pos = -5, -40    ;体中心の大体の座標（BindToTarget使用時に必要です。）
+shadowoffset = 0     ;影の垂直方向オフセット
+
+
+[Movement]
+airjump.num = 1      ;空中ジャンプの回数 （オプション）
+airjump.height = 35  ;空中ジャンプに必要な最低限の高さ （オプション）
+yaccel = .43         ;垂直方向にかかる加速度（重力）
+stand.friction = .85  ;立ち状態での摩擦係数
+crouch.friction = .82 ;しゃがみ状態での摩擦係数
+
+[Velocity]
+walk.fwd  = 3.8      ;前に歩く時の速度
+walk.back = -3.8     ;後ろに歩く時の速度
+run.fwd  =  7,-4 ;前に走る時の速度 (x, y) ホップさせる時はyを0以下にします
+run.back =  -5,-3 ;後ろに走る時の速度 (x, y) 走らせる時はyを0にします
+jump.neu = 0,-8.1    ;ジャンプ時の垂直移動速度 (x, y)
+jump.back = -4.0    ;後ろにジャンプした時の水平移動速度
+jump.fwd = 4.0       ;前にジャンプした時の水平移動速度
+runjump.back = -3.5,-8.1 ;後ろに走りながらのジャンプ時の速度指定 (オプション)
+runjump.fwd = 4,-8.1      ;前に走りながらのジャンプ時の速度指定 (オプション)
+airjump.neu = 0,-8.1      ;空中ジャンプ時の垂直移動速度  (オプション)
+airjump.back = -3.55,-8.1 ;空中で後ろにジャンプした時の水平移動速度
+airjump.fwd = 3.5,-8.1    ;空中で前にジャンプした時の水平移動速度
+
+;-----------------------
+;敗北
+[Statedef 170]
+type = S
+ctrl = 0
+anim = 170
+velset = 0,0,0
+
+[State 810, 3]
+type = PlaySnd
+trigger1 = Time = 1
+value =s 11, 0
+
+
+[State 170 , 1]
+type = NotHitBy
+trigger1 = Time >= 0
+value = SCA
+time = 1
+
+;---------------------------------------------------------------------------
+;勝利ポーズ分岐（common1.cnsには無いけど、これもコモンステート）
+[StateDef 180]
+Type   = S
+Ctrl   = 0
+VelSet = 0,0
+
+[State 180, 無敵]
+Type     = NotHitBy
+Trigger1 = 1
+Value    = SAC
+Time     = 1
+
+[State 180, varrandom];分岐用変数
+type     = VarSet
+trigger1 = !Time
+fvar(3)   = 0
+;--------------------------------------[余裕勝利]
+
+[State 180, 変数] ;分岐用変数
+type     = VarSet
+trigger1 = !Time
+trigger1 = (100*Life/LifeMax) > 90
+fvar(3)   = 10
+
+[State 180, 変数] ;分岐用変数
+type     = VarSet
+trigger1 = !Time
+trigger1 = Life = LifeMax
+fvar(3)   = 15
+
+[State 180, ステート変更]
+Type     = ChangeState
+Trigger1 = Fvar(3) >= 10
+value    = 182
+
+;--------------------------------------[通常勝利]
+
+[State 180, ステート変更]
+Type     = ChangeState
+Trigger1 = !Time
+value    = 181
+;---------------------------------------------------------------------------
+;勝利ポーズ1（演出なし）
+[Statedef 181]
+type = S
+ctrl = 0
+anim = 181
+velset = 0,0
+
+[State 5900]
+type = varadd
+triggerall = teamside = 1
+triggerall = !IsHomeTeam
+trigger1 = wintime
+trigger1 = time < 10+floor(10*Life/LifeMax)
+var(50) = 8
+
+[State 5900]
+type = varadd
+triggerall = teamside = 1
+triggerall = !IsHomeTeam
+trigger1 = winko
+trigger1 = !winperfect
+trigger1 = time < 10+floor(10*Life/LifeMax)
+var(50) = 10
+
+[State 5900]
+type = varadd
+triggerall = teamside = 1
+triggerall = !IsHomeTeam
+trigger1 = winko
+trigger1 = time = 1
+var(50) = 100-var(45)
+
+[State 810, 3]
+type = PlaySnd
+trigger1 = Time = 1
+value =s 0, 13
+;---------------------------------------------------------------------------
+;勝利ポーズ2（演出あり）
+[Statedef 182]
+type = S
+ctrl = 0
+anim = 181
+velset = 0,0
+
+[State 5900]
+type = varadd
+triggerall = teamside = 1
+triggerall = !IsHomeTeam
+trigger1 = winperfect
+trigger1 = time = 0
+var(50) = 100
+
+[State 5900]
+type = varadd
+triggerall = teamside = 1
+triggerall = !IsHomeTeam
+trigger1 = winko
+trigger1 =time= 1
+var(50) = 100-var(45)
+
+[State 5900]
+type = varadd
+triggerall = teamside = 1
+triggerall = !IsHomeTeam
+trigger1 = wintime
+trigger1 = time < 10+floor(10*Life/LifeMax)
+var(50) = 8
+
+[State 5900]
+type = varadd
+triggerall = teamside = 1
+triggerall = !IsHomeTeam
+trigger1 = winko
+trigger1 = time < 10+floor(10*Life/LifeMax)
+var(50) = 10
+
+
+[State 810, 3]
+type = PlaySnd
+trigger1 = Time = 1
+value =s 0, 14
+
+[State 810, 3]
+type = PlaySnd
+trigger1 = Time = 1
+value =s 2, 0
+
+
+[State 1001, Effect]
+type = Explod
+trigger1 = time = 1
+anim = 1550
+scale = 1,1
+postype = p1
+pos = 45,5
+sprpriority = -2
+supermove = 1
+ownpal = 1
+bindtime = -1
+ID = 1550
+
+[State 1001, Effect]
+type = Explod
+trigger1 = time = 1
+anim = 1550
+scale = 1,1
+postype = p1
+pos = -45,5
+sprpriority = -2
+supermove = 1
+ownpal = 1
+bindtime = -1
+ID = 1550
+
+;PERFECT
+[state -2]
+type=explod
+triggerall= palno!=12
+triggerall=palno!=8 && sysvar(4)=0 && var(54)=0
+trigger1 = NumExplod(6600)=0
+trigger1 = var(0) = 1
+trigger1 = fvar(3) = 15
+anim = 6600
+ID = 6600
+pos = 160-150*var(0), 80
+postype = Left
+bindtime = -1
+;removetime = -1
+ownpal = 1
+sprpriority = 10
+facing = 0
+scale = 0.3, 0.3
+pausemovetime = 99999
+supermovetime = 99999
+ignorehitpause = 1
+
+[state -2]
+type=explod
+triggerall= palno!=12
+triggerall=palno!=8 && sysvar(4)=0 && var(54)=0
+trigger1 = NumExplod(6600)=0 
+trigger1 = var(0) = -1
+trigger1 = fvar(3) = 15
+anim = 6601
+ID = 6600
+pos = 160-150*var(0), 80
+postype = Left
+bindtime = -1
+;removetime = -1
+ownpal = 1
+sprpriority = 10
+facing = 0
+scale = 0.3, 0.3
+pausemovetime = 99999
+supermovetime = 99999
+ignorehitpause = 1
+
+[state ]
+type = varset
+trigger1 = time=1
+tirgger1 = fvar(3) > 10
+fvar(3)   = 10 
+
+;----------------------------------------------------------------------------
+[Statedef 191]
+type = S
+ctrl = 0
+anim = 190
+velset = 0,0
+
+[state ]
+type=poweradd
+trigger1=var(56)=0
+value = ifelse(power<1000,1000,0)
+
+[state ]
+type=poweradd
+trigger1=var(56)=1
+value = ifelse(power<5000,5000,0)
+
+[State 810, 3]
+type = PlaySnd
+trigger1 = Time = 1
+value =s 0, 6
+
+[State 191, 特殊効果]
+type = AssertSpecial
+trigger1 = 1
+flag = Intro ;イントロの状態
+
+[State 191, ステート変更];不具合がある場合はここの13000を0に変えてください
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 13000
+ctrl=0
+

@@ -1,0 +1,3968 @@
+;===============================================================================================
+;---| Common State |----------------------------------------------------------------------------
+;===============================================================================================
+;
+;-----------------------------------------------------------------------------------------------
+; Common state file for M.U.G.E.N beta 2002.04.14
+;	
+; System variables usage
+; ----------------------
+; Var name    Type   Purpose
+; --------    ----   -------
+; sysvar(0)   Temp   Set by state 5081 (HITL_SLIDE) to 1 to prevent
+;                    showing ground hit frame in state 5110 (HIT_LIEDOWN).
+;                    Used by guarding states.
+; sysvar(1)   Temp   Used by state 40 (Jump Start) amd 45 (Air Jump Start)
+;                    to keep track of which way to jump.
+;                    Used by state 5100 and 5110 to remember downward
+;                    velocity of player just before hitting the ground.
+;                    Used in state 5080 for storing the anim # to display.
+;
+; The following states have special handling within MUGEN, and should be
+; overridden with caution:
+; Jump Start (40): airjumping bookkeeping at time = 0
+; All guard states (120-155): guard handling throughout state
+; Hit_trip, shaking (5070): defence increases at time = 0
+; Hit_bounce (5100): defence increases at time = 0, player becomes
+;                    invincible if within 10 ticks of getting up
+; Hit_liedown (5110): player changes to get-up state (5120) when ready
+; Hit_getup (5120): player's defence is restored to normal at time = 0
+; Hitfall_recover (5200): player's defence is restored at time = 0
+; Hitfall_airrecover (5210): player's defence is restored at time = 0
+;
+;-----------------------------------------------------------------------------------------------
+; 『コモンステート』について
+; コモンステートとは、全キャラ共通の基本動作のステートです
+; 通常は特に変更しない限り、M.U.G.E.N本体のdataフォルダにある
+;「common1.cns（コモンステートファイル）」を使います。
+;
+; しかし、もしもあなたのキャラのステートファイルでcommon1.cnsと同じ番号の
+; 基本動作のステートを作った場合は処理が上書きされ、
+; common1.cns側の同じ番号のステートは無効になります
+;
+; common1.cnsのプログラム優先度は最低に属しているので、
+; ステートの作成には番号に注意しないといけません
+;
+;===============================================================================================
+; - 基本動作 -
+;===============================================================================================
+;[基本ステートの設定]
+;その動作を行うことが出来る条件および動作を決定
+;
+;[Statedef ***]:***はこれから行う動作のステート番号であり、任意の数値を入れる
+;
+;Type:ステートの状態を選択
+;S:立ち、C:しゃがみ、A:空中、L:倒れ、U:直前のステートと同じ
+;
+;MoveType:ステートの動作の種類を選択
+;A:攻撃、I:通常動作、H:ダメージ、U:直前のステートと同じ
+;
+;Physics:ステートにかかる力の種類を選択
+;S:立っている時の摩擦係数の影響を受ける
+;C:しゃがんでいる時の摩擦係数の影響を受ける
+;A:重力加速度の影響を受ける
+;N:いずれの影響も受けない
+;
+;VelSet:ステートの移動速度を設定
+;0,0:それぞれX軸方向の速度,Y軸方向の速度
+;MUGENの場合、Y軸方向の値は下に行けば行くほど大きくなる
+;
+;Ctrl:キー入力をうけつけるかどうかを設定
+;0:受け付けない、1:受け付ける
+;
+;Anim:このステートで表示するアニメーションの番号を決定
+;記述しない場合、前のステートのアニメーションが引き継がれる
+;
+;PowerAdd:このステートに入った瞬間に増減するパワーゲージ量を決定
+;
+;SpPpriority:ステート(画像)の表示順を設定
+;値が大きいほど画面手前に表示
+;
+;Juggle:空中にいる状態の攻撃で、どのくらいコンボが続くかを決めるための設定
+;事前に設定したairjuggleの値からここで設定した値を引いていき、
+;値が0以下になるまでコンボを続けることができる
+;
+;
+;===========================================================================
+;-| 立ち状態・待機 |--------------------------------------------------------
+;すべての動作の基点、基本的に動作を終えたらこのステートに戻ってきます
+[StateDef 0]
+Type = S
+Physics = S
+SprPriority = 0
+
+[State 0, CtrlSet]
+Type = CtrlSet
+Trigger1 = RoundState = 3
+Trigger1 = Ctrl = 0
+Value = 1
+
+[State 0, ChangeState]; 空中に迷い込んだ場合
+Type = ChangeState
+Trigger1 = Pos Y<0
+Value = 51
+
+[State 0, ChangeState]; AIフラグ,AI用待機ステートへ
+Type = Null;ChangeState
+TriggerAll = (Var(59) >= 1) && (RoundState = 2)
+Trigger1 = Alive
+;Trigger1 = Ctrl
+Value = 9
+
+;-| アニメ変更 |----------------------------------
+[State 0, ChangeAnim]; 振り向き動作から移行(通常)
+Type = ChangeAnim
+Trigger1 = (Anim != 0) && (Anim != 1) && (Anim != 5)
+Trigger2 = (Anim = 5) && (AnimTime = 0); Turn Anim over
+Value = 0
+
+[State 0, ChangeAnim]; 待機動作
+Type = ChangeAnim
+Trigger1 = (RoundState = [0,2])
+Trigger1 = (Anim = 0) && (Time >= 188)
+Value = 1
+
+;-| 位置・速度 |----------------------------------
+[State 0, VelSet]; Y方向の速度を0に
+Type = VelSet
+Trigger1 = Time = 0
+Y = 0
+
+[State 0, VelSet]; 低速になるか4フレーム経過で停止
+Type = VelSet
+Trigger1 = Abs(Vel X) < 2
+Trigger2 = Time = 4
+X = 0
+
+;-| ステート変更 |--------------------------------
+[State 0, ChangeState]; 生存判定
+Type = ChangeState
+Trigger1 = !Alive
+Value = 5050
+Ctrl = 0
+
+[State 0, ChangeState]; 空中浮遊防止
+Type = ChangeState
+Trigger1 = Pos Y < 0
+Value = 51
+
+[State 0, DestroySelf]; 分身回避用ヘルパー削除
+Type = DestroySelf
+Trigger1 = IsHelper
+IgnoreHitPause = 1
+
+;===========================================================================
+;-| 地上待機・AI用 |--------------------------------------------------------
+;なにもさせないステート
+[StateDef 5]
+Type = S
+MoveType = I
+Physics = S
+Anim = 0
+VelSet = 0, 0
+Ctrl = 0
+SprPriority = 0
+
+[State 5, CtrlSet]
+Type = CtrlSet
+TriggerAll = (var(59) > 0) && (Ctrl = 0)
+Trigger1 = Time > 92
+Trigger2 = InGuardDist
+Value = 1
+
+[State 5, Turn] 
+Type = Turn 
+Trigger1 = P2Dist X < 0 
+Value = 1
+
+;-| ステート変更 |--------------------------------
+[State 5, ChangeState]
+Type = ChangeState
+TriggerAll = (RoundState = 2) && (var(59) = 0)
+Trigger1 = (RoundState != 2)
+Trigger2 = (Time > 0)
+Value = 0
+Ctrl = 1
+
+[State 5, ChangeState]
+Type = ChangeState
+TriggerAll = (RoundState = 2) && (var(59) > 0)
+Trigger1 = (RoundState != 2)
+Trigger2 = (Enemy(0),StateType != L) && (Time > 0)
+Value = 0
+Ctrl = 1
+
+;===========================================================================
+;-| 立ちからしゃがみへ移行 |------------------------------------------------
+[StateDef 10]
+Type = C
+Physics = C
+Anim = 10
+
+[State 10, Turn]
+Type = Turn
+Trigger1 = P2dist X <= 0
+Value = 1
+
+[State 10, VelMul]
+Type = VelMul
+Trigger1 = Time = 0
+X = 0.75
+
+[State 10, ChangeState]; しゃがみステートに移行
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 11
+
+;===========================================================================
+;-| しゃがみ状態 |----------------------------------------------------------
+[StateDef 11]
+Type = C
+Physics  = C
+Anim = 11
+SprPriority = 0
+
+[State 11, ChangeAnim]; 振り向き動作から移行
+Type = ChangeAnim
+Trigger1 = (Anim = 6) && (AnimTime = 0)
+Value = 11
+
+;===========================================================================
+;-| しゃがみから立ちへ移行 |------------------------------------------------
+[StateDef 12]
+Type = S
+Physics = S
+Anim = 12
+
+[State 12, ChangeState]; 立ち状態へ移行
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 0
+Ctrl = 1
+
+;===========================================================================
+;-| 前進・後退 |------------------------------------------------------------
+[StateDef 20]
+Type = S
+Physics = S
+SprPriority = 0
+
+[State 20, VelSet]; 前進する速度
+Type = VelSet
+Trigger1 = (Command = "holdfwd")
+X = Const(Velocity.Walk.Fwd.X); 定数で設定した速度
+
+[State 20, VelSet]; 後退する速度
+Type = VelSet
+Trigger1 = (Command = "holdback")
+X = Const(Velocity.Walk.Back.X); 定数で設定した速度
+
+[State 20, ChangeAnim]; 前進するアニメに変更
+Type = ChangeAnim
+TriggerAll = Vel X > 0
+Trigger1 = (Anim != 20) && (Anim != 5)
+Trigger2 = (Anim = 5) && (AnimTime = 0)
+Value = 20
+
+[State 20, ChangeAnim]; 後退するアニメに変更
+Type = ChangeAnim
+TriggerAll = Vel X < 0
+Trigger1 = (Anim != 21) && (Anim != 5)
+Trigger2 = (Anim = 5) && (AnimTime = 0)
+Value = 21
+
+;===========================================================================
+;-| 前進・AI専用 |----------------------------------------------------------
+[StateDef 21]
+Type = S
+Physics = S
+SprPriority = 0
+
+[State 21, CtrlSet]
+Type = CtrlSet
+Trigger1 = (RoundState = 2) && (var(59) > 0); AIフラグ
+Trigger1 = (Ctrl = 0) && (Time > 9)
+Trigger1 = (InGuardDist) || (Time > 30)
+Value = 1
+
+[State 21, VelSet]; 前進する速度
+Type = VelSet
+TriggerAll = (var(59) > 0) && (RoundState = 2)
+Trigger1 = 1
+X = Const(Velocity.Walk.Fwd.X); 定数で設定した速度
+
+[State 21, ChangeAnim]; 前進するアニメに変更
+Type = ChangeAnim
+TriggerAll = Vel X > 0
+Trigger1 = (Anim != 20) && (Anim != 5)
+Trigger2 = (Anim = 5) && (AnimTime = 0)
+Value = 20
+
+[State 21, ChangeState]; AI.OFFなら0ステへ
+Type = ChangeState
+TriggerAll = var(59) = 0
+Trigger1 = RoundState != 2
+Value = 0
+
+[State 21, ChangeState]
+Type = ChangeState
+TriggerAll = (Var(59) >= 1) && (RoundState = 2)
+TriggerAll = (Time > 120) || (P2BodyDist X < 0)
+Trigger1 = FrontEdgeBodyDist < 20
+Trigger2 = (P2StateType  = L) && (P2BodyDist X = [-10,60])
+Trigger3 = (P2StateType != L) && (P2BodyDist X = [-10,80])
+Trigger4 = P2BodyDist X < 0
+Value = 0
+Ctrl = 1
+
+;===========================================================================
+;-| 後退・AI専用 |----------------------------------------------------------
+[StateDef 22]
+Type = S
+Physics = S
+SprPriority = 0
+
+[State 22, VelSet]; 後退する速度
+Type = VelSet
+TriggerAll = (var(59) > 0) && (RoundState = 2)
+Trigger1 = 1
+X = Const(Velocity.Walk.Back.X)
+
+[State 22, ChangeAnim]; 後退するアニメに変更
+Type = ChangeAnim
+TriggerAll = Vel X < 0
+Trigger1 = (Anim != 21) && (Anim != 5)
+Trigger2 = (Anim = 5) && (AnimTime = 0)
+Value = 21
+
+[State 22, ChangeState]; AI.OFFなら0ステへ
+Type = ChangeState
+TriggerAll = Var(59) != 0
+Trigger1 = RoundState != 2
+Value = 0
+
+[State 22, ChangeState]
+Type = ChangeState
+TriggerAll = (Var(59) >= 1) && (RoundState = 2)
+TriggerAll = (Time > 120) || (P2BodyDist X < 0)
+Trigger1 = BackEdgeBodyDist < 30
+Trigger2 = (p2statetype  = L) && (P2BodyDist X != [-10,150])
+Trigger3 = (p2statetype != L) && (P2BodyDist X != [-10,300])
+Trigger4 = P2BodyDist X < 0
+Value = 0
+Ctrl = 1
+
+;===========================================================================
+;-| ジャンプ開始 |----------------------------------------------------------
+[StateDef 40]
+Type = S
+Physics = S
+Anim = 40
+SprPriority = 1
+Ctrl = 0
+
+[State 40, PlaySnd]; ダッシュジャンプ用
+Type = PlaySnd
+TriggerAll = PrevStateNo = 100
+Trigger1 = Time = 0
+Value = s56, 0
+Volume = -100
+
+[State 40, Helper]; ダッシュエフェクト
+Type = Helper
+TriggerAll = PrevStateNo = 100
+TriggerAll = NumHelper(7050) = 0
+Trigger1 = Time = 0
+HelperType = Normal
+Name = "JumpEff"
+StateNo = 7050
+ID = 7050
+PosType = P1
+Pos = 0, 5
+SuperMoveTime = 999999
+PauseMoveTime = 999999
+OwnPal = 1
+KeyCtrl = 0 
+SprPriority = 2
+Persistent = 0
+
+[State 40, ChangeState]; AIフラグ
+Type = ChangeState
+TriggerAll = (Var(59) >= 1) && (RoundState = 2)
+Trigger1 = (Time = 0)
+Value = 0
+Ctrl = 1
+
+;-| ジャンプ方向を制御する変数 |--------------------------------------------
+[State 40, VarSet]; ジャンプ開始時に変数「sysvar(1)」を0にセット
+Type = VarSet
+Trigger1 = Time = 0
+sysvar(1) = 0
+
+[State 40, VarSet]; コマンド"holdfwd"の場合「sysvar(1)」を1にセット
+Type = VarSet
+Trigger1 = Command = "holdfwd"
+sysvar(1) = 1
+
+[State 40, VarSet]; コマンド"holdback"の場合「sysvar(1)」を-1にセット
+Type = VarSet
+Trigger1 = Command = "holdback"
+sysvar(1) = -1
+
+;---------------------------------------------------------------------------
+[State 40, VelSet]; ジャンプ開始時の速度制御
+Type = VelSet
+Trigger1 = AnimTime = 0
+X = Ifelse(sysvar(1)=0, Const(Velocity.Jump.Neu.X), Ifelse(sysvar(1)=1, Const(Velocity.Jump.Fwd.X), Const(Velocity.Jump.Back.X)))
+Y = Const(Velocity.Jump.Y)
+
+[State 40, VelSet]; ダッシュジャンプ時の速度制御
+Type = VelSet
+Trigger1 = AnimTime = 0
+Trigger1 = PrevStateNo = 100
+Trigger1 = sysvar(1) = 1
+X = Const(Velocity.RunJump.Fwd.X)
+
+[State 40, ChangeState]; ジャンプ中ステートへ移行
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 50
+Ctrl = 1
+
+;===========================================================================
+;-| 空中ジャンプ開始 |------------------------------------------------------
+;諸々の数値だけ設定して0Fでジャンプ中に移行します
+[StateDef 45]
+Type = A
+Physics = N
+Ctrl= 0
+VelSet = 0,0
+
+[State 45, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = SelfAnimExist(44)
+Value = 44
+
+[State 45, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = !SelfAnimExist(44)
+Value = 41
+
+[State 45, VarSet]
+Type = VarSet
+Trigger1 = Time = 0
+sysvar(1) = 0
+
+[State 45, VarSet]; 変数を設定
+Type = VarSet
+Trigger1 = ((Command = "holdfwd") || (Command = "holdback"))
+sysvar(1) = IfElse(Command="holdfwd",1,-1)
+
+[State 45, VelSet]; 移動速度
+Type = VelSet
+Trigger1 = Time = 0
+X = IfElse(sysvar(1)=0, Const(Velocity.AirJump.Neu.X),IfElse(sysvar(1)=1, Const(Velocity.AirJump.Fwd.X), Const(Velocity.AirJump.Back.X)))
+Y = Const(Velocity.AirJump.Y)
+
+[State 45, ChangeState]
+Type = ChangeState
+Trigger1 = Time = 2
+Value = 50
+Ctrl = 1
+
+;===========================================================================
+;-| ジャンプ中 |------------------------------------------------------------
+;ジャンプ開始が終了すると同時にこのステートに飛びます
+[StateDef 50]
+Type = A
+Physics = A
+Ctrl = 0
+
+[State 50, CtrlSet]; 上昇中でもコントロール可に
+Type = CtrlSet
+Trigger1 = (Pos Y <= -10) && (Time >= 5)
+Value = 1
+
+[State 50, VarSet]
+Type = VarSet
+Trigger1 = Time = 0
+sysvar(1) = 0
+
+[State 50, ChangeAnim]; 表示アニメの決定
+Type = ChangeAnim
+Trigger1 = Time = 0
+Value = IfElse((Vel X)=0,41,IfElse((Vel X)>0,42,43))
+; X軸の移動速度が0ならば41へ、マイナスならば42へ、それ以外なら43へ
+
+[State 50, ChangeAnim]; 前ジャンプ・ダッシュジャンプではない時
+Type = ChangeAnim
+TriggerAll = (Anim = 42) && (Vel X < 2.6)
+Trigger1 = Time = 1
+Value = 49;Anim短縮版
+
+[State 50, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = Vel Y > -2
+Trigger1 = SelfAnimExist(Anim + 3)
+Persistent = 0
+Value = Anim + 3
+
+[State 50, ChangeState]
+Type = ChangeState
+TriggerAll = Vel Y > 0
+Trigger1 = Pos Y >= 0
+Value = 52
+
+;===========================================================================
+;-| 下降中 |----------------------------------------------------------------
+;現在はあまり使われていない
+[StateDef 51]
+Type = A
+Physics = A
+Anim = 51
+Ctrl = 1
+Facep2 = 0
+
+[State 51, AssertSpecial]
+Type = AssertSpecial
+Trigger1 = 1
+Flag = NoAutoTurn
+IgnoreHitPause = 1
+
+[State 51, AngleDraw]
+Type = AngleDraw
+Trigger1 = 1
+Value = 0
+
+[State 51, Null]; ステート未使用時のエラー防止
+Type = Null
+Trigger1 = 1
+
+;===========================================================================
+;-| 着地 |------------------------------------------------------------------
+[StateDef 52]
+Type = S
+Physics = S
+Anim = 47
+Ctrl = 0
+
+[State 52, PlaySnd]; 着地音
+Type = PlaySnd
+Trigger1 = Time = 0
+Value = s52, 0
+Volume = -50
+
+[State 52, MakeDust]; 着地時の埃(Mugen本体内蔵)
+Type = MakeDust
+Trigger1 = Time = 2
+Pos = -5,-2
+Spacing = 1
+
+[State 52, Turn]; 念のため
+Type = Turn
+Trigger1 = P2dist X <= 0
+Value = 1
+
+[State 52, VelSet]; Y方向の速度を0に
+Type = VelSet
+Trigger1 = Time = 0
+Y = 0
+
+[State 52, PosSet]; 地上に戻す
+Type = PosSet
+Trigger1 = Time = 0
+Y = 0
+
+[State 52, CtrlSet];コントロール可否
+Type = CtrlSet
+Trigger1 = Time > 6
+Value = 1
+
+[State 52, ChangeState]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 0
+Ctrl = 1
+
+;===========================================================================
+;-| 下降・操作不能 |--------------------------------------------------------
+[StateDef 53]
+Type = A
+Physics = A
+Anim = 45
+Ctrl = 0
+Facep2 = 0
+
+[State 53, AssertSpecial]
+Type = AssertSpecial
+Trigger1 = 1
+Flag = NoAutoTurn
+IgnoreHitPause = 1
+
+[State 53, AngleDraw]
+Type = AngleDraw
+Trigger1 = 1
+Value = 0
+
+;===========================================================================
+;-| ハイジャンプ・準備 |----------------------------------------------------
+[StateDef 55]
+Type = S
+Physics = S
+Anim = 40
+SprPriority = 1
+Ctrl = 0
+
+[State 55, Helper]; ダッシュエフェクト
+Type = Helper
+TriggerAll = NumHelper(7050) = 0
+Trigger1 = Time = 0
+HelperType = Normal
+Name = "JumpEff"
+StateNo = 7050
+ID = 7050
+PosType = P1
+Pos = 0, 5
+SuperMoveTime = 999999
+PauseMoveTime = 999999
+OwnPal = 1
+KeyCtrl = 0 
+SprPriority = 2
+Persistent = 0
+
+[State 55, VarSet]
+Type = VarSet
+Trigger1 = Time = 0
+sysvar(1) = 0
+
+[State 55, VarSet]
+Type = VarSet
+TriggerAll = (RoundState = 2) && (sysvar(1) = 0)
+Trigger1 = Command = "holdfwd"
+Trigger1 = Command != "holdback"
+sysvar(1)  = 1
+
+[State 55, VarSet]
+Type = VarSet
+TriggerAll = (RoundState = 2) && (sysvar(1) = 0)
+Trigger1 = Command != "holdfwd"
+Trigger1 = Command = "holdback"
+sysvar(1)  = -1
+
+[State 55, VelSet]
+Type = VelSet
+Trigger1 = AnimTime = 0
+X = IfElse((sysvar(1)=1),4.2,(IfElse((sysvar(1)=-1),-4.2, 0)))
+Y = IfElse(sysvar(1)=0, -9, -7.5)
+
+[State 55, ChangeState]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 56
+Ctrl = 1
+
+;===========================================================================
+;-| ハイジャンプ・上昇 |----------------------------------------------------
+[StateDef 56]
+Type = A
+Physics = A
+
+[State 56, AssertSpecial]
+Type = AssertSpecial
+Trigger1 = 1
+Flag = NoAirGuard
+
+[State 56, PlayerPush]
+Type = PlayerPush
+Trigger1 = 1 
+Value = 0; 相手をすり抜ける
+
+[State 56, PlaySnd]
+Type = PlaySnd
+Trigger1 = Time = 0
+Value = s56, 0
+Volume = -50
+
+[State 56, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = Time = 0
+Value = IfElse((Vel X)=0,41,IfElse((Vel X)>0,42,43))
+
+[State 56, VarSet]
+Type = VarSet
+Trigger1 = Time = 0
+sysvar(1) = 0
+
+[State 56, AfterImage]
+Type = AfterImage
+Trigger1 = Time = 0
+Time = 20
+Length = 8
+PalBright = 0, 0, 0
+PalContrast = 0, 0, 128
+PalAdd = -30, -30, -30
+PalMul = 1, 1, 1
+Trans = Add
+TimeGap = 1
+FrameGap = 2
+
+[State 56, CtrlSet]
+Type = CtrlSet
+Trigger1 = Pos Y <= -10 && Time >= 4
+Value = 1
+
+[State 56, CtrlSet]
+Type = CtrlSet
+Trigger1 = Pos Y > -10
+Value = 0
+
+;===========================================================================
+;-| ハイジャンプ・バック専用 |----------------------------------------------
+[StateDef 58]
+Type = S
+Physics = S
+Anim = 40
+SprPriority = 1
+Ctrl = 0
+
+[State 58, PlaySnd]
+Type = PlaySnd
+Trigger1 = Time = 0
+Value = s52, 0
+
+[State 58, Helper]; ダッシュエフェクト
+Type = Helper
+TriggerAll = NumHelper(7050) = 0
+Trigger1 = Time = 0
+HelperType = Normal
+Name = "JumpEff"
+StateNo = 7050
+ID = 7050
+PosType = P1
+Pos = 0, 5
+SuperMoveTime = 999999
+PauseMoveTime = 999999
+OwnPal = 1
+KeyCtrl = 0 
+SprPriority = 2
+Persistent = 0
+
+[State 58, VarSet]
+Type = VarSet
+Trigger1 = Time = 0
+sysvar(1) = 0
+
+[State 58, VarSet]
+Type = VarSet
+TriggerAll = (RoundState = 2) && (sysvar(1) = 0)
+Trigger1 = Command != "holdfwd"
+Trigger1 = Command = "holdback"
+sysvar(1)  = -1
+
+[State 58, VelSet]
+Type = VelSet
+Trigger1 = AnimTime = 0
+X = IfElse((sysvar(1)=1),4.2,(IfElse((sysvar(1)=-1),-4.2, 0)))
+Y = IfElse(sysvar(1)=0, -9, -7.5)
+
+[State 58, ChangeState]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 56
+Ctrl = 1
+
+;===========================================================================
+;-| ダッシュ開始 |----------------------------------------------------------
+[StateDef 100]
+Type = S
+MoveType = I
+Physics = S
+Anim = 100
+Ctrl = 0
+SprPriority = 1
+
+[State 100, AssertSpecial]; 歩きと反転防止
+Type = AssertSpecial
+Trigger1 = 1
+Flag = NoWalk
+Flag2 = NoAutoTurn
+
+[State 100, CtrlSet]
+Type = CtrlSet
+Trigger1 = var(59) = 0
+Trigger1 = (Ctrl = 0) && (Time > 9)
+Trigger2 = var(59) > 0; AIフラグ
+Trigger2 = (Ctrl = 0) && (Time > 15)
+Trigger2 = (P2BodyDist X < 45) || (InGuardDist)
+Value = 1
+
+[State 100, PlaySnd]
+Type = PlaySnd
+Trigger1 = Time = 0
+Value = s56, 1
+Volume = -255
+
+[State 100, Explod]; 土煙
+Type = Explod
+Trigger1 = Time = 0
+Anim = 6100
+ID = 6100
+PosType = P1
+Pos = 10, 1
+;BindTime = -1
+RemoveTime = 12
+Scale = 0.75, 0.75
+OwnPal = 1
+SprPriority = 3
+Persistent = 0
+
+[State 100, Helper]; ダッシュエフェクト
+Type = Helper
+TriggerAll = NumHelper(7200) = 0
+Trigger1 = Time = 0
+HelperType = Normal
+Name = "DashEff"
+StateNo = 7200
+ID = 7200
+PosType = P1
+Pos = -5, -55
+SuperMoveTime = 999999
+PauseMoveTime = 999999
+OwnPal = 1
+KeyCtrl = 0 
+SprPriority = 2
+Persistent = 0
+
+[State 100, VelSet]
+Type = VelSet
+Trigger1 = Time = 0
+X = 0
+
+[State 100, VelSet];
+Type = VelSet
+Trigger1 = AnimElem = 2
+X = Const(Velocity.Run.Fwd.X)*0.6
+
+[State 100, VelSet]; 
+Type = VelSet
+Trigger1 = AnimElem = 3,>= 0
+X = Const(Velocity.Run.Fwd.X)*0.8
+
+[State 100, AfterImage]
+Type = AfterImage
+Trigger1 = Time = 0
+Time = 20
+Length = 3
+PalBright = 0, 0, 0
+PalContrast = 0, 0, 128
+PalAdd = -30, -30, -30
+PalMul = 1, 1, 1
+Trans = Add
+TimeGap = 1
+frameGap = 3
+
+[State 100, ChangeState]
+Type = ChangeState
+TriggerAll = var(59) = 0
+TriggerAll = (Time > 9)
+Trigger1 = (Time > 89)
+Trigger2 = (Command != "holdfwd")
+Value = 101
+
+[State 100, ChangeState]
+Type = ChangeState
+TriggerAll = var(59) > 0
+TriggerAll = (Time > 9)
+Trigger1 = (Time > 89)
+Trigger2 = (P2BodyDist X < 50) || (InGuardDist) || (Time > 30)
+Value = 101
+
+[State 100, ChangeState];　試合終了後のバグ防止
+Type = ChangeState
+TriggerAll = (RoundState > 2)
+Trigger1 = 1
+Value = 101
+
+;===========================================================================
+;-| ダッシュ終了 |----------------------------------------------------------
+[StateDef 101]
+Type = S
+MoveType = I
+Physics = S
+Anim = 101
+VelSet = 0, 0
+Ctrl = 0
+SprPriority = 1
+
+[State 101, ChangeState]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 0
+Ctrl = 1
+
+[State 101, ChangeStateAI]
+Type = ChangeState
+Trigger1 = (var(59) = 0)
+Trigger1 = Command = "holdback"
+Trigger1 = InGuardDist
+Trigger2 = (var(59) >= 1) && (RoundState = 2)
+Trigger2 = InGuardDist
+Trigger2 = Random < 100
+Value = 120
+
+;===========================================================================
+;-| バックステップ開始 |----------------------------------------------------
+[StateDef 105]
+Type = A
+MoveType = I
+Physics = S; 重力は地上判定
+Anim = 105
+VelSet = 0, 0
+Ctrl = 0
+SprPriority = 1
+
+[State 105, AssertSpecial]; 歩きと反転防止
+Type = AssertSpecial
+Trigger1 = 1
+Flag = NoWalk
+Flag2 = NoAutoTurn
+
+[State 105, NotHitBy]
+Type = NotHitBy
+Trigger1 = Time = 0
+Value = SCA,AA,AP,AT
+Time = 2
+
+[State 105, PlaySnd]
+Type = PlaySnd
+Trigger1 = Time = 0
+Value = s56, 1
+Volume = -255
+
+[State 105, Explod]; 土煙
+Type = Explod
+Trigger1 = Time = 0
+Anim = 6100
+ID = 6100
+PosType = P1
+Pos = -4, 1
+;BindTime = -1
+RemoveTime = 12
+Scale = 0.75, 0.75
+Facing = -1
+OwnPal = 1
+SprPriority = 3
+Persistent = 0
+
+[State 105, Helper]; ダッシュエフェクト
+Type = Helper
+TriggerAll = PrevStateNo != 3203; 圧殺炎経由では出さない
+TriggerAll = NumHelper(7200) = 0
+Trigger1 = Time = 0
+HelperType = Normal
+Name = "DashEff"
+StateNo = 7200
+ID = 7200
+PosType = P1
+Pos = -5, -55
+SuperMoveTime = 999999
+PauseMoveTime = 999999
+OwnPal = 1
+KeyCtrl = 0 
+SprPriority = 2
+Persistent = 0
+
+[State 105, VelSet]
+Type = VelSet
+Trigger1 = Time = 4
+X = Const(Velocity.Run.Back.X)*1.4
+Y = Const(Velocity.Run.Back.Y)*0.85
+
+[State 105, VelSet]
+Type = VelSet
+Trigger1 = Time >= 10
+X = Const(Velocity.Run.Back.X)
+Y = -Const(Velocity.Run.Back.Y); 降下させる
+
+[State 105, AfterImage]
+Type = AfterImage
+Trigger1 = Time = 0
+Time = 20
+Length = 2
+PalBright = 0, 0, 0
+PalContrast = 0, 0, 128
+PalAdd = -30, -30, -30
+PalMul = 1, 1, 1
+Trans = Add
+TimeGap = 1
+frameGap = 3
+
+[State 105, ChangeState]
+Type = ChangeState
+Trigger1 = Vel Y > 0
+Trigger1 = Pos Y >= 0
+Value = 106
+
+;===========================================================================
+;-| バックステップ着地 |----------------------------------------------------
+[StateDef 106]
+Type = S
+MoveType = I
+Physics = S
+Anim = 106
+VelSet = 0, 0
+SprPriority = 1
+
+[State 106, VelSet]
+Type = VelSet
+Trigger1 = Time = 0
+Y = 0
+
+[State 106, PosSet]
+Type = PosSet
+Trigger1 = Time = 0
+Y = 0
+
+[State 106, PlaySnd]
+Type = PlaySnd
+Trigger1 = Time = 0
+Value = s52, 1
+Volume = -128
+
+[State 106, MakeDust]; 着地時の埃(Mugen本体内蔵)
+Type = MakeDust
+Trigger1 = Time = 2
+Pos = -5,-2
+Spacing = 1
+
+[State 106, ChangeState]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 0
+Ctrl = 1
+
+;===========================================================================
+;-| 空中ダッシュ |----------------------------------------------------------
+[StateDef 110]
+Type = A
+MoveType = I
+Physics = N
+Anim = 110
+VelSet = 0, 0
+Ctrl = 0
+SprPriority = 1
+
+[State 110, AssertSpecial]; 歩きと反転防止
+Type = AssertSpecial
+Trigger1 = 1
+Flag = NoWalk
+Flag2 = NoAutoTurn
+
+[State 110, PlaySnd]
+Type = PlaySnd
+Trigger1 = Time = 0
+Value = s56, 1
+
+[State 110, Explod]
+Type = Null;Explod
+Trigger1 = Time = 0
+Trigger2 = Time%10 = 0
+Anim = 7141
+ID = 7141
+PosType = P1
+Pos = 0, -35
+Random = 0, 46
+Vel = 1.0, 0
+;BindTime = -1
+RemoveTime = 10
+Scale = 0.5, 0.5
+Trans = Add
+OwnPal = 1
+SprPriority = 5
+
+[State 110, Helper]; ダッシュエフェクト
+Type = Helper
+TriggerAll = NumHelper(7200) = 0
+Trigger1 = Time = 0
+HelperType = Normal
+Name = "DashEff"
+StateNo = 7200
+ID = 7200
+PosType = P1
+Pos = -5, -55
+SuperMoveTime = 999999
+PauseMoveTime = 999999
+OwnPal = 1
+KeyCtrl = 0 
+SprPriority = 2
+Persistent = 0
+
+[State 110, VS(11)制限]; 連続使用制限
+Type = VarSet
+Trigger1 = Time = 1
+var(11) = 10
+IgnoreHitPause = 1
+
+[State 110, VelSet]
+Type = VelSet
+Trigger1 = Time = [0,9]
+X = 0.04*Time
+
+[State 110, VelSet]
+Type = VelSet
+Trigger1 = Time = [3,9]
+X = Const(Velocity.Run.Fwd.X)*1.2
+
+[State 110, VelSet]
+Type = VelSet
+Trigger1 = Time = [10, 11]
+X = Const(Velocity.Run.Fwd.X)*0.8
+
+[State 110, VelSet]
+Type = VelSet
+Trigger1 = Time = [12, 13]
+X = Const(Velocity.Run.Fwd.X)*0.6
+
+[State 110, AfterImage]
+Type = AfterImage
+Trigger1 = Time = 1
+Time = 35
+Length = 8
+PalBright = 0, 0, 0
+PalContrast = 0, 0, 128
+PalAdd = -30, -30, -30
+PalMul = 1, 1, 1
+Trans = Add
+TimeGap = 1
+FrameGap = 3
+
+[State 110, ChangeState]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 51
+Ctrl = 1
+
+;===========================================================================
+;-| 空中バックステップ |----------------------------------------------------
+[StateDef 115]
+Type = A
+MoveType = I
+Physics = N
+Anim = 115
+VelSet = 0, 0
+Ctrl = 0
+SprPriority = 1
+
+[State 115, AssertSpecial]; 歩きと反転防止
+Type = AssertSpecial
+Trigger1 = 1
+Flag = NoWalk
+Flag2 = NoAutoTurn
+
+[State 115, NotHitBy]
+Type = NotHitBy
+Trigger1 = Time = 0
+Value = SCA,AA,AT,AP
+Time = 2
+
+[State 115, PlaySnd]
+Type = PlaySnd
+Trigger1 = Time = 0
+Value = s56, 1
+Volume = -256
+
+[State 115, Explod]
+Type = Null;Explod
+Trigger1 = Time = 0
+Trigger2 = Time%10 = 0
+Anim = 7141
+ID = 7141
+PosType = P1
+Pos = 0, -35
+Random = 0, 46
+Vel = -1.0, 0
+;BindTime = -1
+RemoveTime = 10
+Scale = 0.5, 0.5
+Trans = Add
+OwnPal = 1
+SprPriority = 5
+
+[State 115, Helper]; ダッシュエフェクト
+Type = Helper
+TriggerAll = NumHelper(7200) = 0
+Trigger1 = Time = 0
+HelperType = Normal
+Name = "DashEff"
+StateNo = 7200
+ID = 7200
+PosType = P1
+Pos = -5, -55
+SuperMoveTime = 999999
+PauseMoveTime = 999999
+OwnPal = 1
+KeyCtrl = 0 
+SprPriority = 2
+Persistent = 0
+
+[State 115, VS(11)制限]; 連続使用制限
+Type = VarSet
+Trigger1 = Time = 1
+var(11) = 10
+IgnoreHitPause = 1
+
+[State 115, VelSet]
+Type = VelSet
+Trigger1 = Time = [1,3];2
+X = Const(Velocity.Run.Back.X)*0.8
+Y = Const(Velocity.Run.Back.Y)*2.5
+
+[State 115, VelSet]
+Type = VelSet
+Trigger1 = Time = [4,6]
+X = Const(Velocity.Run.Back.X)*0.9
+Y = Const(Velocity.Run.Back.Y)*2.0
+
+[State 115, VelSet]
+Type = VelSet
+Trigger1 = Time = 7
+X = Const(Velocity.Run.Back.X)*0.6
+
+[State 115, VelSet]
+Type = VelSet
+Trigger1 = Time = [8,9]
+X = Const(Velocity.Run.Back.X)*0.6
+y = -Const(Velocity.Run.Back.Y)*0.2
+
+[State 115, AfterImage]
+Type = AfterImage
+TriggerAll = (NumHelper(4995) = 0) && (NumHelper(14500) = 0)
+Trigger1 = Time = 3
+Time = 30
+Length = 8
+PalBright = 0, 0, 0
+PalContrast = 0, 0, 128
+PalAdd = -30, -30, -30
+PalMul = 1, 1, 1
+Trans = Add
+TimeGap = 1
+FrameGap = 3
+
+[State 115, ChangeState]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 51
+Ctrl = 1
+
+;===========================================================================
+;-| ガード開始 |------------------------------------------------------------
+[StateDef 120]
+Type = U    ;直前のステートの状態を引き継ぐ
+Physics = U ;直前のステートの体勢を引き継ぐ
+SprPriority = 0
+
+[State 120, CtrlSet]
+Type = CtrlSet
+TriggerAll = (var(59) > 0) && (RoundState = 2)
+Trigger1 = (Ctrl = 1) && (Time < 5)
+Value = 0
+
+[State 120, CtrlSet]
+Type = CtrlSet
+TriggerAll = (var(59) > 0) && (RoundState = 2)
+Trigger1 = (Ctrl = 0) && (!InGuardDist) && (Time > 12)
+Value = 1
+
+[State 120, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = Time = 0
+Value = 120 + (StateType = C)+(StateType = A)*2
+
+[State 120, StateTypeSet立ち]
+Type = StateTypeSet
+Trigger1 = (Time = 0) && (StateType = S)
+Physics = S
+
+[State 120, StateTypeSet屈み]
+Type = StateTypeSet
+Trigger1 = (Time = 0) && (StateType = C)
+Physics = C
+
+[State 120, StateTypeSet空中]
+Type = StateTypeSet
+Trigger1 = (Time = 0) && (StateType = A)
+Physics = A
+
+[State 120, StateTypeSet立ち]; 立ちガード→しゃがみガード
+Type = StateTypeSet
+Trigger1 = (StateType = S) && (Command = "holddown")
+StateType = C
+Physics = C
+
+[State 120, StateTypeSet屈み]; しゃがみガード→立ちガード
+Type = StateTypeSet
+Trigger1 = (StateType = C) && (Command != "holddown")
+StateType = S
+Physics = S
+
+[State 120, Helper]; ガード魔法陣
+Type = Helper
+TriggerAll = (NumHelper(7120) = 0)
+Trigger1 = 1
+HelperType = Normal
+Name = "GuardMajic"
+StateNo = 7120
+ID = 7120
+PosType = P1
+Pos = 10, -70
+SuperMoveTime = 99999
+PauseMoveTime = 99999
+OwnPal = 1
+KeyCtrl = 0
+SprPriority = 1
+IgnoreHitPause = 1
+
+[State 120, ChangeState]; ガード中へ
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 130 + (StateType = C) + (StateType = A)*2
+
+[State 120, ChangeState]; ガード終了
+Type = ChangeState
+Trigger1 = Command != "holdback"
+Trigger2 = !InGuardDist
+Value = 140
+
+;===========================================================================
+;-| 立ちガード・ガード中 |--------------------------------------------------
+[StateDef 130]
+Type = S
+Physics = S
+VelSet = 0,0
+
+[State 130, ChangeAnim]; 立ちガード継続
+Type = ChangeAnim
+TriggerAll = RoundState < 3
+Trigger1 = Anim != 130
+Value = 130
+
+[State 130, Helper]; ガード魔法陣
+Type = Helper
+TriggerAll = (NumHelper(7120) = 0)
+Trigger1 = 1
+HelperType = Normal
+Name = "GuardMajic"
+StateNo = 7120
+ID = 7120
+PosType = P1
+Pos = 10, -70
+SuperMoveTime = 99999
+PauseMoveTime = 99999
+OwnPal = 1
+KeyCtrl = 0
+SprPriority = 1
+IgnoreHitPause = 1
+
+;-| ステート変更 |--------------------------------
+[State 130, ChangeState]; 屈みへ
+Type = ChangeState
+Trigger1 = Command = "holddown"
+Value = 131
+
+[State 130, ChangeAnim]; ガード終了
+Type = ChangeState
+Trigger1 = Command != "holdback"
+Trigger2 = !InGuardDist
+Value = 140
+
+;===========================================================================
+;-| 屈みガード・ガード中 |--------------------------------------------------
+[StateDef 131]
+Type = C
+Physics = C
+
+[State 131, ChangeAnim]; 屈みガード継続
+Type = ChangeAnim
+Trigger1 = Anim != 131
+Value = 131
+
+[State 131, Helper]; ガード魔法陣
+Type = Helper
+TriggerAll = (NumHelper(7120) = 0)
+Trigger1 = 1
+HelperType = Normal
+Name = "GuardMajic"
+StateNo = 7120
+ID = 7120
+PosType = P1
+Pos = 10, -50
+SuperMoveTime = 99999
+PauseMoveTime = 99999
+OwnPal = 1
+KeyCtrl = 0
+SprPriority = 1
+IgnoreHitPause = 1
+
+[State 131, ChangeAnim]; 立ちへ
+Type = ChangeState
+Trigger1 = Command != "holddown"
+Value = 130
+
+[State 131, ChangeAnim]; ガード終了
+Type = ChangeState
+Trigger1 = var(59) = 0
+Trigger1 = Command != "holdback"
+Trigger2 = !InGuardDist
+Value = 140
+
+;===========================================================================
+;-| 空中ガード・ガード中 |--------------------------------------------------
+[StateDef 132]
+Type = A
+physics = N
+
+[State 132, ChangeAnim]; 空中ガード継続
+Type = ChangeAnim
+Trigger1 = Anim != 132
+Value = 132
+
+[State 132, VelAdd]
+Type = VelAdd
+Trigger1 = 1
+Y = Const(Movement.YAccel)
+
+[State 132, VarSet]
+Type = VarSet
+Trigger1 = 1
+sysvar(0) = (Pos Y >= 0) && (Vel Y > 0)
+
+[State 132, VelSet]
+Type = VelSet
+Trigger1 = sysvar(0)
+Y = 0
+
+[State 132, PosSet]
+Type = PosSet
+Trigger1 = sysvar(0)
+Y = 0
+
+[State 132, Helper]; ガード魔法陣
+Type = Helper
+TriggerAll = (NumHelper(7120) = 0)
+Trigger1 = 1
+HelperType = Normal
+Name = "GuardMajic"
+StateNo = 7120
+ID = 7120
+PosType = P1
+Pos = 10, -70
+SuperMoveTime = 99999
+PauseMoveTime = 99999
+OwnPal = 1
+KeyCtrl = 0
+SprPriority = 1
+IgnoreHitPause = 1
+
+[State 132, ChangeState]; ガード中
+Type = ChangeState
+Trigger1 = sysvar(0)
+Trigger1 = Command = "holdback"
+Trigger1 = InGuardDist
+Value = 130
+
+[State 132, ChangeState]; 着地
+Type = ChangeState
+Trigger1 = sysvar(0)
+Value = 52
+
+[State 132, ChangeState]; ガード終了
+Type = ChangeState
+Trigger1 = Command != "holdback"
+Trigger2 = !InGuardDist
+Value = 140
+
+;===========================================================================
+;-| ガード終了 |------------------------------------------------------------
+[StateDef 140]
+Type = U    ;直前のステートの状態を引き継ぐ
+Physics = U ;直前のステートの体勢を引き継ぐ
+Ctrl = 1
+
+[State 140, ChangeAnim]
+Type = ChangeAnim
+TriggerAll = RoundState < 3
+Trigger1 = Time = 0
+Value = 140 + (StateType = C) + (StateType = A)*2
+
+[State 140, StateTypeSet立ち]
+Type = StateTypeSet
+TriggerAll = RoundState < 3
+Trigger1 = (Time = 0) && (StateType = S)
+Physics = S
+
+[State 140, StateTypeSet屈み]
+Type = StateTypeSet
+TriggerAll = RoundState < 3
+Trigger1 = (Time = 0) && (StateType = C)
+Physics = C
+
+[State 140, StateTypeSet空中]
+Type = StateTypeSet
+TriggerAll = RoundState < 3
+Trigger1 = (Time = 0) && (StateType = A)
+Physics = A
+
+[State 140, StateTypeSet]; しゃがみ→立ち
+Type = StateTypeSet
+Trigger1 = (StateType = S) && (Command = "holddown")
+StateType = C
+Physics = C
+
+[State 140, StateTypeSet]; 立ち→しゃがみ
+Type = StateTypeSet
+Trigger1 = (StateType = C) && (Command != "holddown")
+StateType = S
+Physics = S
+
+;-| ステート変更 |--------------------------------
+;[State 140, ChangeState] ;Implemented within engine
+;Type = ChangeState
+;Trigger1 = AnimTime = 0
+;Value = (StateType = C)*11 + (StateType = A)*51
+
+;===========================================================================
+;-| 立ちガード・ヒット硬直中 |----------------------------------------------
+[StateDef 150]
+Type = S
+MoveType= H
+Physics = N
+VelSet = 0,0
+
+[State 150, Helper];攻撃反射などに
+Type = Null;Helper
+Trigger1 = 1;Time = 0
+;Trigger1 = NumHelper() = 0
+
+[State 150, PowerAdd]
+Type = PowerAdd
+Trigger1 = GetHitVar(Damage)
+;Trigger1 = Time = 1
+Value = 10
+Persistent = 0
+IgnoreHitPause = 1
+
+[State 150, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = 1
+Value = 150
+
+[State 150, ChangeAnim]
+Type = ChangeState
+Trigger1 = HitShakeOver
+Value = 151 + 2*(Command="holddown")
+
+[State 150, StateTypeSet]; 立ち→しゃがみ
+Type = StateTypeSet
+Trigger1 = (StateType = S) && (Command = "holddown")
+StateType = C
+Physics = C
+
+[State 150, StateTypeSet]; しゃがみ→立ち
+Type = StateTypeSet
+Trigger1 = (StateType = C) && (Command != "holddown")
+StateType = S
+Physics = S
+
+[State 150, ForceFeedback]
+Type = ForceFeedback
+Trigger1 = Time = 0
+WaveForm = Square
+Time = 3
+
+;===========================================================================
+;-| 立ちガード・ノックバック |----------------------------------------------
+[StateDef 151]
+Type = S
+MoveType= H
+Physics = S
+Anim = 150
+
+[State 151, HitVelSet]
+Type = HitVelSet
+Trigger1 = Time = 0
+X = 1
+
+[State 151, VelSet]
+Type = VelSet
+Trigger1 = Time = GetHitVar(SlideTime)
+Trigger2 = HitOver
+X = 0
+
+[State 151, CtrlSet]
+Type = CtrlSet
+Trigger1 = Time = GetHitVar(CtrlTime)
+Value = 1
+
+[State 151, StateTypeSet]; 立ち→しゃがみ
+Type  = StateTypeSet
+Trigger1 = (StateType = S) && (Command = "holddown")
+StateType = C
+Physics = C
+
+[State 151, StateTypeSet]; しゃがみ→立ち
+Type  = StateTypeSet
+Trigger1 = (StateType = C) && (Command != "holddown")
+StateType = S
+Physics = S
+
+[State 151, ChangeState]; 立ちガード
+Type = ChangeState
+Trigger1 = HitOver
+Value = 130
+Ctrl = 1
+
+;===========================================================================
+;-| しゃがみガード・ヒット硬直中 |------------------------------------------
+[StateDef 152]
+Type = C
+MoveType= H
+Physics = N
+VelSet = 0,0
+
+[State 152, PowerAdd]
+Type = PowerAdd
+Trigger1 = GetHitVar(Damage)
+Value = 10
+Persistent = 0
+IgnoreHitPause = 1
+
+[State 152, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = 1
+Value = 151
+
+[State 152, ChangeState]
+Type = ChangeState
+Trigger1 = HitShakeOver
+Value = 151 + 2*(Command="holddown")
+
+[State 152, StateTypeSet]; 立ち→しゃがみ
+Type = StateTypeSet
+Trigger1 = (StateType = S) && (Command = "holddown")
+StateType = C
+Physics = C
+
+[State 152, StateTypeSet]; しゃがみ→立ち
+Type = StateTypeSet
+Trigger1 = (StateType = C) && (Command != "holddown")
+StateType = S
+Physics = S
+
+[State 152, ForceFeedback]
+Type = ForceFeedback
+Trigger1 = Time = 0
+WaveForm = Square
+Time = 4
+
+;===========================================================================
+;-| しゃがみガード・ノックバック |------------------------------------------
+[StateDef 153]
+Type = C
+MoveType= H
+Physics = C
+Anim = 151
+
+[State 153, HitVelSet]
+Type = HitVelSet
+trigger1 = Time = 0
+X = 1
+
+[State 153, VelSet]
+Type = VelSet
+Trigger1 = Time = GetHitVar(SlideTime)
+Trigger2 = HitOver
+X = 0
+
+[State 153, CtrlSet]
+Type = CtrlSet
+Trigger1 = Time = GetHitVar(CtrlTime)
+Value = 1
+
+[State 153, StateTypeSet]; 立ち→しゃがみ
+Type = StateTypeSet
+Trigger1 = var(59) = 0
+Trigger1 = (StateType = S) && (Command = "holddown")
+StateType = C
+Physics = C
+
+[State 153, StateTypeSet]; しゃがみ→立ち
+Type = StateTypeSet
+Trigger1 = var(59) = 0
+Trigger1 = (StateType = C) && (Command != "holddown")
+StateType = S
+Physics = S
+
+[State 153, ChangeState]; 屈みガード
+Type = ChangeState
+Trigger1 = HitOver
+Value = 131
+Ctrl = 1
+
+;===========================================================================
+;-| 空中ガード・ヒット硬直中 |----------------------------------------------
+[StateDef 154]
+Type = A
+MoveType= H
+Physics = N
+VelSet = 0,0
+
+[State 154, PowerAdd]
+Type = PowerAdd
+Trigger1 = GetHitVar(Damage)
+Value = 10
+Persistent = 0
+IgnoreHitPause = 1
+
+[State 154, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = 1
+Value = 152
+
+[State 154, ChangeState]
+Type = ChangeState
+Trigger1 = HitShakeOver
+Value = 155 ;AGUARDHIT2
+
+[State 154, ForceFeedback]
+Type = ForceFeedback
+Trigger1 = Time = 0
+WaveForm = Square
+Time = 4
+
+;===========================================================================
+;-| 立ちガード・ノックバック |----------------------------------------------
+[StateDef 155]
+Type = A
+MoveType = H
+Physics  = N
+Anim = 152
+
+[State 155, HitVelSet]
+Type = HitVelSet
+Trigger1 = Time = 0
+X = 1
+Y = 1
+
+[State 155, VelAdd]
+Type = VelAdd
+Trigger1 = 1
+Y = Const(Movement.YAccel)
+
+[State 155, CtrlSet]
+Type = CtrlSet
+Trigger1 = Time = GetHitVar(CtrlTime)
+Value = 1
+
+[State 155, VarSet]
+Type = VarSet
+Trigger1 = 1
+sysvar(0) = (Pos Y >= 0) && (Vel Y > 0)
+
+[State 155, VelSet]
+Type = VelSet
+Trigger1 = sysvar(0)
+Y = 0
+
+[State 155, PosSet]
+Type = PosSet
+Trigger1 = sysvar(0)
+Y = 0
+
+[State 155, ChangeState]; 立ちガード
+Type = ChangeState
+Trigger1 = sysvar(0)
+Trigger1 = (Command = "holdback") || (var(59) >= 1)
+Trigger1 = InGuardDist
+Value = 130
+
+[State 155, ChangeState]; 着地
+Type = ChangeState
+Trigger1 = sysvar(0)
+Value = 52
+
+;===========================================================================
+;-| 立ちやられ |------------------------------------------------------------
+[StateDef 5000]
+Type = S
+MoveType = H
+Physics = N
+VelSet = 0,0
+
+[State 5000, PowerAdd]
+Type = PowerAdd
+Trigger1 = Time = 1
+Trigger1 = MoveType = H
+Value = 5
+Persistent = 0
+IgnoreHitPause = 1
+
+[State 5000, ChangeAnim 1]; Light～Hard
+Type = ChangeAnim
+Trigger1 = Time = 0
+Trigger1 = GetHitVar(AnimType) != [3,5]
+Value = Ifelse((GetHitVar(GroundType) = 1),5000,5010) + GetHitVar(AnimType)
+;受けたHitdefのanimtype（やられの強さ）を判定して表示するアニメを決定
+;ground.type = 1（High）である場合は立ちやられを、それ以外はしゃがみやられを表示
+;animtype   ：0 - light, 1 - medium, 2 - hard, 3 - back, 4 - up, 5 - diag-up
+;ground.type：0 - non,   1 - high,   2 - low,  3 - trip
+
+[State 5000, ChangeAnim 2]; 吹っ飛び開始
+Type = ChangeAnim
+Trigger1 = Time = 0
+Trigger1 = GetHitVar(AnimType) = [3,5]
+Value = 5030
+;「back」「up」「diag-up」のいずれかの場合吹っ飛びのアニメに
+
+[State 5000, ChangeAnim 3]; 垂直吹っ飛び・対角吹っ飛び (オプション)
+Type = ChangeAnim
+Trigger1 = Time = 0
+Trigger1 = (GetHitVar(AnimType) = [4,5]) && (SelfAnimExist(5047 + GetHitVar(AnimType)))
+Value = 5047 + GetHitVar(AnimType) ;5051 - 4 + Type
+;垂直吹っ飛びなら5047、対角吹っ飛びなら5048を表示
+;アニメがなければ5030が表示される
+
+[State 5000, ChangeAnim 4]; Freeze anim
+Type = ChangeAnim
+Trigger1 = Time > 0
+Value = Anim
+
+[State 5000, StateTypeSet]; 吹っ飛んだ場合に状態を空中に設定
+Type = StateTypeSet
+Trigger1 = Time = 0
+Trigger1 = GetHitVar(YVel) != 0 || GetHitVar(Fall)
+Trigger2 = Pos Y != 0
+StateType = A
+
+[State 5000, ChangeState]; ノックバック
+Type = ChangeState
+Trigger1 = HitShakeOver
+Trigger1 = GetHitVar(YVel) = 0 && !GetHitVar(Fall)
+Value = 5001; 立ちやられノックバック
+
+[State 5000, ChangeState]
+Type = ChangeState
+Trigger1 = HitShakeOver
+Value = 5030
+
+[State 5000, FFB 振動Light]
+Type = ForceFeedback
+Trigger1 = Anim = 5000
+Trigger2 = Anim = 5010
+Persistent = 0
+Time = 6
+WaveForm = Square
+
+[State 5000, FFB 振動Medium]
+Type = ForceFeedback
+Trigger1 = Anim = 5001
+Trigger2 = Anim = 5011
+Persistent = 0
+Time = 8
+WaveForm = SineSquare
+Ampl = 110,-1,-.3
+
+[State 5000, FFB 振動Hard]
+Type = ForceFeedback
+Trigger1 = Anim = 5012
+Trigger2 = Anim = 5002
+Trigger3 = Anim = 5030
+Persistent = 0
+Time = 15
+WaveForm = SineSquare
+Ampl = 140
+
+;===========================================================================
+;-| 立ちやられ・ノックバック |----------------------------------------------
+[StateDef 5001]
+Type = S
+MoveType = H
+Physics = S
+
+[State 5001, HitVelSet]; 受けたHitdefが指定した速度を有効にする
+Type = HitVelSet
+Trigger1 = Time = 0
+X = 1;0で無効、1で有効
+
+[State 5001, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = AnimTime = 0
+Value = 5005 + GetHitVar(AnimType) + (GetHitVar(GroundType)=2)*10
+
+[State 5001, VelMul]; ノックバック終了
+Type = VelMul
+Trigger1 = Time >= GetHitVar(SlideTime)
+X = 0.6
+
+[State 5001, VelSet]
+Type = VelSet
+Trigger1 = HitOver
+X = 0
+
+[State 5001, DefenceMulSet]; 防御力補正を通常に戻す
+Type = DefenceMulSet
+Trigger1 = HitOver
+Value = 1
+
+[State 5001, ChangeState立ち]
+Type = ChangeState
+Trigger1 = HitOver
+Value = 0
+Ctrl = 1
+
+;===========================================================================
+;-| 立ちやられ2 |-----------------------------------------------------------
+[StateDef 5003]
+Type = S
+MoveType = H
+Physics = N
+Anim = 5003
+VelSet = 0,0
+
+[State 5003, PowerAdd]
+Type = PowerAdd
+Trigger1 = Time = 1
+Trigger1 = MoveType = H
+Value = 5
+Persistent = 0
+IgnoreHitPause = 1
+
+[State 5003, ChangeAnim]; Freeze Anim
+Type = ChangeAnim
+Trigger1 = Time > 0
+Value = Anim
+
+[State 5003, StateTypeSet];
+Type = StateTypeSet
+Trigger1 = Time = 0
+Trigger1 =  Pos Y = 0
+;Trigger1 = (GetHitVar(YVel) != 0) || GetHitVar(Fall)
+Trigger2 = Pos Y != 0
+StateType = A
+
+[State 5003, ChangeState]
+Type = ChangeState
+Trigger1 = HitShakeOver
+;Trigger1 = GetHitVar(YVel) = 0 && !GetHitVar(Fall)
+Trigger1 =  Pos Y = 0
+Value = 5004 ;HITG2_SLIDE
+
+[State 5003, ChangeState]
+Type = ChangeState
+Trigger1 = HitShakeOver
+Value = 5030
+
+[State 5003, FFB Hard]
+Type = ForceFeedback
+Trigger1 = Anim = 5003
+Persistent = 0
+Time = 15
+WaveForm = SineSquare
+Ampl = 140
+
+;===========================================================================
+;-| 立ちやられ2・ノックバック |---------------------------------------------
+[StateDef 5004]
+Type = S
+MoveType = H
+Physics = S
+Anim = 5008
+
+[State 5004, HitVelSet]
+Type = HitVelSet
+Trigger1 = Time = 0
+X = 1
+
+[State 5004, VelMul];Stop sliding back
+Type = VelMul
+Trigger1 = Time >= 2
+X = 0.6
+
+[State 5004, VelSet]
+Type = VelSet
+;Trigger1 = HitOver
+Trigger1 = Time >= 24
+X = 0
+
+[State 5004, DefenceMulSet]
+Type = DefenceMulSet
+;Trigger1 = HitOver
+Trigger1 = Time >= 24
+Value = 1
+
+[State 5004, ChangeState]
+Type = ChangeState
+;Trigger1 = HitOver
+Trigger1 = Time >= 24
+Value = 0
+Ctrl = 1
+
+;===========================================================================
+;-| 屈みやられ |------------------------------------------------------------
+[StateDef 5010]
+Type = C
+MoveType = H
+Physics = N
+VelSet = 0,0
+
+[State 5010, PowerAdd]
+Type = PowerAdd
+Trigger1 = Time = 1
+Trigger1 = MoveType = H
+Value = 5
+Persistent = 0
+IgnoreHitPause = 1
+
+[State 5010, ChangeAnim 1]; Light～Hard
+Type = ChangeAnim
+Trigger1 = Time = 0
+Trigger1 = GetHitVar(AnimType) != [3,5]
+Value = 5020 + GetHitVar(AnimType)
+
+[State 5010, ChangeAnim 2]; 吹っ飛び開始
+Type = ChangeAnim
+Trigger1 = Time = 0
+Trigger1 = GetHitVar(AnimType) = [3,5]
+Value = 5030
+
+[State 5010, ChangeAnim 3]; 垂直吹っ飛び・対角吹っ飛び (オプション)
+Type = ChangeAnim
+Trigger1 = Time = 0
+Trigger1 = (GetHitVar(AnimType) = [4,5]) && (SelfAnimExist(5047 + GetHitVar(AnimType)))
+Value = 5047 + GetHitVar(AnimType) ;5051 - 4 + Type
+
+[State 5010, ChangeAnim 4];Freeze anim
+Type = ChangeAnim
+Trigger1 = Time > 0
+Value = Anim
+
+[State 5010, StateTypeSet]; 吹っ飛んだ場合に状態を空中に設定
+Type = StateTypeSet
+TriggerAll = Time = 0
+Trigger1 = (GetHitVar(YVel) != 0) || GetHitVar(Fall)
+Trigger2 = Pos Y != 0
+StateType  = A
+
+[State 5010, ChangeState屈み]; 屈みやられノックバック
+Type = ChangeState
+Trigger1 = HitShakeOver
+Trigger1 = (GetHitVar(YVel) = 0) && !GetHitVar(Fall)
+Value = 5011 ;HITC_SLIDE1
+
+[State 5010, ChangeState]; 吹っ飛び開始
+Type = ChangeState
+Trigger1 = HitShakeOver
+Value = 5030
+
+[State 5010, FFB 振動Light]
+Type = ForceFeedback
+Trigger1 = Anim = 5020
+Persistent = 0
+Time = 6
+WaveForm = Square
+
+[State 5010, FFB 振動Medium]
+Type = ForceFeedback
+Trigger1 = Anim = 5021
+Persistent = 0
+Time = 8
+WaveForm = SineSquare
+Ampl = 110,-1,-.3
+
+[State 5010, FFB 振動Hard]
+Type = ForceFeedback
+Trigger1 = Anim = 5022
+Persistent = 0
+Time = 15
+WaveForm = SineSquare
+Ampl = 140
+
+;===========================================================================
+;-| 屈みやられ・ノックバック |----------------------------------------------
+[StateDef 5011]
+Type = C
+MoveType = H
+Physics = C
+
+[State 5011, HitVelSet]
+Type = HitVelSet
+Trigger1 = Time = 0
+X = 1
+
+[State 5011, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = AnimTime = 0
+Value = 5025 + GetHitVar(AnimType)
+
+[State 5011, VelMul]; ノックバックを終了
+Type = VelMul
+Trigger1 = Time >= GetHitVar(SlideTime)
+X = 0.6
+
+[State 5011, VelSet]
+Type = VelSet
+Trigger1 = HitOver
+X = 0
+
+[State 5011, DefenceMulSet]; 防御力補正を通常に戻す
+Type = DefenceMulSet
+Trigger1 = HitOver
+Value = 1
+
+[State 5011, ChangeState]; 屈みへ
+Type = ChangeState
+Trigger1 = HitOver
+Value = 11
+Ctrl = 1
+
+;===========================================================================
+;-| 空中やられ |------------------------------------------------------------
+[StateDef 5020]
+Type = A
+MoveType = H
+Physics = N
+VelSet = 0,0
+
+[State 5020, PowerAdd]
+Type = PowerAdd
+Trigger1 = Time = 1
+Trigger1 = MoveType = H
+Value = 5
+Persistent = 0
+IgnoreHitPause = 1
+
+[State 5020, ChangeAnim 1]; Light～Hard
+Type = ChangeAnim
+Trigger1 = Time = 0
+Trigger1 = GetHitVar(AnimType) != [3,5]
+Value = IfElse((GetHitVar(AirType) = 1),5000,5010) + GetHitVar(AnimType)
+
+[State 5020, ChangeAnim 2]; 吹っ飛び開始
+Type = ChangeAnim
+Trigger1 = Time = 0
+Trigger1 = GetHitVar(AnimType) = [3,5]
+Value    = 5030
+
+[State 5020, ChangeAnim 3]; 垂直吹っ飛び・対角吹っ飛び (オプション)
+Type = ChangeAnim
+Trigger1 = Time = 0
+Trigger1 = (GetHitVar(AnimType) = [4,5]) && (SelfAnimExist(5047 + GetHitVar(AnimType)))
+Value = 5047 + GetHitVar(AnimType) ;5051 - 4 + Type
+
+[State 5020, ChangeAnim 4];Freeze anim
+Type = ChangeAnim
+Trigger1 = Time > 0
+Value = Anim
+
+[State 5020, ChangeState]
+Type = ChangeState
+Trigger1 = HitShakeOver
+Value = 5030
+
+[State 5020, FFB 振動Light]
+Type = ForceFeedback
+Trigger1 = Anim = 5000
+Trigger2 = Anim = 5010
+Persistent = 0
+Time = 6
+WaveForm = Square
+
+[State 5020, FFB 振動Medium]
+Type = ForceFeedback
+Trigger1 = Anim = 5001
+Trigger2 = Anim = 5011
+Persistent = 0
+Time = 8
+WaveForm = SineSquare
+Ampl = 110,-1,-.3
+
+[State 5020, FFB 振動Hard]
+Type = ForceFeedback
+Trigger1 = Anim = 5012
+Trigger2 = Anim = 5002
+Trigger3 = Anim = 5030
+Trigger4 = Anim = [5051,5059]
+Persistent = 0
+Time = 15
+WaveForm = SineSquare
+Ampl = 140
+
+;===========================================================================
+;-| 吹っ飛び・開始 |--------------------------------------------------------
+[StateDef 5030]
+Type = A
+MoveType = H
+Physics = N
+Ctrl = 0
+
+[State 5030, PowerAdd]
+Type = PowerAdd
+Trigger1 = Time = 1
+Trigger1 = MoveType = H
+Value = 5
+Persistent = 0
+IgnoreHitPause = 1
+
+[State 5030, VelAdd];重力
+Type = VelAdd
+Trigger1 = 1
+Y = GetHitVar(YAccel)
+
+[State 5030, HitVelSet]
+Type = HitVelSet
+Trigger1 = Time = 0
+X = 1
+Y = 1
+
+[State 5030, ChangeState 1]
+Type = ChangeState
+TriggerAll = !HitFall
+Trigger1 = HitOver
+Trigger2 = Vel Y > 0    ;Hit Ground
+Trigger2 = Pos Y >= 10  ;.
+Value = 5040 ;HITA_RECOV
+
+[State 5030, ChangeState 2]
+Type = ChangeState
+TriggerAll = HitFall
+Trigger1 = HitOver
+Trigger2 = Vel Y > 0    ;Hit Ground
+Trigger2 = Pos Y >= 10  ;.
+Value = 5050 ;HITA_FALL
+
+[State 5030, ChangeState 3]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 5035 ;HITA_UP (Transition)
+
+;===========================================================================
+;-| 吹っ飛び |--------------------------------------------------------------
+[StateDef 5035]
+Type = A
+MoveType = H
+Physics = N
+
+[State 5035, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = Time = 0
+Trigger1 = SelfAnimExist(5035)
+Trigger1 = Anim != [5051,5059];Not if in hit up anim
+Trigger1 = Anim != 5090;Not if hit off ground anim
+Value = 5035
+
+[State 5035, VelAdd]
+Type = VelAdd
+Trigger1 = 1
+Y = GetHitVar(YAccel)
+
+[State 5035, ChangeState 1]; 空中リカバリー
+Type = ChangeState
+TriggerAll = !HitFall
+Trigger1 = HitOver  ;Hit is over
+Trigger2 = AnimTime = 0 ;Animation over
+Trigger3 = Vel Y > 0    ;Hit ground
+Trigger3 = Pos Y >= 10  ;.
+Trigger4 = Time = 0     ;No transition anim
+Trigger4 = Anim != 5035 ;.
+Value = 5040 ;HITA_RECOV
+
+[State 5035, ChangeState 2]
+Type = ChangeState
+TriggerAll = HitFall
+Trigger1 = HitOver  ;Hit is over
+Trigger2 = AnimTime = 0 ;Anim is over
+Trigger3 = Vel Y > 0    ;Hit ground
+Trigger3 = Pos Y >= 10  ;.
+Trigger4 = Time = 0     ;No transition anim
+Trigger4 = Anim != 5035 ;.
+Value = 5050 ;HITA_FALL
+
+;===========================================================================
+;-| 空中リカバリー・吹っ飛び下降でないとき |--------------------------------
+[StateDef 5040]
+Type = A
+MoveType = H
+Physics = N
+
+[State 5040, ChangeState]
+Type = ChangeState
+Trigger1 = !Alive
+Value = 5050
+
+[State 5040, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = AnimTime = 0
+Trigger1 = Anim != 5040
+Trigger2 = Time = 0
+Trigger2 = Anim != 5035
+Value = 5040
+
+[State 5040, CtrlSet]
+Type = CtrlSet
+Trigger1 = HitOver
+Value = 1
+
+[State 5040, StateTypeSet]
+Type = StateTypeSet
+Trigger1 = HitOver
+MoveType = I
+
+[State 5040, VelAdd]
+Type = VelAdd
+Trigger1 = 1
+Y = GetHitVar(YAccel)
+
+[State 5040, ChangeState]; 着地
+Type = ChangeState
+Trigger1 = Vel Y > 0
+Trigger1 = Pos Y >= 0
+Value = 52 ;JUMPLAND
+
+;===========================================================================
+;-| 吹っ飛び・下降 |--------------------------------------------------------
+[StateDef 5050]
+Type = A
+MoveType = H
+Physics = N
+
+[State 5050, ChangeAnim 1] ;Change anim when done with transition
+Type = ChangeAnim
+Trigger1 = AnimTime = 0
+Trigger1 = Anim = 5035
+Trigger2 = Time = 0     ;If no transition anim
+Trigger2 = Anim != 5035
+Trigger2 = (Anim != [5051, 5059]) && (Anim != [5061, 5069])
+Trigger2 = Anim != 5090 ;Not if hit off ground anim
+Value = 5050
+
+[State 5050, ChangeAnim 2];Coming down anim
+Type = ChangeAnim
+Trigger1 = Anim = [5050,5059]
+Trigger1 = Vel Y >= Ifelse(Anim = 5050, 1, -2)
+Trigger1 = SelfAnimExist(Anim+10)
+Value = Anim+10
+Persistent = 0
+
+[State 5050, VelAdd]; 重力
+Type = VelAdd
+Trigger1 = 1
+Y = GetHitVar(YAccel)
+
+[State 5050, ChangeState 1] ;Recover near ground
+Type = ChangeState
+TriggerAll = Vel Y > 0
+TriggerAll = Pos Y >= -20
+TriggerAll = Alive
+TriggerAll = CanRecover
+Trigger1 = Command = "recovery"
+Value = 5200 ;HITFALL_RECOVER
+
+[State 5050, ChangeState 2]; Recover in mid air
+Type = ChangeState
+TriggerAll = Vel Y > -1
+TriggerAll = Alive
+TriggerAll = CanRecover
+Trigger1 = Command = "recovery"
+Value = 5210 ;HITFALL_AIRRECOVER
+
+[State 5050, ChangeState 3]
+Type = ChangeState
+Trigger1 = Vel Y > 0
+Trigger1 = Pos Y >= Ifelse((Anim = [5051,5059]) || (Anim = [5061,5069]), 0, 25)
+Value = 5100 ;HIT_BOUNCE
+
+;===========================================================================
+;-| 転倒・硬直中 |----------------------------------------------------------
+;ground.type = tripで表示されるステート
+;硬直が解除され次第ステート5071に飛びます
+[StateDef 5070]
+Type = A
+MoveType = H
+Physics = N
+VelSet = 0,0
+
+[State 5070, ChangeAnim ]
+Type = ChangeAnim 
+Trigger1 = 1
+Value = 5070
+
+[State 5070, ChangeState]
+Type = ChangeState
+Trigger1 = HitShakeOver
+Value = 5071
+
+[State 5070, FFB]
+Type = ForceFeedback
+Trigger1 = Time = 0
+Time = 12
+WaveForm = SineSquare
+Ampl = 140
+
+;===========================================================================
+;-| 転倒 |------------------------------------------------------------------
+[StateDef 5071]
+Type = A
+MoveType = H
+Physics = N
+
+[State 5071, HitVelSet]
+Type = HitVelSet
+Trigger1 = Time = 0
+X = 1
+Y = 1
+
+[State 5071, VelAdd];Acceleration
+Type = VelAdd
+Trigger1 = 1
+Y = GetHitVar(YAccel)
+
+[State 5071, ChangeState];Hit ground
+Type = ChangeState
+Trigger1 = Vel Y > 0
+Trigger1 = Pos Y >= 15
+Value = 5110
+
+;===========================================================================
+;-| ダウン中やられ（硬直中） |----------------------------------------------
+[StateDef 5080]
+Type = L
+MoveType = H
+Physics = N
+VelSet = 0,0
+
+[State 5080, PowerAdd]
+Type = PowerAdd
+Trigger1 = Time = 1
+Trigger1 = MoveType = H
+Value = 5
+Persistent = 0
+IgnoreHitPause = 1
+
+[State 5080, VarSet];Set default anim
+Type = VarSet
+Trigger1 = Time = 0
+sysvar(2) = Ifelse (GetHitVar(YVel) = 0, 5080, 5090)
+
+[State 5080, VarAdd]
+Type = VarAdd
+Trigger1 = Time = 0
+Trigger1 = (Anim = [5081,5089]) || (Anim = [5111,5119])
+Trigger1 = SelfAnimExist(sysvar(2) + (Anim % 10))
+sysvar(2) = Anim % 10
+
+[State 5080, VarSet];If 5090 doesn't exist, default to 5030
+Type = VarSet
+Trigger1 = Time = 0
+Trigger1 = sysvar(2) = 5090
+Trigger1 = !SelfAnimExist(5090)
+sysvar(2) = 5030
+
+[State 5080, ChangeAnim];Freeze
+Type = ChangeAnim
+Trigger1 = 1
+Value = sysvar(2)
+
+[State 5080, ChangeState]; ダウン中やられ
+Type = ChangeState
+Trigger1 = HitShakeOver
+Trigger1 = GetHitVar(YVel) = 0
+Value = 5081 ;HITL_SLIDE
+
+[State 5080, ChangeState]; 吹っ飛び
+Type = ChangeState
+Trigger1 = HitShakeOver
+Trigger1 = GetHitVar(YVel) != 0
+Value = 5030 ;HITA_UP
+
+;===========================================================================
+;-| ダウン中やられ |--------------------------------------------------------
+[StateDef 5081]
+Type = L
+MoveType = H
+Physics = C
+
+[State 5081, HitVelSet]
+Type = HitVelSet
+Trigger1 = Time = 0
+X = 1
+
+[State 5081, VelSet]
+Type = VelSet
+Trigger1 = HitOver
+X = 0
+
+[State 5081, VarSet];Don't show hit ground frame
+Type = VarSet
+Trigger1 = Time = 0
+sysvar(0) = 1
+
+[State 5081, ChangeState]
+Type = ChangeState
+Trigger1 = HitOver
+Value = 5110 ;HIT_LIEDOWN
+
+;===========================================================================
+;-| 吹っ飛び後地面に激突 |--------------------------------------------------
+[StateDef 5100]
+Type = L
+MoveType = H
+Physics = N
+
+[State 5100, VelSet]
+Type = VelSet
+Trigger1 = Time = 0
+Trigger1 = GetHitVar(Fall.YVel) = 0
+Trigger1 = Vel X > 1
+X = 1
+
+[State 5100, EnvShake]
+Type = FallEnvShake
+Trigger1 = Time = 0
+
+[State 5100, VarSet];Save fall velocity
+Type = VarSet
+Trigger1 = Time = 0
+sysvar(1) = Floor(Vel Y)
+
+[State 5100, ChangeAnim 1] ;Hit ground anim (normal)
+Type = ChangeAnim
+TriggerAll = Time = 0
+Trigger1 = (Anim != [5051,5059]) && (Anim != [5061,5069])
+Trigger2 = !SelfAnimExist(5100 + (Anim % 10))
+Value = 5100
+
+[State 5100, ChangeAnim 2] ;Hit ground anim (for hit up)
+Type = ChangeAnim
+Trigger1 = Time = 0
+Trigger1 = (Anim = [5051,5059]) || (Anim = [5061,5069])
+Trigger1 = SelfAnimExist(5100 + (Anim % 10))
+Value = 5100 + (Anim % 10)
+
+[State 5100, PosSet]
+Type = PosSet
+Trigger1 = Time = 0
+Y = 0
+
+[State 5100, VelSet]
+Type = VelSet
+Trigger1 = Time = 0
+Y = 0
+
+[State 5100, VelMul];Reduce speed
+Type = VelMul
+Trigger1 = Time = 0
+X = 0.75
+
+[State 5100, ChangeState 1]
+Type = ChangeState
+Trigger1 = Time = 0
+Trigger1 = GetHitVar(Fall.YVel) = 0
+Value = 5110 ;HIT_LIEDOWN
+
+[State 5100, GameMakeAnim]
+Type = GameMakeAnim
+Trigger1 = Time = 1
+Value = 60 + (sysvar(1) > 5) ;+ (sysvar(1) > 14)
+Pos = 0, 0
+under = 0;sysvar(1) <= 14
+
+[State 5100, HitFallDamage]; 落下ダメージ
+Type = HitFallDamage
+Trigger1 = Time = 3
+
+[State 5100, PlaySnd]
+Type = PlaySnd
+Trigger1 = Time = 1
+Value = F7, (sysvar(1) > 5) + (sysvar(1) > 14)
+
+[State 5100, PosFreeze]
+Type = PosFreeze
+Trigger1 = 1
+
+[State 5100, ChangeState 2]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 5101
+
+[State 5100, FFB]
+Type = ForceFeedback
+Trigger1 = Time = 0
+WaveForm = SineSquare
+Ampl = 128,-3,-.2,.005
+Time = 20
+
+;===========================================================================
+;-| 激突後のバウンド |------------------------------------------------------
+[StateDef 5101]
+Type = L
+MoveType = H
+Physics = N
+
+[State 5101, ChangeAnim 1]; Coming hit ground anim (normal)
+Type = ChangeAnim
+TriggerAll = Time = 0
+Trigger1 = Anim != [5101,5109]
+Trigger2 = !SelfAnimExist(5160 + (Anim % 10))
+Value = 5160
+
+[State 5101, ChangeAnim 2]; Coming hit ground anim (for hit up)
+Type = ChangeAnim
+TriggerAll = Time = 0
+Trigger1 = Anim = [5101,5109]
+Trigger1 = SelfAnimExist(5160 + (Anim % 10))
+Value = 5160 + (Anim % 10)
+
+[State 5101, HitFallVel]
+Type = HitFallVel
+Trigger1 = Time = 0
+
+[State 5101, PosSet]
+Type = PosSet
+Trigger1 = Time = 0
+Y = 20
+
+[State 5101, VelAdd]; Acceleration
+Type = VelAdd
+Trigger1 = 1
+Y = 0.4
+
+[State 5101, ChangeState]; Hit ground
+Type = ChangeState
+Trigger1 = Vel Y > 0
+Trigger1 = Pos Y >= 12
+Value = 5110
+
+;===========================================================================
+;-| 横たわる・ダウン状態 |--------------------------------------------------
+[StateDef 5110]
+Type = L
+MoveType = H
+Physics = N
+
+[State 5110, NotHitBy]
+Type = NotHitBy
+Trigger1 = Time > 30
+Value = SCA,AA,AP,AT
+Time = 1
+
+[State 5110, EnvShake]
+Type = FallEnvShake
+Trigger1 = Time = 0
+
+[State 5110, ChangeAnim 1] ;For hit up/up-diag type (from state 5081)
+Type = ChangeAnim
+Trigger1 = SelfAnimExist(5110 + (Anim % 10))
+Trigger1 = Anim = [5081,5089]
+Value = 5110 + (Anim % 10)
+Persistent = 0
+
+[State 5110, ChangeAnim 2] ;Hit ground anim (normal)
+Type = ChangeAnim
+TriggerAll = Time = 0
+TriggerAll = Anim != [5110,5119] ;Not already changed anim
+Trigger1 = Anim != [5161,5169]
+Trigger2 = !SelfAnimExist(5170 + (Anim % 10))
+Value = 5170
+
+[State 5110, ChangeAnim 3] ;Hit ground anim (for hit up)
+Type = ChangeAnim
+TriggerAll = Time = 0
+TriggerAll = Anim != [5110,5119] ;Not already changed anim
+Trigger1 = Anim = [5161,5169]
+Trigger1 = SelfAnimExist(5170 + (Anim % 10))
+Value = 5170 + (Anim % 10)
+
+[State 5110, HitFallDamage]; 落下ダメージ
+Type = HitFallDamage
+Trigger1 = Time = 0
+
+[State 5110, PosSet]
+Type = PosSet
+Trigger1 = Time = 0
+Y = 0
+
+[State 5110, VarSet]; Get fall velocity
+Type = VarSet
+Trigger1 = Time = 0
+Trigger1 = GetHitVar(Fall.YVel) != 0
+sysvar(1) = Floor(Vel Y)
+
+[State 5110, PlaySnd]
+Type = PlaySnd
+Trigger1 = Time = 0
+Trigger1 = !SysVar(0)
+Value = F7, (sysvar(1) > 5) + (sysvar(1) > 14)
+
+[State 5110, GameMakeAnim]
+Type = GameMakeAnim
+Trigger1 = Time = 0
+Trigger1 = !sysvar(0)
+Pos = 0, 0
+Value = 60 + (sysvar(1) > 5) + (sysvar(1) > 14)
+Under = sysvar(1) <= 14
+
+[State 5110, VelSet]
+Type = VelSet
+Trigger1 = Time = 0
+Y = 0
+
+[State 5110, ChangeAnim 4] ;For hit up type
+Type = ChangeAnim
+TriggerAll = Anim = [5171,5179]
+TriggerAll = SelfAnimExist(5110 + (Anim % 10))
+Trigger1 = AnimTime = 0
+Trigger2 = sysvar(0) ;sysvar(0) = 1 avoids hit ground anim
+Value = 5110 + (anim % 10)
+Persistent = 0
+
+[State 5110, ChangeAnim 5] ;For normal
+Type = ChangeAnim
+Triggerall = Anim != [5111,5119]
+Trigger1 = AnimTime = 0
+Trigger2 = sysvar(0) ;sysvar(0) = 1 avoids hit ground frame
+Value = 5110
+Persistent = 0
+
+[State 5110, ChangeState] ;If just died
+Type = ChangeState
+TriggerAll = !Alive
+Trigger1 = AnimTime = 0
+Trigger2 = sysvar(0) ;sysvar(0) = 1 avoids hit ground frame
+Trigger3 = Anim = [5110,5119]
+Value = 5150
+
+[State 5110, VarSet]
+Type = VarSet
+Trigger1 = sysvar(0)
+Trigger1 = Time = 0
+sysvar(0) = 0
+
+[State 5110, VelMul];Friction
+Type = VelMul
+Trigger1 = 1
+X = 0.85
+
+[State 5110, FFB 1]
+Type = ForceFeedback
+Trigger1 = Alive
+Trigger1 = Time = 0
+Time = 8
+Ampl = 240
+WaveForm = Sine
+
+[State 5110, FFB 2]
+Type = ForceFeedback
+Trigger1 = !Alive
+Trigger1 = Time = 0
+Ampl = 200, 7, -.467
+Time = 30
+WaveForm = Sine
+
+[State 5110, DestroySelf]; 分身回避用ヘルパー削除
+Type = DestroySelf
+Trigger1 = IsHelper
+
+;===========================================================================
+;-| 起き上がり |------------------------------------------------------------
+[StateDef 5120]
+Type = L
+MoveType = I
+Physics = N
+
+[State 5120, ChangeAnim 1] ;Get up anim (normal)
+Type = ChangeAnim
+Triggerall = Time = 0
+Trigger1 = Anim != [5111,5119]
+Trigger2 = !SelfAnimExist(5120 + (Anim % 10))
+Value = 5120
+
+[State 5120, ChangeAnim 2] ;Get up anim (for hit up/diag-up)
+Type = ChangeAnim
+Triggerall = Time = 0
+Trigger1 = Anim = [5111,5119]
+Trigger1 = SelfAnimExist(5120 + (Anim % 10))
+Value = 5120 ;+ (Anim % 10)
+
+;-| 移動起き上がり |--------------------------------------------------------
+[State 5120, VelSet]
+Type = VelSet
+Trigger1 = Time = 0
+X = 0
+
+[State 5120, VelAdd 1]
+Type = Null;VelAdd
+TriggerAll = Command = "holdfwd"; "a"
+Trigger1 = Time = [0,17]
+X = 0.4; IfElse(Command = "a", 0.4, -0.4)
+
+[State 5120, VelAdd 2]
+Type = Null;VelAdd
+TriggerAll = Command = "holdback"; "b"
+Trigger1 = Time = [0,17];[18,33]
+X = -0.4; IfElse(Command = "b", -0.4, 0.4)
+
+[State 5120, PlayerPush]
+Type = Null;PlayerPush
+Trigger1 = Time = [0,17]
+Trigger1 = (Command = "holdfwd") || (Command = "holdback")
+Value = 0; 相手をすり抜ける
+
+;---------------------------------------------------------------------------
+[State 5120, VelSet]
+Type = VelSet
+Trigger1 = Time = 34
+X = 0
+
+[State 5120, PosSet]
+Type = PosSet
+Trigger1 = Pos Y > 0
+Y = 0
+
+[State 5120, HitFallSet]
+Type = HitFallSet
+Trigger1 = AnimTime = 0
+Value = 1
+
+[State 5120, NotHitBy]
+Type = NotHitBy
+Trigger1 = 1
+Value = SCA
+Time = 1
+
+[State 5120, NotHitBy] ;Can't be thrown right after getting up
+Type = NotHitBy
+Trigger1 = AnimTime = 0
+Value = , NT,ST,HT
+Time = 12
+
+[State 5120, NotHitBy] ;Can't be hit right after getting up (short time)
+Type = NotHitBy
+Trigger1 = AnimTime = 0
+Value2 = SCA
+Time = 6;3
+
+[State 5120, ChangeState]
+Type = ChangeState
+TriggerAll = AnimTime = 0
+Trigger1 = Anim = 5120
+Trigger2 = Anim = 5125
+Trigger3 = Anim = 5126
+Value = 0
+Ctrl = 1
+
+[State 5120, DestroySelf];分身回避用ヘルパー削除
+Type     = DestroySelf
+Trigger1 = IsHelper
+
+;===========================================================================
+;-| 敗北・通常ラウンド |----------------------------------------------------
+;[StateDef 5140]
+;Type = L
+;Movetype= H
+;Physics = N
+;Anim = 0
+;SprPriority = -3
+;
+;[State 5140,Null]
+;Type = Null
+;Trigger1 = 1
+
+;===========================================================================
+;-| 敗北・横たわる(決着ラウンド) |------------------------------------------
+[StateDef 5150]
+Type = L
+MoveType = H
+Physics = N
+;Anim = 0
+SprPriority = -3
+
+[State 5150, ChangeAnim 2] ;Normal anim
+Type = ChangeAnim
+TriggerAll = Time = 0
+TriggerAll = SelfAnimExist(5140)
+Trigger1 = (Anim != [5111,5119]) && (Anim != [5171,5179])
+Trigger2 = !SelfAnimExist(5140 + (Anim % 10))
+Value = 5140
+
+[State 5150, ChangeAnim 3] ;Hit up type anim
+Type = ChangeAnim
+Trigger1 = Time = 0
+Trigger1 = (Anim = [5111,5119]) || (Anim = [5171,5179])
+Trigger1 = SelfAnimExist(5140 + (Anim % 10))
+Value = 5140 + (Anim % 10)
+
+[State 5150, ChangeAnim 4] ;Match over anim
+Type = ChangeAnim
+;Trigger1 = Time = 0
+Trigger1 = MatchOver = 1
+Trigger1 = Anim = [5140,5149]
+Trigger1 = SelfAnimExist(Anim+10)
+Value = Anim+10
+Persistent = 0
+
+[State 5150, ChangeAnim 5] ;Switch to 5110 if liedead anim does not exist
+Type = ChangeAnim
+Trigger1 = Time = 0
+Trigger1 = Anim != [5140,5159]
+Trigger1 = Anim != [5110,5119]
+Value = 5110
+
+[State 5150, VelMul] ;Friction
+Type = VelMul
+Trigger1 = 1
+X = 0.85
+
+[State 5150, VelSet] ;Friction
+Type = VelSet
+Trigger1 = Vel X < .05
+Persistent = 0
+X = 0
+
+[State 5150, NotHitBy]
+Type = NotHitBy
+Trigger1 = 1
+Value = SCA
+
+;===========================================================================
+;-| 低空時の空中受け身予約 |------------------------------------------------
+[StateDef 5200]
+Type = A
+MoveType = H
+Physics = N
+
+[State 5200, NotHitBy]
+Type = NotHitBy
+Trigger1 = 1
+Value = SCA
+Time = 1
+
+[State 5200, ChangeAnim] ;Change anim if done with transition
+Type = ChangeAnim
+Trigger1 = Anim = 5035
+Trigger1 = AnimTime = 0
+Value = 5050
+
+[State 5200, VelAdd]
+Type = VelAdd
+Trigger1 = 1
+Y = GetHitVar(YAccel)
+
+[State 5200, SelfState]
+Type = SelfState
+Trigger1 = Vel Y > 0
+Trigger1 = Pos Y >= 10
+Value = 5201
+
+;===========================================================================
+;-| 低空時の空中受け身 |----------------------------------------------------
+[StateDef 5201]
+Type = A
+MoveType = H
+Physics = A
+Anim = 5200
+
+[State 5201, Turn] ;Turn if not facing opponent
+Type = Turn
+Trigger1 = Time = 0
+Trigger1 = P2Dist X < -5
+
+[State 5201, VelSet]
+Type = VelSet
+Trigger1 = Time = 0
+X = IfElse(Command = "holdback", -1.15, 1.15);-.15
+Y = -3.5
+
+[State 5201, PosSet]
+Type = PosSet
+Trigger1 = Time = 0
+Y = 0
+
+[State 5201, NotHitBy]
+Type = NotHitBy
+Trigger1 = 1
+Value = SCA
+Time = 1
+
+[State 5201, PalFX] ;Blink white
+Type = PalFX
+Trigger1 = Time = 0
+Time = 3
+Add = 128,128,128 ;256,256,256
+
+[State 5201, GameMakeAnim]
+Type = GameMakeAnim
+Trigger1 = Time = 1
+Pos = 0, 0
+Value = 60
+Under = 1
+
+[State 5201, PlaySnd]
+Type = Null;PlaySnd
+Trigger1 = Time = 0
+Value = S115, 1
+
+;===========================================================================
+;-| 空中受け身 |------------------------------------------------------------
+[StateDef 5210]
+Type = A
+MoveType = I
+Physics = N
+Anim = 5210
+Ctrl = 0
+
+[State 5210, PlaySnd]
+Type = Null;PlaySnd
+Trigger1 = Time = 0
+Value = S115, 1
+
+[State 5210, PalFX] ;Blink white
+Type = PalFX
+Trigger1 = Time = 0
+Time = 3
+Add = 128,128,128 ;256,256,256
+
+[State 5210, PosFreeze]
+Type = PosFreeze
+Trigger1 = Time = 0
+Value = 4
+
+[State 5210, Turn] ;Turn if not facing opponent
+Type = Turn
+Trigger1 = Time = 0
+Trigger1 = P2dist X < -20
+
+[State 5210, VelMul 1] 
+Type = VelMul
+Trigger1 = Time = 0;4
+X = 0.8
+Y = 0.8
+
+[State 5210, VelSet]
+Type = VelSet
+Trigger1 = Time = 0
+;X = IfElse(Command = "holdback", -4, 4)
+Y = -4
+
+[State 5210, VelAdd1]
+Type = VelAdd
+Trigger1 = Time = 4
+Y = -4.5
+
+[State 5210, VelMul2]
+Type = VelMul
+Trigger1 = Time = 4
+Trigger1 = Vel Y > 0
+Y = 0.5
+
+[State 5210, VelAdd2]
+Type = VelAdd
+Trigger1 = Time = 4
+Trigger1 = Vel Y > -3
+Y = -2
+
+[State 5210, VelAdd3]
+Type = VelAdd
+Trigger1 = Time = 4
+Trigger1 = Vel Y > -2
+Y = -1
+
+[State 5210, VelAdd4] ;Go up
+Type = VelAdd
+Trigger1 = Time = 4
+Trigger1 = Command = "holdup"
+Y = -2
+
+[State 5210, VelAdd5] ;Go down
+Type = VelAdd
+Trigger1 = Time = 4
+Trigger1 = Command = "holddown"
+Y = 1.5
+
+[State 5210, VelMul3] ;Go fwd
+Type = VelMul
+Trigger1 = Time = 4
+Trigger1 = Command = "holdfwd"
+X = 1
+
+[State 5210, VelAdd6] ;Go back
+Type = VelAdd
+Trigger1 = Time = 4
+Trigger1 = Command = "holdback"
+X = -1
+
+[State 5210, NotHitBy]
+Type = NotHitBy
+Trigger1 = Time = 0
+Value = SCA
+Time = 20
+
+[State 5210, CtrlSet]
+Type = CtrlSet
+Trigger1 = Time = 15
+Value = 1
+
+[State 5210, VelAdd重力] ;Gravity
+Type = VelAdd
+Trigger1 = Time >= 4
+Y = 0.35
+
+[State 5210, ChangeState] ;Land on ground
+Type = ChangeState
+Trigger1 = Vel Y > 0
+Trigger1 = Pos Y >= 0
+Value = 52; JUMP_LAND
+Ctrl = 1
+
+;===========================================================================
+;-| コンティニュー |--------------------------------------------------------
+[StateDef 5500]
+Type = S
+Anim = 5300
+VelSet = 0,0
+Ctrl = 0
+
+[State 5500, ChangeAnim] ;Use continue animation if available
+Type = ChangeAnim
+Trigger1 = Time = 0
+Trigger1 = SelfAnimExist(5500)
+Value = 5500
+
+;===========================================================================
+;-| ラウンド開始前・初期化専用ステート |------------------------------------
+;Initialize (at the start of the round)
+[StateDef 5900]
+Type = S
+
+;-| iwakickさんのイントロ対応用 |-------------------------------------------
+[State 5900, Intro iwakick]
+Type = ChangeState
+TriggerAll = (PrevStateNo != 100191)
+TriggerAll = (TeamMode = Single && RoundNo=1) || (TeamMode = Turns)
+TriggerAll = !(TeamMode = Simul)
+TriggerAll = (Enemy(0),StateNo != 192) && (enemy(0),StateNo != 199)
+TriggerAll = Enemy(0),AnimExist(18000)
+TriggerAll = Enemy(0),AuthorName = "iwakick"
+Trigger1 = Enemy(0),Name = "SilverSamurai"
+;Trigger2 = Enemy(0),Name = "spiral"
+;Trigger3 = Enemy(0),Name = "colossus"
+;Trigger4 = Enemy(0),Name = "Vega"
+;Trigger5 = Enemy(0),Name = "Omega Red"
+Value = 100191
+
+;---------------------------------------------------------------------------
+[State 5900, NotHitBy]
+Type = NotHitBy
+Trigger1 = 1
+Value = SCA
+
+[State 5900, ChangeAnim];通常・待機動作
+Type = ChangeAnim
+TriggerAll1 = (RoundState = [0,2])
+Trigger1 = (Anim = 0) && (Time >= 188)
+Value = 1
+
+[State 5900, VarRangeSet 1] ;Clear all int variables
+Type = VarRangeSet
+Trigger1 = RoundSexisted = 0
+Value = 0
+
+[State 5900, VarRangeSet 2] ;Clear all float variables
+Type = VarRangeSet
+Trigger1 = RoundSexisted = 0
+fValue = 0
+
+[State 5900, ChangeState] ;Intro for round 1
+Type = ChangeState
+Trigger1 = RoundNo = 1
+Value = 190
+
+;===============================================================================================
+; - 相手制御ステート -
+;===============================================================================================
+;相手ステート奪取時の汎用制御
+;
+;===========================================================================
+;-| 壁バウンド① |----------------------------------------------------------
+[StateDef 12000]
+Type = A
+MoveType = H
+Physics = N
+Ctrl = 0
+SprPriority = -1
+
+;--------------------------------------------------
+[State 12000, Turn]
+Type = Turn
+Trigger1 = P2Dist X < 0
+
+;-------------------------------------------------- 速度
+[State 12000, VelSet]
+Type = VelSet
+Trigger1 = !HitShakeOver
+X = 0
+Y = 0
+
+[State 12000, VelSet]
+Type = VelSet
+Trigger1 = HitShakeOver
+X = GetHitVar(XVel)*Facing
+Y = GetHitVar(YVel)
+Persistent = 0
+
+[State 12000, VelAdd]
+Type = VelAdd
+Trigger1 = HitShakeOver
+Y = GetHitVar(YAccel)
+
+;-------------------------------------------------- アニメ変更
+[State 12000, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = !HitShakeOver
+Trigger1 = Time > 0
+Value = Anim
+Elem = AnimElemNo(0)
+
+[State 12000, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = Time = 0
+Trigger1 = SelfAnimExist(5035)
+Value = 5035
+
+[State 12000, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = Time = 0
+Trigger1 = !SelfAnimExist(5035)
+Value = 5030
+
+[State 12000, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = AnimTime = 0
+Trigger1 = Anim = [5030,5035]
+Value = 5050
+
+;--------------------------------------------------
+[State 12000, ScreenBound]	;スクロール
+Type = ScreenBound
+Trigger1 = 1
+Value = 0
+MoveCamera = 1,1
+
+;-------------------------------------------------- ステート変更
+[State 12000, ChangeState]
+Type = ChangeState
+Trigger1 = HitShakeOver
+Trigger1 = FrontEdgeBodyDist < 0 || BackEdgeBodyDist < 0
+Value = 12001
+
+;-------------------------------------------------- 相手ステートに戻す
+[State 12000, SelfState]
+Type = SelfState
+Trigger1 = Pos Y >= 0 && Vel Y > 0
+Value = 5100
+
+;===========================================================================
+;-| 壁バウンド② |----------------------------------------------------------
+[StateDef 12001]
+Type = A
+MoveType = H
+Physics = N
+Ctrl = 0
+SprPriority = -1
+
+;-------------------------------------------------- アニメ変更
+[State 12001, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = Time < 4
+Trigger1 = SelfAnimExist(5035)
+Value = 5035
+
+[State 12001, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = Time < 4
+Trigger1 = !SelfAnimExist(5035)
+Value = 5030
+
+[State 12001, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = AnimTime = 0
+Trigger1 = Anim = [5030,5035]
+Value = 5050
+
+;-------------------------------------------------- 
+[State 12001, PosFreeze]
+Type = PosFreeze
+Trigger1 = Time < 4
+
+[State 12001, Turn]
+Type = Turn
+Trigger1 = Time = 4
+
+;-------------------------------------------------- 速度
+[State 12001, VelSet]
+Type = VelSet
+Trigger1 = Time = 0
+X = 2.5
+Y = -2
+
+[State 12001, VelAdd]
+Type = VelAdd
+Trigger1 = Time > 4
+Y = GetHitVar(YAccel)
+
+;-------------------------------------------------- 
+[State 12001, EnvShake]
+Type = EnvShake
+Trigger1 = Time = 0
+Time = 15
+Ampl = 5
+Freq = 100
+Phase = 100
+
+;-------------------------------------------------- 相手ステートに戻す
+[State 12001, SelfState]
+Type = SelfState
+TriggerAll = Pos Y >= -20 && Vel Y > 0
+TriggerAll = Alive
+TriggerAll = CanRecover
+Trigger1 = Command = "recovery"
+Value = 5200
+
+[State 12001, SelfState]
+Type = SelfState
+TriggerAll = Vel Y > -1
+TriggerAll = Alive
+TriggerAll = CanRecover
+Trigger1 = Command = "recovery"
+Value = 5210
+
+;-------------------------------------------------- 相手ステートに戻す
+[State 12001, SelfState]
+Type = SelfState
+Trigger1 = Pos Y >= 0 && Vel Y > 0
+Value = 5100
+
+;===========================================================================
+;-| 壁回転バウンド① |------------------------------------------------------
+[StateDef 12002]
+Type = A
+MoveType = H
+Physics = N
+Ctrl = 0
+SprPriority = -1
+
+;-------------------------------------------------- 速度
+[State 12002, VelSet]
+Type = VelSet
+Trigger1 = !HitShakeOver
+X = 0
+Y = 0
+
+[State 12002, VelSet]
+Type = VelSet
+Trigger1 = HitShakeOver
+X = GetHitVar(XVel)*Facing
+Y = GetHitVar(YVel)
+Persistent = 0
+
+[State 12002, VelAdd]
+Type = VelAdd
+Trigger1 = HitShakeOver
+Y = GetHitVar(YAccel)
+
+;-------------------------------------------------- アニメ変更
+[State 12002, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = !HitShakeOver
+Trigger1 = Time > 0
+Value = Anim
+Elem = AnimElemNo(0)
+
+[State 12002, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = Time = 0
+Trigger1 = SelfAnimExist(5035)
+Value = 5035
+
+[State 12002, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = Time = 0
+Trigger1 = !SelfAnimExist(5035)
+Value = 5030
+
+[State 12002, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = AnimTime = 0
+Trigger1 = Anim = [5030,5035]
+Value = 5050
+
+;-------------------------------------------------- 他
+[State 12002, ScreenBound];スクロール
+Type = ScreenBound
+Trigger1 = 1
+Value = 0
+MoveCamera = 1,1
+
+;-------------------------------------------------- ステート変更
+[State 12002, ChangeState]
+Type = ChangeState
+Trigger1 = HitShakeOver
+Trigger1 = FrontEdgeBodyDist < 0 || BackEdgeBodyDist < 0
+Value = 12003
+
+;-------------------------------------------------- 相手ステートに戻す
+[State 12002, SelfState]
+Type = SelfState
+Trigger1 = Pos Y >= 0 && Vel Y > 0
+Value = 5100
+
+;===========================================================================
+;-| 壁回転バウンド② |------------------------------------------------------
+[StateDef 12003]
+Type = A
+MoveType = H
+Physics = N
+Ctrl = 0
+SprPriority = -1
+
+;-------------------------------------------------- アニメ変更
+[State 12003, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = Time < 4
+Trigger1 = SelfAnimExist(5035)
+Value = 5035
+
+[State 12003, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = Time < 4
+Trigger1 = !(SelfAnimExist(5035))
+Value = 5030
+
+[State 12003, ChangeAnim2]
+Type = ChangeAnim2
+Trigger1 = Time > 3
+Value = 12001
+
+;-------------------------------------------------- 他
+[State 12003, PosFreeze]	;軸位置固定
+Type = PosFreeze
+Trigger1 = Time < 4
+
+[State 12003, Turn]
+Type = Turn
+Trigger1 = Time = 4
+
+[State 12003, AngleDraw]
+Type = AngleDraw
+Trigger1 = (Time > 3) && (Pos Y < 0)
+Value = Time*30
+
+;-------------------------------------------------- 速度
+[State 12003, VelSet]
+Type = VelSet
+Trigger1 = Time = 0
+X = 2
+Y = -4
+
+[State 12003, VelAdd]
+Type = VelAdd
+Trigger1 = Time > 4
+Y = GetHitVar(YAccel)*.5
+
+;-------------------------------------------------- 他
+[State 12003, EnvShake]	;画面振動
+Type = EnvShake
+Trigger1 = Time = 0
+Time = 15
+Ampl = 5
+Freq = 100
+Phase = 100
+
+[State 12003, OffSet]	;ずらして表示
+Type = OffSet
+Trigger1 = (Time > 3) && (Pos Y < 0)
+Y = Const(Size.Mid.Pos.Y)
+
+;-------------------------------------------------- 相手ステートに戻す
+[State 12003, SelfState]
+Type = SelfState
+Trigger1 = Pos Y >= 0 && Vel Y > 0
+Value = 5100
+
+;===========================================================================
+;-| 床バウンド① |----------------------------------------------------------
+[StateDef 12005]
+Type = A
+MoveType = H
+Physics = N
+Ctrl = 0
+SprPriority = -1
+
+[State 12005, VarSet]
+Type = VarSet
+Trigger1 = Time = 0
+sysvar(1) = Floor(Pos Y)
+
+;-------------------------------------------------- 速度
+[State 12005, VelSet]
+Type = VelSet
+Trigger1 = !HitShakeOver
+X = 0
+Y = 0
+
+[State 12005, VelSet]
+Type = VelSet
+Trigger1 = HitShakeOver
+X = GetHitVar(XVel)*Facing
+Y = GetHitVar(YVel)
+Persistent = 0
+
+[State 12005, VelAdd]
+Type = VelAdd
+Trigger1 = HitShakeOver
+Y = GetHitVar(YAccel)
+
+;-------------------------------------------------- アニメ変更
+[State 12005, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = !HitShakeOver
+Trigger1 = Time > 0
+Value = Anim
+Elem = AnimElemNo(0)
+
+[State 12005, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = Time = 0
+Trigger1 = SelfAnimExist(5035)
+Value = 5035
+
+[State 12005, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = Time = 0
+Trigger1 = !SelfAnimExist(5035)
+Value = 5030
+
+[State 12005, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = AnimTime = 0
+Trigger1 = Anim = [5030,5035]
+Value = 5050
+
+;-------------------------------------------------- ステート変更
+[State 12005, ChangeState]
+Type = ChangeState
+Trigger1 = HitShakeOver
+Trigger1 = Pos Y > 25
+Value = 12006
+
+;===========================================================================
+;-| 床バウンド② |----------------------------------------------------------
+[StateDef 12006]
+Type  = A
+MoveType = H
+Physics  = N
+Ctrl = 0
+SprPriority = -1
+
+;-------------------------------------------------- アニメ変更
+[State 12006, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = Time < 4
+Value = 5100
+
+[State 12006, ChangeAnim2]
+Type = ChangeAnim2
+Trigger1 = Time > 3
+Value = 12001
+
+;-------------------------------------------------- 他
+[State 12006, PosSet]			;軸位置
+Type = PosSet
+Trigger1 = Time = 0
+Y = -1
+
+[State 12006, PosFreeze]	;軸位置固定
+Type = PosFreeze
+Trigger1 = Time < 4
+
+[State 12006, AngleDraw]
+Type = AngleDraw
+Trigger1 = (Time > 3) && (Pos Y < 0)
+Value = Time*30
+
+;-------------------------------------------------- 速度
+[State 12006, VelSet]
+Type = VelSet
+Trigger1 = Time = 0
+X = (Vel X)*.5
+Y = -3+(sysvar(1)/200.)
+
+[State 12006, VelAdd]
+Type = VelAdd
+Trigger1 = Time > 4
+Y = GetHitVar(YAccel)*.3
+
+;-------------------------------------------------- 他
+[State 12006, EnvShake]	;画面振動
+Type = EnvShake
+Trigger1 = Time = 0
+Time = 15
+Ampl = 5
+Freq = 100
+Phase = 100
+
+[State 12006, OffSet]		;ずらして表示
+Type = OffSet
+Trigger1 = (Time > 3) && (Pos Y < 0)
+Y = Const(Size.Mid.Pos.Y)
+
+;-------------------------------------------------- 相手ステートに戻す（受身）
+[State 12006, SelfState]
+Type = SelfState
+TriggerAll = Pos Y >= -20 && Vel Y > 0
+TriggerAll = Alive
+TriggerAll = CanRecover
+Trigger1 = Command = "recovery"
+Value = 5200
+
+[State 12006, SelfState]
+Type = SelfState
+TriggerAll = Vel Y > -1
+TriggerAll = Alive
+TriggerAll = CanRecover
+Trigger1 = Command = "recovery"
+Value = 5210
+
+;-------------------------------------------------- 相手ステートに戻す
+[State 12006, SelfState]
+Type  = SelfState
+Trigger1   = Pos Y >= 0 && Vel Y > 0
+Value = 5100
+
+;===========================================================================
+;-| 回転吹っ飛び |----------------------------------------------------------
+[StateDef 12007]
+Type = A
+MoveType = H
+Physics = N
+SprPriority = -1
+Ctrl = 0
+
+;-------------------------------------------------- アニメ変更
+[State 12007, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = !HitShakeOver ||(Time = 0)
+Trigger1 = SelfAnimExist(5035)
+Value = 5035
+
+[State 12007, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = !HitShakeOver ||(Time = 0)
+Trigger1 = !SelfAnimExist(5035)
+Value = 5030
+
+[State 12007, ChangeAnim2]
+Type = ChangeAnim2
+Trigger1 = (HitShakeOver) && (Anim = [5030,5035])
+Value = 12001
+
+;-------------------------------------------------- 速度
+[State 12007, VelSet]
+Type = VelSet
+Trigger1 = !HitShakeOver
+X = 0
+Y = 0
+
+[State 12007, HitVelSet]
+Type = HitVelSet
+Trigger1 = HitShakeOver
+X = 1
+Y = 1
+Persistent = 0
+
+[State 12007, VelAdd]
+Type = VelAdd
+Trigger1 = HitShakeOver
+Y = GetHitVar(YAccel)
+
+;-------------------------------------------------- 他
+[State 12007, AngleDraw]
+Type = AngleDraw
+Trigger1 = (HitShakeOver) && (Pos Y <= 0)
+Value = Time*30
+
+[State 12007, OffSet];ずらして表示
+Type = OffSet
+Trigger1 = (HitShakeOver) && (Pos Y <= 0)
+Y = Const(Size.Mid.Pos.Y)
+
+;-------------------------------------------------- 相手ステートに戻す（受身）
+[State 12007, SelfState]
+Type = SelfState
+TriggerAll = (Pos Y >= -20) && (Vel Y > 0)
+TriggerAll = Alive
+TriggerAll = CanRecover
+Trigger1 = Command = "recovery"
+Value = 5200
+
+[State 12007, SelfState]
+Type = SelfState
+TriggerAll = Vel Y > -1
+TriggerAll = Alive
+TriggerAll = CanRecover
+Trigger1 = Command = "recovery"
+Value = 5210
+
+;-------------------------------------------------- 相手ステートに戻す
+[State 12007, SelfState]
+Type = SelfState
+Trigger1 = Pos Y > 0 && Vel Y > 0
+Value = 5100
+
+;===========================================================================
+;-| 吹っ飛び（受身不能・滞空時間一定） |------------------------------------
+[StateDef 12010]
+Type = A
+MoveType = H
+Physics = N
+Ctrl = 0
+SprPriority = -1
+
+[State 12010, Turn]
+Type = Turn
+Trigger1 = P2Dist X < 0
+
+[State 12010, VelSet]
+Type = VelSet
+Trigger1 = !HitShakeOver
+X = 0
+Y = 0
+
+[State 12010, VelSet]
+Type = VelSet
+Trigger1 = HitShakeOver
+X = GetHitVar(XVel)*Facing
+Y = GetHitVar(YVel)
+Persistent = 0
+
+[State 12010, VelAdd]
+Type = VelAdd
+Trigger1 = HitShakeOver
+Y = .36	;GetHitVar(YAccel)
+
+;-------------------------------------------------- アニメ変更
+[State 12010, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = !HitShakeOver
+Trigger1 = Time > 0
+Value = Anim
+Elem = AnimElemNo(0)
+
+[State 12010, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = Time = 0
+Trigger1 = SelfAnimExist(5035)
+Value = 5035
+
+[State 12010, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = Time = 0
+Trigger1 = !SelfAnimExist(5035)
+Value = 5030
+
+[State 12010, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = AnimTime = 0
+Trigger1 = Anim = [5030,5035]
+Value = 5050
+
+;-------------------------------------------------- 相手ステートに戻す
+[State 12010, SelfState]
+Type = SelfState
+Trigger1 = Pos Y >= 0 && Vel Y > 0
+Value = 5100
+
+;===========================================================================
+;-| 吹っ飛び2・相手を無敵化(多段ヒット防止) |-------------------------------
+[StateDef 12011]
+Type = A
+MoveType = H
+Physics = N
+Ctrl = 0
+SprPriority = -1
+
+[State 12011, NotHitBy]
+Type = NotHitBy
+Trigger1 = 1
+Value = SCA,AA,AP,AT
+
+[State 12010, Turn]
+Type = Turn
+Trigger1 = P2Dist X < 0
+
+[State 12010, VelSet]
+Type = VelSet
+Trigger1 = !HitShakeOver
+X = 0
+Y = 0
+
+[State 12010, VelSet]
+Type = VelSet
+Trigger1 = HitShakeOver
+X = GetHitVar(XVel)*Facing
+Y = GetHitVar(YVel)
+Persistent = 0
+
+[State 12010, VelAdd]
+Type = VelAdd
+Trigger1 = HitShakeOver
+Y = .36	;GetHitVar(YAccel)
+
+;-------------------------------------------------- アニメ変更
+[State 12010, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = !HitShakeOver
+Trigger1 = Time > 0
+Value = Anim
+Elem = AnimElemNo(0)
+
+[State 12010, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = Time = 0
+Trigger1 = SelfAnimExist(5035)
+Value = 5035
+
+[State 12010, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = Time = 0
+Trigger1 = !SelfAnimExist(5035)
+Value = 5030
+
+[State 12010, ChangeAnim]
+Type = ChangeAnim
+Trigger1 = AnimTime = 0
+Trigger1 = Anim = [5030,5035]
+Value = 5050
+
+;-------------------------------------------------- 相手ステートに戻す
+[State 12010, SelfState]
+Type = SelfState
+Trigger1 = Pos Y >= 0 && Vel Y > 0
+Value = 5100
+
+
+;===========================================================================
+;-| 汎用くらい相手ステート・空中 |------------------------------------------
+[StateDef 12120]
+Type = S
+MoveType = H
+Physics = A
+Ctrl = 0
+
+[State 12120, DestroySelf]
+Type = DestroySelf
+Trigger1 = IsHelper
+IgnoreHitPause = 1
+
+[State 12120, ChangeAnim2]
+Type = ChangeAnim2
+TriggerAll = !IsHelper
+Trigger1 = Time = 0
+Value = 5010
+
+[State 12120, PosSet]
+Type = PosSet
+Trigger1 = Time = 0
+Y = 0
+
+[State 12120, VelSet]
+Type = VelSet
+Trigger1 = Time = 0
+X = 0
+Y = 0
+
+;-| ステート変更 |--------------------------------
+[State 12120, SelfState]
+Type = SelfState
+TriggerAll = !IsHelper
+Trigger1 = (Alive = 0) && (Time = 1)
+Trigger2 = (GetHitVar(Damage)) && (Time > 20)
+Trigger3 = (Alive = 1) && (Time > 199); 保険
+Value = 5050
+Ctrl = 1
+
+
+;===========================================================================
+;-| 即死当身 |--------------------------------------------------------------
+[StateDef 12300]
+Type = A
+MoveType= H
+Physics = N
+VelSet = 0,0
+
+[State 12300, AS本体消し]
+Type = AssertSpecial
+Triggerall = IsHelper
+Trigger1 = 1
+Flag = Invisible
+
+[State 12300, NotHitBy]
+Type = NotHitBy
+Trigger1 = 1
+Value = SCA
+
+;-| 位置・速度 |----------------------------------
+[State 12300, VelSet]
+Type = VelSet
+Trigger1 = 1
+X = 0
+Y = 0
+IgnoreHitPause = 1
+
+[State 12300, PosSet]
+Type = PosSet
+Trigger1 = 1
+Y = 0
+IgnoreHitPause = 1
+
+;-| おやすみー |----------------------------------
+[State 12300, LifeSet]
+Type = LifeSet
+TriggerAll = Name != "Koa the Nightmare of Ruin"
+Trigger1 = Time = 0
+Value = 0
+
+[State 12300, PowerSet]
+Type = PowerSet
+TriggerAll = Name != "Koa the Nightmare of Ruin"
+Trigger1 = Time = 0
+Value = 0
+
+;-| ステート変更 |--------------------------------
+[State 12300, SelfStateヘルパー]
+Type = SelfState
+Trigger1 = IsHelper
+Value = PrevStateNo
+
+[State 12300, DestroySelf保険]
+Type = DestroySelf
+Trigger1 = IsHelper
+IgnoreHitPause = 1
+
+[State 12300, SelfState]
+Type = SelfState
+Trigger1 = (Alive = 0) && (Time >= 0)
+Trigger2 = (Alive = 1) && (Time >= 20)
+Value = IfElse(Alive=0,5150,5050)
+Ctrl = 0
+
+;===============================================================================================
+;===============================================================================================

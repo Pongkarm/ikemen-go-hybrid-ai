@@ -1,0 +1,2916 @@
+# ___________________________________
+#| Nakoruru by Phantom.of.the.Server |
+# ¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯
+#==============================================================================================
+#======================================<MAMAHAHA STATES>=======================================
+#==============================================================================================
+
+#====================<IDLE>====================
+
+#============================================================
+# State 10000
+#============================================================
+[StateDef 10000;
+	type: A;
+	physics: N;
+	moveType: I;
+	velSet: 0, 0;
+	sprPriority: -2;
+]
+
+# oops
+if numHelper(10000) > 1 {
+	destroySelf{}
+}
+
+# Anim
+if anim = 10030 || anim = 10035 {
+	changeAnim{value: 10000; elem: 6}
+}
+
+# Anim
+if anim = 10005 {
+	changeAnim{value: 10000; elem: Max(1, (animElemno(0) % 9))}
+}
+
+# Anim
+if anim != 10000 {
+	changeAnim{value: 10000}
+}
+
+# ProjContact
+mapSet{map: "projcontact"; value: 0}
+
+# Turn
+if (root, p2dist x >= 0
+&& facing != root, facing)
+|| (root, p2dist x < 0
+&& facing = root, facing) {
+	turn{}
+}
+
+# Pos
+if !map(rest_flag)
+&& abs(rootdist x) < abs(vel x) {
+	posadd{x: rootdist x}
+}
+
+# Pos
+if !map(rest_flag)
+&& abs(min(-154 - pos y, rootdist y - 154)) < abs(vel y) {
+	posadd{y: min(-154 - pos y, rootdist y - 154)}
+}
+
+# Pos
+if map(rest_flag)
+&& abs(rootdist x - 6) < abs(vel x) {
+	posadd{x: rootdist x - 6}
+}
+
+# Pos
+if map(rest_flag)
+&& abs(-80 - pos y) < abs(vel y) {
+	posadd{y: -80 - pos y}
+}
+
+# X
+mapSet{map: "dist_x"; value: rootdist x}
+# Y
+mapSet{map: "dist_y"; value: min(-154 - pos y, rootdist y - 154)}
+
+if map(rest_flag) {
+	# X
+	mapSet{map: "dist_x"; value: rootdist x - 6}
+	# Y
+	mapSet{map: "dist_y"; value: -80 - pos y}
+}
+
+# Hypotenuse
+mapSet{map: "dist_total"; value: (map(dist_x) ** 2 + map(dist_y) ** 2) ** 0.5}
+
+# Accel
+if map(velocity) < 2.0
+&& ((map(dist_x) || map(dist_y)) && map(dist_total)) {
+	mapAdd{map: "velocity"; value: 0.2}
+}
+
+# Stop
+if map(velocity) < 0
+|| (!map(dist_x) && !map(dist_y)) {
+	mapSet{map: "velocity"; value: 0}
+}
+
+# Accel
+if map(velocity) > 2.0 {
+	mapSet{map: "velocity"; value: 2.0}
+}
+
+# Vel
+velSet{x: 0; y: 0}
+
+# Vel
+if map(dist_total) != 0 {
+	velSet{
+		x: (map(dist_x) / map(dist_total)) * map(velocity); # 1.33
+		y: (map(dist_y) / map(dist_total)) * map(velocity); # 1.33
+	}
+}
+
+# Flap
+if animElem = 6
+&& (!(root, standby) || (screenpos x = [0, gamewidth])) {
+	playSnd{value: 8, 0; volumescale: 33; channel: 0}
+}
+
+# Cry
+if random < 333
+&& (root, moveType = H && root, time = 1) {
+	if (root, stateno = 5000 || root, stateno = 5010 || root, stateno = 5020 || root, stateno = 5070 || root, stateno = 5080)
+	|| ((root, stateno = 5050 || root, stateno = 5100) && root, prevStateNo != [5000, 5199]) {
+		playSnd{
+			value: 8, 4;
+			volumescale: ifelse(root, getHitVar(hitcount) >= 8, 100, 20 + (root, getHitVar(hitcount) * 10));
+			freqmul: 0.95 + (random / 10000.0);
+			channel: 1;
+			lowpriority: 1;
+		}
+	}
+}
+
+# Rest Timer Var
+if roundState = 2 {
+	mapAdd{map: "rest_timer"; value: 1}
+}
+
+# Rest Timer Var
+if !time
+|| (rootdist x != [-6, 6] || (root, facing != facing))
+|| root, moveType = H
+|| (root, stateno != 0 || root, anim != [0, 1])
+|| root, standby {
+	mapSet{map: "rest_timer"; value: 0}
+}
+
+# Rest Flag Var
+if (!time
+&& prevStateNo != 10005)
+|| root, moveType = H
+|| (root, stateno = 181 || root, stateno = 182 || root, stateno = 183 || root, stateno = 184 || root, stateno = 186) {
+	mapSet{map: "rest_flag"; value: 0}
+}
+
+# Rest Flag Var
+if (root, stateno = 195
+&& (root, animElemTime(3) > 0 && root, animElemTime(4) < 0))
+|| ((map(rest_timer) >= 180 || prevStateNo = 10010 || prevStateNo = 10011)
+&& (root, stateno = 170 || root, stateno = 184 || root, stateno = 185 || root, stateno = 197)) {
+	mapSet{map: "rest_flag"; value: 1}
+}
+
+# Rest Timer Var
+if map(rest_flag) {
+	mapSet{map: "rest_timer"; value: 180}
+}
+
+# Elerush Kamui Rimse
+if root, stateno = [3000, 3001]
+&& root, moveType != H {
+	changeState{value: 10500}
+}
+
+# Shichikapu Kamui Irushika
+if root, stateno = 3100
+&& root, moveType != H
+&& (root, animElemTime(5) >= 0 && root, animElemTime(9) < 0) {
+	changeState{value: 10401}
+}
+
+# Irusuka Yatoro Lise
+if root, stateno = 3150
+&& root, moveType != H
+&& (root, animElemTime(6) >= 0 && root, animElemTime(6) < 8) {
+	changeState{value: 10451}
+}
+
+# Irusuka Yatoro Lise
+if root, stateno = 3300
+&& root, moveType != H
+&& (root, animElemTime(6) >= 0 && root, animElemTime(7) < 0) {
+	changeState{value: 10610}
+}
+
+# EX Amube Yatoro
+if root, stateno = 1350
+&& root, moveType != H
+&& (root, animElemTime(5) >= 0 && root, animElemTime(6) < 0) {
+	changeState{value: 10250}
+}
+
+# Amube Yatoro
+if root, moveType != H {
+	if (root, stateno = 1300
+	&& (root, animElemTime(5) >= 0 && root, animElemTime(6) < 0))
+	|| (root, stateno = 1530
+	&& root, time = [2, 9]) {
+		changeState{value: 10200}
+	}
+}
+
+# Mamahaha Ni Tsukamaru
+if root, moveType != H
+&& (root, stateno = [1500, 1510] || root, stateno = [670, 689]) {
+	changeState{value: 10100}
+}
+
+# Fast Flight
+if rootdist x != [-80, 80] {
+	changeState{value: 10005}
+}
+
+# Time Over
+if root, stateno = 170
+&& root, moveType != H
+&& (root, anim = 170 && root, animElemTime(5) >= 0) {
+	changeState{value: 10020}
+}
+
+# Win 1
+if root, stateno = 183
+&& root, moveType != H {
+	if (prevStateNo != [10010, 10011]
+	&& (root, anim = 183 && root, animElemTime(4) >= 0))
+	|| (prevStateNo = [10010, 10011]
+	&& (root, anim = 183 && root, animElemTime(4) >= 8)) {
+		changeState{value: 10040}
+	}
+}
+
+# Win 2
+if root, stateno = 184
+&& root, moveType != H
+&& numHelper(6100)
+&& (helper(6100), stateno = 6111 && helper(6100), animElemTime(13) >= 0) {
+	changeState{value: 10050}
+}
+
+# Win 3
+if root, stateno = 185
+&& root, moveType != H
+&& root, anim = 185
+&& root, animElemTime(19) >= 0 {
+	changeState{value: 10070}
+}
+
+# KO
+if root, alive = 0
+&& root, stateno = 5150
+&& (root, anim = 5110 || root, anim = 5150)
+&& root, inCustomState = 0 {
+	changeState{value: 10080}
+}
+
+# SD Taunt
+if root, stateno = 197
+&& root, moveType != H {
+	changeState{value: 10060}
+}
+
+# Rest
+if time
+&& map(rest_timer) >= 180
+&& (root, stateno = 0 && root, anim = [0, 1]) {
+	changeState{value: 10010}
+}
+
+#====================<FAST FLIGHT>====================
+
+#============================================================
+# State 10005
+#============================================================
+[StateDef 10005;
+	type: A;
+	physics: N;
+	moveType: I;
+	sprPriority: -2;
+]
+
+# oops
+if numHelper(10000) > 1 {
+	destroySelf{}
+}
+
+# Anim
+if anim != 10005 {
+	changeAnim{value: 10005}
+}
+
+# ProjContact
+mapSet{map: "projcontact"; value: 0}
+
+# Wait to rest Var
+if !time
+|| (root, stateno = 181 || root, stateno = 182 || root, stateno = 183 || root, stateno = 184 || root, stateno = 186) {
+	mapSet{map: "rest_flag"; value: 0}
+}
+
+# Wait to rest Var
+if root, stateno = 195
+&& (root, animElemTime(3) > 0 && root, animElemTime(4) < 0) {
+	mapSet{map: "rest_flag"; value: 1}
+}
+
+# Sound
+persistent(0) if map(rest_flag) {
+	playSnd{
+		value: 8, 1;
+		channel: 1;
+		volumescale: 50;
+		freqmul: 0.95 + (random / 10000.0);
+		lowpriority: 1;
+	}
+}
+
+# Turn
+if !time
+&& rootdist x < 0 {
+	turn{}
+}
+
+# X
+mapSet{map: "dist_x"; value: rootdist x}
+# Y
+mapSet{map: "dist_y"; value: min(-154 - pos y, rootdist y - 154)}
+
+# Y
+if map(rest_flag) {
+	mapSet{map: "dist_y"; value: -80 - pos y}
+}
+
+# Hypotenuse
+mapSet{map: "dist_total"; value: (map(dist_x) ** 2 + map(dist_y) ** 2) ** 0.5}
+
+# Accel
+if (map(dist_x) || map(dist_y)) && map(dist_total) {
+	if (map(velocity) < 5.0 && !map(rest_flag))
+	|| map(velocity) < 6.00 {
+		mapAdd{map: "velocity"; value: 0.2}
+	}
+}
+
+# Accel
+if map(velocity) < 0
+|| (!map(dist_x) && !map(dist_y)) {
+	mapSet{map: "velocity"; value: 0}
+}
+
+# Accel
+if map(velocity) > 5.0 && !map(rest_flag) {
+	mapSet{map: "velocity"; value: 5.0}
+}
+
+# Accel
+if map(velocity) > 6.00 {
+	mapSet{map: "velocity"; value: 6.00}
+}
+
+# Vel
+velSet{x: 0; y: 0}
+
+# Vel
+if map(dist_total) {
+	velSet{
+		x: (map(dist_x) / map(dist_total)) * map(velocity); #3.25
+		y: (map(dist_y) / map(dist_total)) * map(velocity); #3.25
+	}
+}
+
+# Flap
+if (animElem = 1 || animElem = 8 || animElem = 16)
+&& (!(root, standby) || (screenpos x = [0, gamewidth])) {
+	playSnd{value: 8, 0; volumescale: 67; channel: 0}
+}
+
+# Flap
+if animElem = 24
+&& (!(root, standby) || (screenpos x = [0, gamewidth])) {
+	playSnd{value: 8, 0; volumescale: 50; channel: 0}
+}
+
+# Cry
+if random < 500
+&& (root, moveType = H && root, getHitVar(hitcount) = 1 && root, time = 1) {
+	if (root, stateno = 5000 || root, stateno = 5010 || root, stateno = 5020 || root, stateno = 5070 || root, stateno = 5080)
+	|| ((root, stateno = 5050 || root, stateno = 5100) && root, prevStateNo != [5000, 5199]) {
+		playSnd{
+			value: 8, 4;
+			volumescale: 100;
+			freqmul: 0.95 + (random / 10000.0);
+			channel: 1;
+			lowpriority: 1;
+		}
+	}
+}
+
+# End
+if rootdist x < 0
+|| abs(rootdist x) <= abs(vel x) {
+	changeState{value: 10000}
+}
+
+#====================<RESTING ON NAKORURU>====================
+
+#============================================================
+# State 10010
+#============================================================
+[StateDef 10010;
+	type: A;
+	physics: N;
+	moveType: I;
+	velSet: 0, 0;
+	sprPriority: root, sprPriority;
+]
+
+# End
+if root, facing != facing
+|| rootdist x != [0, 6]
+|| root, moveType = H
+|| (root, stateno != 0 || root, anim != [0, 1]) {
+	changeState{value: 10000}
+}
+
+# Anim
+if anim != 10000 {
+	changeAnim{value: 10000}
+}
+
+# Pos
+if abs(rootdist x - 6) < abs(vel x) {
+	posadd{x: rootdist x - 6}
+}
+
+# Pos
+if abs(rootdist y -68) < abs(vel y) {
+	posadd{y: rootdist y -68}
+}
+
+# X
+mapSet{map: "dist_x"; value: rootdist x - 6}
+# Y
+mapSet{map: "dist_y"; value: rootdist y - 68}
+# Hypotenuse
+mapSet{map: "dist_total"; value: (map(dist_x) ** 2 + map(dist_y) ** 2) ** 0.5}
+
+# Accel
+if map(velocity) < 1.0
+&& ((map(dist_x) || map(dist_y)) && map(dist_total)) {
+	mapAdd{map: "velocity"; value: 0.2}
+}
+
+# Accel
+if map(velocity) < 0
+|| (!map(dist_x) && !map(dist_y)) {
+	mapSet{map: "velocity"; value: 0}
+}
+
+# Accel
+if map(velocity) > 1.0 {
+	mapSet{map: "velocity"; value: 1.0}
+}
+
+# Vel
+velSet{x: 0; y: 0}
+
+# Vel
+if map(dist_total) {
+	velSet{
+		x: (map(dist_x) / map(dist_total)) * map(velocity); #.8
+		y: (map(dist_y) / map(dist_total)) * map(velocity); #.8
+	}
+}
+
+# Flap
+if animElem = 6 {
+	playSnd{value: 8, 0; volumescale: 50; channel: 0}
+}
+
+# End
+if rootdist x = [5, 7]
+&& rootdist y = [67, 69] {
+	changeState{value: 10011}
+}
+
+#----- Resting -----
+
+#============================================================
+# State 10011
+#============================================================
+[StateDef 10011;
+	type: A;
+	physics: N;
+	moveType: I;
+	anim: 10011;
+	velSet: 0, 0;
+	sprPriority: -2;
+]
+
+# End
+if root, moveType = H
+|| (root, stateno != 0 || root, anim != [0, 1]) {
+	changeState{value: 10000}
+}
+
+# bind
+if root, anim = [0, 1]
+&& ((root, animElemno(0)) % 7) = 1 {
+	bindToRoot{pos: -6, -65; facing: 1}
+}
+
+# bind
+if root, anim = [0, 1]
+&& ((root, animElemno(0)) % 7) = 2 {
+	bindToRoot{pos: -6, -66; facing: 1}
+}
+
+# bind
+if root, anim = [0, 1]
+&& ((root, animElemno(0)) % 7) = 3 {
+	bindToRoot{pos: -6, -67; facing: 1}
+}
+
+# bind
+if root, anim = [0, 1]
+&& ((root, animElemno(0)) % 7) = 4 {
+	bindToRoot{pos: -6, -68; facing: 1}
+}
+
+# bind
+if root, anim = [0, 1]
+&& ((root, animElemno(0)) % 7) = 5 {
+	bindToRoot{pos: -6, -67; facing: 1}
+}
+
+# bind
+if root, anim = [0, 1]
+&& ((root, animElemno(0)) % 7) = 6 {
+	bindToRoot{pos: -6, -66; facing: 1}
+}
+
+# bind
+if root, anim = [0, 1]
+&& ((root, animElemno(0)) % 7) = 0 {
+	bindToRoot{pos: -6, -65; facing: 1}
+}
+
+# Anim
+if !animTime
+&& anim != 10012 {
+	changeAnim{value: 10012}
+}
+
+# Anim
+if anim = 10012
+&& random < 10 {
+	changeAnim{value: 10015 + (random % 3)}
+}
+
+# Sound
+if (anim = 10011 && animElem = 1)
+|| (anim = 10015 && animElem = 3)
+|| (anim = 10016 && animElem = 2) {
+	playSnd{value: 8, 0; volumescale: 80; channel: 0}
+}
+
+# Sound
+if anim = 10017 && animElem = 4 {
+	playSnd{value: 8, 1; channel: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+#====================<TIME OVER>====================
+
+#============================================================
+# State 10020
+#============================================================
+[StateDef 10020;
+	type: A;
+	physics: N;
+	moveType: I;
+	velSet: 0, 0;
+	sprPriority: -2;
+]
+
+# End
+if root, moveType = H
+|| roundState = [0, 2]
+|| (root, stateno != 170 || root, anim != 170) {
+	changeState{value: 10000}
+}
+
+# Anim
+if anim != 10000 {
+	changeAnim{value: 10000}
+}
+
+# Turn
+if facing != root, facing {
+	turn{}
+}
+
+# Pos
+if abs(rootdist x -2) < abs(vel x) {
+	posadd{x: rootdist x -2}
+}
+
+# Pos
+if abs(rootdist y -35) < abs(vel y) {
+	posadd{y: rootdist y -35}
+}
+
+# X
+mapSet{map: "dist_x"; value: rootdist x - 2}
+# Y
+mapSet{map: "dist_y"; value: rootdist y - 35}
+# Hypotenuse
+mapSet{map: "dist_total"; value: (map(dist_x) ** 2 + map(dist_y) ** 2) ** 0.5}
+
+# Accel
+if map(velocity) < 1.0
+&& ((map(dist_x) || map(dist_y)) && map(dist_total)) {
+	mapAdd{map: "velocity"; value: 0.2}
+}
+
+# Accel
+if map(velocity) < 0
+|| (!map(dist_x) && !map(dist_y)) {
+	mapSet{map: "velocity"; value: 0}
+}
+
+# Accel
+if map(velocity) > 1.0 {
+	mapSet{map: "velocity"; value: 1.0}
+}
+
+# Vel
+velSet{x: 0; y: 0}
+
+# Vel
+if map(dist_total) {
+	velSet{
+		x: (map(dist_x) / map(dist_total)) * map(velocity); #.8
+		y: (map(dist_y) / map(dist_total)) * map(velocity); #.8
+	}
+}
+
+# Flap
+if animElem = 6 {
+	playSnd{value: 8, 0; volumescale: 30; channel: 0}
+}
+
+# End
+if rootdist x = [1, 3]
+&& rootdist y = [34, 46] {
+	changeState{value: 10021}
+}
+
+#----- Resting -----
+
+#============================================================
+# State 10021
+#============================================================
+[StateDef 10021;
+	type: A;
+	physics: N;
+	moveType: I;
+	anim: 10021;
+	velSet: 0, 0;
+	sprPriority: -2;
+]
+
+# End
+if root, moveType = H
+|| roundState = [0, 2]
+|| (root, stateno != 170 || root, anim != 170) {
+	changeState{value: 10000}
+}
+
+# bind
+if root, anim = 170 {
+	bindToRoot{pos: 2, -35; facing: 1}
+}
+
+# Sound
+if animElem = 7 {
+	playSnd{value: 8, 0; volumescale: 80; channel: 0}
+}
+
+#====================<INTRO 1>====================
+
+#============================================================
+# State 10030
+#============================================================
+[StateDef 10030;
+	type: A;
+	physics: N;
+	moveType: I;
+	velSet: 0, 0;
+	sprPriority: 0;
+]
+
+# Wait
+if roundState = 0 {
+	assertSpecial{flag: animfreeze}
+}
+
+# Anim
+if anim != 10030 {
+	changeAnim{value: 10030}
+}
+
+# End
+if root, moveType = H
+|| root, stateno != 190
+|| (root, stateno = 190 && root, animElemTime(13) >= 0) {
+	changeState{value: 10000}
+}
+
+# bind
+bindToRoot{pos: -6, -73; facing: 1}
+
+#====================<INTRO 3>====================
+
+#============================================================
+# State 10035
+#============================================================
+[StateDef 10035;
+	type: A;
+	physics: N;
+	moveType: I;
+	velSet: 0, 0;
+	sprPriority: 0;
+]
+
+# Wait
+if roundState = 0 {
+	assertSpecial{flag: animfreeze}
+}
+
+# Anim
+if anim != 10035 {
+	changeAnim{value: 10035}
+}
+
+# End
+if root, moveType = H
+|| root, stateno != 192
+|| (root, stateno = 192 && root, animElemTime(3) >= 0) {
+	changeState{value: 10000}
+}
+
+# bind
+bindToRoot{pos: -6, -73; facing: 1}
+
+#====================<WIN 1>====================
+
+#============================================================
+# State 10040
+#============================================================
+[StateDef 10040;
+	type: A;
+	physics: N;
+	moveType: I;
+	velSet: 0, 0;
+	sprPriority: -2;
+]
+
+# End
+if root, moveType = H
+|| roundState = [0, 2]
+|| (root, stateno != 183 || root, anim != 183) {
+	changeState{value: 10000}
+}
+
+# Anim
+if anim != 10000 {
+	changeAnim{value: 10000}
+}
+
+# Turn
+if facing != root, facing {
+	turn{}
+}
+
+# Pos
+if abs(rootdist x -6) < abs(vel x) {
+	posadd{x: rootdist x -6}
+}
+
+# Pos
+if abs(rootdist y -62) < abs(vel y) {
+	posadd{y: rootdist y -62}
+}
+
+# X
+mapSet{map: "dist_x"; value: rootdist x -6}
+# Y
+mapSet{map: "dist_y"; value: rootdist y -62}
+# Hypotenuse
+mapSet{map: "dist_total"; value: (map(dist_x) ** 2 + map(dist_y) ** 2) ** 0.5}
+
+# Accel
+if map(velocity) < 1.0
+&& ((map(dist_x) || map(dist_y)) && map(dist_total)) {
+	mapAdd{map: "velocity"; value: 0.2}
+}
+
+# Accel
+if map(velocity) < 0
+|| (!map(dist_x) && !map(dist_y)) {
+	mapSet{map: "velocity"; value: 0}
+}
+
+# Accel
+if map(velocity) > 1.0 {
+	mapSet{map: "velocity"; value: 1.0}
+}
+
+# Vel
+velSet{x: 0; y: 0}
+
+# Vel
+if map(dist_total) {
+	velSet{
+		x: (map(dist_x) / map(dist_total)) * map(velocity); #1.1
+		y: (map(dist_y) / map(dist_total)) * map(velocity); #1.1
+	}
+}
+
+# Flap
+if animElem = 6 {
+	playSnd{value: 8, 0; volumescale: 30; channel: 0}
+}
+
+# End
+if rootdist x = [5, 7]
+&& rootdist y = [61, 63] {
+	changeState{value: 10041}
+}
+
+#----- Resting -----
+
+#============================================================
+# State 10041
+#============================================================
+[StateDef 10041;
+	type: A;
+	physics: N;
+	moveType: I;
+	anim: 10041;
+	velSet: 0, 0;
+	sprPriority: -2;
+]
+
+# End
+if root, moveType = H
+|| roundState = [0, 2]
+|| (root, stateno != 183 || root, anim != 183) {
+	changeState{value: 10000}
+}
+
+# bind
+if root, anim = 183 {
+	bindToRoot{pos: -6, -62; facing: 1}
+}
+
+# Sound
+if animElem = 1 {
+	playSnd{value: 8, 0; volumescale: 80; channel: 0}
+}
+
+# Sound
+if animElem = 10 {
+	playSnd{value: 8, 1; channel: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+#====================<WIN 2>====================
+
+#============================================================
+# State 10050
+#============================================================
+[StateDef 10050;
+	type: A;
+	physics: N;
+	moveType: I;
+	velSet: 0, 0;
+	sprPriority: -2;
+]
+
+# End
+if root, moveType = H
+|| roundState = [0, 2]
+|| (root, stateno != 184 || root, anim != 184) {
+	changeState{value: 10000}
+}
+
+# Anim
+if anim != 10000 {
+	changeAnim{value: 10000}
+}
+
+# Turn
+if (facing = helper(6100), facing
+&& ((helper(6100), pos x - pos x) * facing + 5) > 20)
+|| (facing != helper(6100), facing
+&& ((helper(6100), pos x - pos x) * facing + 5) <= 20) {
+	turn{}
+}
+
+# Pos
+if abs((helper(6100), pos x - pos x) * facing + 5) < abs(vel x) {
+	posadd{x: (helper(6100), pos x - pos x) * facing + 5}
+}
+
+# Pos
+if abs((helper(6100), pos y - pos y) - 53) < abs(vel y) {
+	posadd{y: (helper(6100), pos y - pos y) - 53}
+}
+
+# X
+mapSet{map: "dist_x"; value: (helper(6100), pos x - pos x) * facing + 5}
+# Y
+mapSet{map: "dist_y"; value: (helper(6100), pos y - pos y) - 53}
+# Hypotenuse
+mapSet{map: "dist_total"; value: (map(dist_x) ** 2 + map(dist_y) ** 2) ** 0.5}
+
+# Accel
+if (map(dist_x) || map(dist_y)) && map(dist_total) && map(velocity) < 2.0 {
+	mapAdd{map: "velocity"; value: 0.2}
+}
+
+# Accel
+if map(velocity) < 0
+|| (!map(dist_x) && !map(dist_y)) {
+	mapSet{map: "velocity"; value: 0}
+}
+
+# Accel
+if map(velocity) > 2.0 {
+	mapSet{map: "velocity"; value: 2.0}
+}
+
+# Vel
+velSet{x: 0; y: 0}
+
+# Vel
+if map(dist_total) {
+	velSet{
+		x: (map(dist_x) / map(dist_total)) * map(velocity); #2
+		y: (map(dist_y) / map(dist_total)) * map(velocity); #2
+	}
+}
+
+# Flap
+if animElem = 6 {
+	playSnd{value: 8, 0; volumescale: 33; channel: 0}
+}
+
+# End
+if ((helper(6100), pos x - pos x) * facing) = -5
+&& (helper(6100), pos y - pos y) = 53 {
+	changeState{value: 10051}
+}
+
+#----- Resting -----
+
+#============================================================
+# State 10051
+#============================================================
+[StateDef 10051;
+	type: A;
+	physics: N;
+	moveType: I;
+	anim: 10041;
+	velSet: 0, 0;
+	sprPriority: -2;
+]
+
+# End
+if root, moveType = H
+|| roundState = [0, 2]
+|| (root, stateno != 184 || root, anim != 184) {
+	changeState{value: 10000}
+}
+
+# Turn
+if numHelper(6100)
+&& helper(6100), facing != facing {
+	turn{}
+}
+
+# bind
+if numHelper(6100) {
+	posSet{x: (helper(6100), pos x) - 5 * facing; y: (helper(6100), pos y) - 53}
+}
+
+# Sound
+if animElem = 1 {
+	playSnd{value: 8, 0; volumescale: 80; channel: 0}
+}
+
+# Sound
+if animElem = 10 {
+	playSnd{value: 8, 1; channel: 1; freqmul: 0.95 + (random / 10000.0)}
+}
+
+#====================<S.D. TAUNT>====================
+
+#============================================================
+# State 10060
+#============================================================
+[StateDef 10060;
+	type: A;
+	physics: N;
+	moveType: I;
+	velSet: 0, 0;
+	sprPriority: -2;
+]
+
+# End
+if root, moveType = H
+|| (root, stateno != 197 || root, anim != 197) {
+	changeState{value: 10000}
+}
+
+# Anim
+if anim != 10000 {
+	changeAnim{value: 10000}
+}
+
+# Turn
+if facing != root, facing {
+	turn{}
+}
+
+# Pos
+if abs(rootdist x -3) < abs(vel x) {
+	posadd{x: rootdist x -3}
+}
+
+# Pos
+if abs(rootdist y -43) < abs(vel y) {
+	posadd{y: rootdist y -43}
+}
+
+# X
+mapSet{map: "dist_x"; value: rootdist x -3}
+# Y
+mapSet{map: "dist_y"; value: rootdist y -43}
+# Hypotenuse
+mapSet{map: "dist_total"; value: (map(dist_x) ** 2 + map(dist_y) ** 2) ** 0.5}
+
+# Accel
+if (map(dist_x) || map(dist_y)) && map(dist_total) && map(velocity) < 4.0 {
+	mapAdd{map: "velocity"; value: 0.2}
+}
+
+# Accel
+if map(velocity) < 0
+|| (!map(dist_x) && !map(dist_y)) {
+	mapSet{map: "velocity"; value: 0}
+}
+
+# Accel
+if map(velocity) > 4.0 {
+	mapSet{map: "velocity"; value: 4.0}
+}
+
+# Vel
+velSet{x: 0; y: 0}
+
+# Vel
+if map(dist_total) {
+	velSet{
+		x: (map(dist_x) / map(dist_total)) * map(velocity);
+		y: (map(dist_y) / map(dist_total)) * map(velocity);
+	}
+}
+
+# Flap
+if animElem = 6 {
+	playSnd{value: 8, 0; volumescale: 50; channel: 0}
+}
+
+# End
+if rootdist x = [2, 4]
+&& rootdist y = [42, 44] {
+	changeState{value: 10061}
+}
+
+#----- Resting -----
+
+#============================================================
+# State 10061
+#============================================================
+[StateDef 10061;
+	type: A;
+	physics: N;
+	moveType: I;
+	anim: 10061;
+	velSet: 0, 0;
+	sprPriority: -2;
+]
+
+# End
+if root, moveType = H
+|| root, stateno != 197 {
+	changeState{value: 10000}
+}
+
+# bind
+if root, anim = 183 {
+	bindToRoot{pos: -3, -43; facing: 1}
+}
+
+#====================<WIN 3>====================
+
+#============================================================
+# State 10070
+#============================================================
+[StateDef 10070;
+	type: A;
+	physics: N;
+	moveType: I;
+	velSet: 0, 0;
+	sprPriority: -2;
+]
+
+# End
+if root, moveType = H
+|| roundState = [0, 2]
+|| (root, stateno != 185 || root, anim != 185) {
+	changeState{value: 10000}
+}
+
+# Anim
+if anim != 10000 {
+	changeAnim{value: 10000}
+}
+
+# Turn
+if facing != root, facing {
+	turn{}
+}
+
+# Pos
+if abs(rootdist x -18) < abs(vel x) {
+	posadd{x: rootdist x -18}
+}
+
+# Pos
+if abs(rootdist y -59) < abs(vel y) {
+	posadd{y: rootdist y -59}
+}
+
+# X
+mapSet{map: "dist_x"; value: rootdist x -18}
+# Y
+mapSet{map: "dist_y"; value: rootdist y -59}
+# Hypotenuse
+mapSet{map: "dist_total"; value: (map(dist_x) ** 2 + map(dist_y) ** 2) ** 0.5}
+
+# Accel
+if (map(dist_x) || map(dist_y)) && map(dist_total) && map(velocity) < 2.0 {
+	mapAdd{map: "velocity"; value: 0.2}
+}
+
+# Accel
+if map(velocity) < 0
+|| (!map(dist_x) && !map(dist_y)) {
+	mapSet{map: "velocity"; value: 0}
+}
+
+# Accel
+if map(velocity) > 2.0 {
+	mapSet{map: "velocity"; value: 2.0}
+}
+
+# Vel
+velSet{x: 0; y: 0}
+
+# Vel
+if map(dist_total) {
+	velSet{
+		x: (map(dist_x) / map(dist_total)) * map(velocity);
+		y: (map(dist_y) / map(dist_total)) * map(velocity);
+	}
+}
+
+# Flap
+if animElem = 6 {
+	playSnd{value: 8, 0; volumescale: 33; channel: 0}
+}
+
+# End
+if rootdist x = [17, 19]
+&& rootdist y = [58, 60] {
+	changeState{value: 10071}
+}
+
+#----- Resting -----
+
+#============================================================
+# State 10071
+#============================================================
+[StateDef 10071;
+	type: A;
+	physics: N;
+	moveType: I;
+	anim: 10071;
+	velSet: 0, 0;
+	sprPriority: -2;
+]
+
+# End
+if root, moveType = H
+|| roundState = [0, 2]
+|| (root, stateno != 185 || root, anim != 185) {
+	changeState{value: 10000}
+}
+
+# bind
+if root, anim = 185 {
+	bindToRoot{pos: -18, -59; facing: 1}
+}
+
+# Sound
+if animElem = 1 {
+	playSnd{value: 8, 0; volumescale: 80; channel: 0}
+}
+
+#====================<KO>====================
+
+#============================================================
+# State 10080
+#============================================================
+[StateDef 10080;
+	type: A;
+	physics: N;
+	moveType: I;
+	velSet: 0, 0;
+	sprPriority: -2;
+]
+
+# End
+if root, alive
+|| root, stateno != 5150
+|| (root, anim != 5110 && root, anim != 5150)
+|| root, inCustomState = 1 {
+	changeState{value: 10000}
+}
+
+# Anim
+if anim != 10000 {
+	changeAnim{value: 10000}
+}
+
+# Turn
+if facing = root, facing {
+	turn{}
+}
+
+# Pos
+if abs(rootdist x + 26) < abs(vel x) {
+	posadd{x: rootdist x + 26}
+}
+
+# Pos
+if abs(rootdist y - 7) < abs(vel y) {
+	posadd{y: rootdist y - 7}
+}
+
+# X
+mapSet{map: "dist_x"; value: rootdist x + 26}
+# Y
+mapSet{map: "dist_y"; value: rootdist y - 7}
+# Hypotenuse
+mapSet{map: "dist_total"; value: (map(dist_x) ** 2 + map(dist_y) ** 2) ** 0.5}
+
+# Accel
+if (map(dist_x) || map(dist_y)) && map(dist_total) && map(velocity) < 1.0 {
+	mapAdd{map: "velocity"; value: 0.2}
+}
+
+# Accel
+if map(velocity) < 0
+|| (!map(dist_x) && !map(dist_y)) {
+	mapSet{map: "velocity"; value: 0}
+}
+
+# Accel
+if map(velocity) > 1.0 {
+	mapSet{map: "velocity"; value: 1.0}
+}
+
+# Vel
+velSet{x: 0; y: 0}
+
+# Vel
+if map(dist_total) {
+	velSet{
+		x: (map(dist_x) / map(dist_total)) * map(velocity); #1.1
+		y: (map(dist_y) / map(dist_total)) * map(velocity); #1.1
+	}
+}
+
+# Flap
+if animElem = 6 {
+	playSnd{value: 8, 0; volumescale: 30; channel: 0}
+}
+
+# Cry
+persistent(0) if rootdist y < 80 {
+	playSnd{value: 8, 4; channel: 1; volumescale: 50}
+}
+
+# End
+if rootdist x = [-27, -25]
+&& rootdist y = [6, 8] {
+	changeState{value: 10081}
+}
+
+#----- Resting -----
+
+#============================================================
+# State 10081
+#============================================================
+[StateDef 10081;
+	type: A;
+	physics: N;
+	moveType: I;
+	anim: 10081;
+	velSet: 0, 0;
+	sprPriority: root, sprPriority - 1;
+]
+
+# End
+if root, alive
+|| root, stateno != 5150
+|| (root, anim != 5110 && root, anim != 5150)
+|| root, inCustomState = 1 {
+	changeState{value: 10000}
+}
+
+# Bind
+bindToRoot{pos: -26, -7; facing: -1}
+
+# Sound
+if animElem = 1 {
+	playSnd{value: 8, 0; volumescale: 80; channel: 0}
+}
+
+#========================<MAMAHAHA NI TSUKAMARU>=============================
+
+#============================================================
+# State 10100
+#============================================================
+[StateDef 10100;
+	type: A;
+	physics: N;
+	moveType: I;
+	velSet: 0, 0;
+	sprPriority: -2;
+]
+
+# Anim
+if anim != 10000 {
+	changeAnim{value: 10000}
+}
+
+# Turn
+if facing != root, facing {
+	turn{}
+}
+
+# Vel
+if !time {
+	velSet{x: rootdist x / 10.0; y: (-142 -pos y) / 10.0}
+}
+
+# Vel
+if !rootdist x {
+	velSet{x: 0}
+}
+
+# Vel
+if pos y = -142 {
+	velSet{y: 0}
+}
+
+# Flap
+if animElem = 6 {
+	playSnd{value: 8, 0; volumescale: 75; channel: 0}
+}
+
+# ok
+if root, moveType != H
+&& (root, stateno = [1509, 1510] || root, stateno = [670, 689]) {
+	changeState{value: 10110}
+}
+
+# End
+if root, moveType = H
+|| (root, stateno != [1500, 1510] && root, stateno != [670, 689]) {
+	changeState{value: 10000}
+}
+
+#----- Carrying Nakoruru -----
+
+#============================================================
+# State 10110
+#============================================================
+[StateDef 10110;
+	type: A;
+	physics: N;
+	moveType: I;
+	velSet: 0, 0;
+	sprPriority: 2;
+]
+
+# Anim
+if anim != 10110 {
+	changeAnim{value: 10110}
+}
+
+# Flap
+if animElem = 6 {
+	playSnd{value: 8, 0; volumescale: 100; channel: 0}
+}
+
+# End
+if root, moveType = H
+|| (root, stateno != 1510
+&& (root, stateno != [670, 689] && root, stateno != [1500, 1589]))
+|| (root, stateno = 1530 && root, animElemTime(2) >= 0)
+|| (root, stateno = 1550 && root, animElemTime(2) >= 0)
+|| (root, stateno = 1560 && root, animElemTime(2) >= 0) {
+	changeState{value: 10000}
+}
+
+# bind
+bindToRoot{pos: 2, -94; facing: 1}
+
+#========================<AMUBE YATORO>=============================
+
+#============================================================
+# State 10200
+#============================================================
+[StateDef 10200;
+	type: A;
+	physics: N;
+	moveType: A;
+	ctrl: 0;
+	sprPriority: 2;
+]
+
+ignoreHitPause {
+	# Override
+	hitOverride{attr: SCA, AA, AP, AT; time: -1; stateno: 10201}
+	# HB
+	hitBy{value: SCA, NP, SP, HP; time: -1}
+}
+
+# numhit
+if !time
+&& prevStateNo != [10200, 10201] {
+	mapSet{map: "fireball_hits"; value: 0}
+}
+
+# Type
+if map(fireball_hits) {
+	stateTypeSet{moveType: I}
+}
+
+# NHB
+ignoreHitPause if map(fireball_hits) {
+	notHitBy{value: SCA; time: -1}
+}
+
+if !time
+&& prevStateNo != [10200, 10201] {
+	# Sound
+	playSnd{value: 8, 2; channel: 1}
+	# Strength
+	mapSet{map: "strength"; value: root, map(strength)}
+}
+
+# Anim
+if anim != 10200 {
+	changeAnim{value: 10200}
+}
+
+# Vel
+velSet{
+	x: ifelse(map(strength) = 2, 6.46, ifelse(map(strength) = 1, 5.39, 4.31));
+	y: ifelse(map(strength) = 2, 4, ifelse(map(strength) = 1, 4.66, 5.32));
+}
+
+# FX
+if !numHelper(10205) {
+	helper{
+		helpertype: normal;
+		stateno: 10205;
+		id: 10205;
+		name: "Amube Yatoro FX";
+		posType: p1;
+		size.xscale: 0.5;
+		size.yscale: 0.5;
+		ownpal: 1;
+	}
+}
+
+# Hit
+hitdef{
+	id: 10200;
+	attr: A, SP;
+	hitflag: MAF;
+	guardflag: MA;
+	priority: 4, Hit;
+	air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+	damage: ifelse(map(strength) = 2, 100, ifelse(map(strength) = 1, 90, 80)), ifelse(map(strength) = 2, 25, ifelse(map(strength) = 1, 23, 20));
+	dizzypoints: 150 * !(root, map(customcombo));
+	getpower: 0, 0;
+	givepower: 40, 40;
+	pausetime: 0, ifelse((root, map(customcombo)), 4, 8);
+	guard.pausetime: 0, ifelse((root, map(customcombo)), 4, 8);
+	animtype: Hard;
+	air.animtype: Hard;
+	fall.animtype: Hard;
+	ground.type: High;
+	air.type: High;
+	ground.hittime: 1 + 18; # + 2 * map(counterhit_buffer);
+	ground.slidetime: 18;
+	guard.hittime: 1 + 16;
+	guard.ctrltime: 1 + 16;
+	guard.slidetime: 16;
+	air.hittime: 120;
+	airguard.ctrltime: 1 + 16;
+	ground.velocity: -4.31, -7.27;
+	ground.cornerpush.veloff: 0;
+	guard.velocity: -10.52;
+	guard.cornerpush.veloff: 0;
+	air.velocity: -4.31, -7.27;
+	air.cornerpush.veloff: 0;
+	airguard.velocity: -6.00, -1.00;
+	airguard.cornerpush.veloff: 0;
+	guard.dist: const(size.proj.attack.dist);
+	yaccel: 0.4850;
+	fall: 1;
+	fall.recover: 1;
+	fall.recovertime: 120;
+	forcestand: 1;
+	hitsound: -1;
+	guardsound: s3, 0;
+	guardsound.channel: 2;
+	sparkno: -1 + 0 * (map(sparkno) := 8013);
+	guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8001);
+	sparkxy: -10 + 0 * (map(sparkx.min) := -30) * (map(sparkx.max) := 20), map(sparky) := -13;
+	palfx.time: 60;
+	palfx.color: 0;
+	palfx.sinadd: 128, 128, 128, 4;
+	palfx.mul: root, map(palfx2_r), root, map(palfx2_g), root, map(palfx2_b);
+	envshake.time: 10;
+	envshake.freq: 180;
+	envshake.ampl: ifelse((gametime % 2), -2, 2);
+}
+
+# Burned
+ignoreHitPause if moveHit
+&& numTarget(10200)
+&& target(10200), hitfall
+&& target(10200), selfanimexist(7697)
+&& ((target(10200), stateno = 5000) || (target(10200), stateno = 5010) || (target(10200), stateno = 5020)) {
+	targetState{value: 7697; id: 10200}
+}
+
+# Connected
+ignoreHitPause if moveContact || moveReversed {
+	changeState{value: 10201}
+}
+
+# End
+if pos y >= 0
+|| time >= 180 {
+	changeState{value: 10005}
+}
+
+#----- Hitpause -----
+
+#============================================================
+# State 10201
+#============================================================
+[StateDef 10201;
+	type: A;
+	physics: N;
+	moveType: A;
+	ctrl: 0;
+	sprPriority: 2;
+	moveHitpersist: 1;
+]
+
+# Freeze
+posfreeze{value: 1}
+
+# Getpower
+ignoreHitPause if moveContact = 1 && numTarget {
+	powerAdd{value: ifelse(moveguarded, 25, 50) * root, map(meterscaling)}
+}
+
+# HitSound
+ignoreHitPause if moveHit = 1 || moveReversed = 1 {
+	playSnd{value: ifelse(numTarget, 2, 3), ifelse(numTarget, 10, 0); channel: 2}
+}
+
+# Trade Sound
+if !time
+&& (hitoverridden || prevmoveType = H) {
+	playSnd{value: 3, 0; channel: 2; volumescale: 33}
+}
+
+# numhit
+if !time {
+	mapAdd{map: "fireball_hits"; value: 1}
+}
+
+# ProjContact
+ignoreHitPause if moveContact = 1
+&& p2, getHitVar(frame)
+&& (p2, getHitVar(playerID) = ID || moveHitVar(playerID) = p2, ID) {
+	map(projcontact) := 1;
+	if root, stateno = 1300 {
+		root, map(projcontact) := 1;
+	}
+}
+
+# End
+if time >= 0 {
+	changeState{value: 10200}
+}
+
+#========================<EX AMUBE YATORO>=============================
+
+#============================================================
+# State 10250
+#============================================================
+[StateDef 10250;
+	type: A;
+	physics: N;
+	moveType: A;
+	ctrl: 0;
+	sprPriority: 2;
+]
+
+ignoreHitPause {
+	# Override
+	hitOverride{attr: SCA, AA, AP, AT; time: -1; stateno: 10251}
+	# HB
+	hitBy{value: SCA, NP, SP, HP; time: -1}
+}
+
+# numhit
+if !time
+&& prevStateNo != [10250, 10251] {
+	mapSet{map: "fireball_hits"; value: 0}
+}
+
+# Type
+if map(fireball_hits) {
+	stateTypeSet{moveType: I}
+}
+
+# NHB
+ignoreHitPause if map(fireball_hits) {
+	notHitBy{value: SCA; time: -1}
+}
+
+# Sound
+if !time
+&& prevStateNo != [10250, 10251] {
+	playSnd{value: 8, 1; channel: 1}
+}
+
+# Anim
+if anim != 10250 {
+	changeAnim{value: 10250}
+}
+
+# Y Distance
+if !time {
+	if p2stateType = C || p2stateType = L {
+		map(ex_amube_dist_y) := (p2dist y + 0.5 * p2, const(size.head.pos.y));
+	} else {
+		map(ex_amube_dist_y) := (p2dist y + p2, const(size.head.pos.y));
+	}
+}
+
+# Angle
+if !time {
+	map(ex_amube_angle) := atan(map(ex_amube_dist_y) / p2dist x);
+	map(ex_amube_angle) := clamp(map(ex_amube_angle), pi / 12.0, pi / 2.0);
+}
+
+# Vel
+velSet{x: 10 * cos(map(ex_amube_angle)); y: 10 * sin(map(ex_amube_angle))}
+
+# Hit
+hitdef{
+	id: 10250;
+	attr: A, SA;
+	hitflag: MAF;
+	guardflag: MA;
+	priority: 4, Hit;
+	air.juggle: 0 * (map(juggle_start) := 0 | map(juggle_increase) := 1 | map(juggle_limit) := 1);
+	damage: 40, 10;
+	dizzypoints: 0;
+	getpower: 0, 0;
+	givepower: 40, 40;
+	pausetime: 0, 8;
+	guard.pausetime: 0, 8;
+	animtype: Hard;
+	air.animtype: Hard;
+	fall.animtype: Hard;
+	ground.type: High;
+	air.type: High;
+	ground.hittime: 1 + 18; # + 2 * map(counterhit_buffer);
+	ground.slidetime: 18;
+	guard.hittime: 1 + 16;
+	guard.ctrltime: 1 + 16;
+	guard.slidetime: 16;
+	air.hittime: 120;
+	airguard.ctrltime: 1 + 16;
+	ground.velocity: -4.31, -7.27;
+	ground.cornerpush.veloff: 0;
+	guard.velocity: -10.52;
+	guard.cornerpush.veloff: 0;
+	air.velocity: -4.31, -7.27;
+	air.cornerpush.veloff: 0;
+	airguard.velocity: -6.00, -1.00;
+	airguard.cornerpush.veloff: 0;
+	guard.dist: const(size.proj.attack.dist);
+	yaccel: 0.4850;
+	fall: 1;
+	fall.recover: 1;
+	fall.recovertime: 120;
+	forcestand: 1;
+	hitsound: -1;
+	guardsound: s3, 0;
+	guardsound.channel: 2;
+	sparkno: -1 + 0 * (map(sparkno) := 8013);
+	guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8001);
+	sparkxy: -10 + 0 * (map(sparkx.min) := -30) * (map(sparkx.max) := 0), map(sparky) := -10; #0, -10;
+	envshake.time: 10;
+	envshake.freq: 180;
+	envshake.ampl: ifelse((gametime % 2), -2, 2);
+}
+
+# Connected
+if moveContact || moveReversed {
+	changeState{value: 10251}
+}
+
+# End
+if (vel y > 0
+&& pos y > -vel y)
+|| frontedgedist < -80
+|| time >= 60 {
+	changeState{value: 10005}
+}
+
+#----- Hitpause -----
+
+#============================================================
+# State 10251
+#============================================================
+[StateDef 10251;
+	type: A;
+	physics: N;
+	moveType: A;
+	ctrl: 0;
+	sprPriority: 2;
+	moveHitpersist: 1;
+]
+
+# Freeze
+posfreeze{value: 1}
+
+# HitSound
+ignoreHitPause if moveHit = 1 || moveReversed = 1 {
+	playSnd{value: ifelse(numTarget, 2, 3), ifelse(numTarget, 6, 0); channel: 2}
+}
+
+# Trade Sound
+if !time
+&& (hitoverridden || prevmoveType = H) {
+	playSnd{value: 3, 0; channel: 2; volumescale: 33}
+}
+
+# numhit
+if !time {
+	mapAdd{map: "fireball_hits"; value: 1}
+}
+
+# ProjContact
+ignoreHitPause if moveContact = 1
+&& p2, getHitVar(frame)
+&& (p2, getHitVar(playerID) = ID || moveHitVar(playerID) = p2, ID) {
+	map(projcontact) := 1;
+	if root, stateno = 1350 {
+		root, map(projcontact) := 1;
+	}
+}
+
+if moveHit = 1
+&& numTarget(10250) {
+	# P2 State
+	targetState{id: 10250; value: 10270}
+	# P1 State
+	changeState{value: 10260}
+}
+
+# End
+if time >= 0 {
+	changeState{value: 10005}
+}
+
+#----- Throwing -----
+
+#============================================================
+# State 10260
+#============================================================
+[StateDef 10260;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 10260;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 1;
+]
+
+# Safety
+if !time
+&& !numTarget(10250) {
+	changeState{value: 10000}
+}
+
+# Throw
+if !time
+&& numTarget(10250) {
+	targetState{id: 10250; value: 10270}
+}
+
+# Throw
+if numTarget(10250) {
+	targetfacing{id: 10250; value: -1}
+}
+
+# Camera
+screenBound{value: 1; movecamera: 1, 0}
+
+# Vel
+if !time {
+	velSet{x: 10; y: 0}
+}
+
+# Vel
+velmul{x: 0.9}
+
+# Accel
+if vel y > -6 {
+	veladd{y: -0.2}
+}
+
+# bind 1
+if numTarget(10250)
+&& animElemTime(17) < 0 {
+	targetbind{id: 10250; pos: -22, -6}
+}
+
+# bind 1
+if numTarget(10250)
+&& animElemTime(17) >= 0 {
+	targetbind{id: 10250; pos: -4, -6}
+}
+
+# Flap
+if animElem = 6 || animElem = 14 || animElem = 22 {
+	playSnd{value: 8, 0; volumescale: 100; channel: 0}
+}
+
+# End
+if time >= 38 {
+	changeState{value: 10261}
+}
+
+#============================================================
+# State 10261
+#============================================================
+
+[StateDef 10261;
+	type: A;
+	physics: N;
+	moveType: A;
+	anim: 10000;
+	ctrl: 0;
+	sprPriority: 1;
+]
+
+# Throw
+if !time
+&& numTarget(10250) {
+	targetState{id: 10250; value: 10271}
+}
+
+# Flap
+if animElem = 6 {
+	playSnd{value: 8, 0; volumescale: 100; channel: 0}
+}
+
+# End
+if time >= 13 {
+	changeState{value: 10000}
+}
+
+#----- Target -----
+
+#============================================================
+# State 10270
+#============================================================
+[StateDef 10270;
+	type: A;
+	physics: N;
+	moveType: H;
+	velSet: 0, 0;
+	sprPriority: 0;
+]
+
+# Anim
+if !time {
+	changeAnim2{value: 10270}
+}
+
+# Camera
+screenBound{value: 0; movecamera: 0, 0}
+
+#============================================================
+# State 10271
+#============================================================
+
+[StateDef 10271;
+	type: A;
+	physics: N;
+	moveType: H;
+	anim: 5110;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 0;
+]
+
+# Anim
+if !time {
+	changeAnim2{value: 10271}
+}
+
+# Camera
+screenBound{value: 1; movecamera: 1, 0}
+
+# Pos
+if !time {
+	posadd{y: -const(size.head.pos.y)}
+}
+
+# Accel
+veladd{y: 0.6}
+
+# Fall Recovery
+if (alive = 1 && dizzy = 0 && dizzypoints > 0)
+&& getHitVar(fall.recover)
+&& command = "recovery"
+&& vel y > 0
+&& pos y >= const(movement.air.gethit.groundrecover.ground.threshold) {
+	selfState{value: 5200}
+}
+
+# End
+if vel y > 0
+&& pos y > -vel y {
+	selfState{value: 5100}
+}
+
+#========================<SHICHIKAPU KAMUI IRUSHIKA>=============================
+
+#============================================================
+# State 10400
+#============================================================
+[StateDef 10400;
+	type: A;
+	physics: N;
+	moveType: A;
+	ctrl: 0;
+	sprPriority: 3;
+]
+
+# Strength
+if !time {
+	mapSet{map: "strength"; value: root, map(strength)}
+}
+
+# Anim
+if anim != 10400 {
+	changeAnim{value: 10400}
+}
+
+# Freeze
+posfreeze{value: 1}
+# Vel
+velSet{x: 0; y: 0}
+
+# End
+if root, moveType = H
+|| root, stateno != 3100 {
+	changeState{value: 10000}
+}
+
+# End
+if root, stateno = 3100
+&& (root, animElemTime(5) >= 0 && root, animElemTime(6) < 0) {
+	changeState{value: 10401}
+}
+
+#----- Gaining momentum -----
+
+#============================================================
+# State 10401
+#============================================================
+[StateDef 10401;
+	type: A;
+	physics: N;
+	moveType: A;
+	ctrl: 0;
+	sprPriority: 3;
+]
+
+# Anim
+if anim != 10401 {
+	changeAnim{value: 10401}
+}
+
+# Vel
+if !time {
+	velSet{y: (-48 - pos y) / 10.0}
+}
+
+# Vel
+velSet{x: cos(time / 10.0 * pi) * -16}
+
+# End
+if root, moveType = H
+|| root, stateno != 3100 {
+	changeState{value: 10000}
+}
+
+# Sound
+if time = 10 {
+	playSnd{value: 8, 2; channel: 1}
+}
+
+# FX
+if time = 10
+&& !numHelper(10415) {
+	helper{
+		helpertype: normal;
+		stateno: 10415;
+		id: 10415;
+		name: "Shichikapu FX";
+		posType: p1;
+		size.xscale: 0.5;
+		size.yscale: 0.5;
+		ownpal: 1;
+	}
+}
+
+# End
+if time >= 10 {
+	changeState{value: 10410}
+}
+
+#----- Attacking -----
+
+#============================================================
+# State 10410
+#============================================================
+[StateDef 10410;
+	type: A;
+	physics: N;
+	moveType: A;
+	ctrl: 0;
+	sprPriority: 2;
+]
+
+# numhit
+if !time
+&& prevStateNo != [10410, 10411] {
+	mapSet{map: "fireball_hits"; value: 0}
+}
+
+ignoreHitPause {
+	# Override
+	hitOverride{attr: SCA, AA, AP, AT; time: -1; stateno: 10411}
+	# HB
+	hitBy{value: SCA, NP, SP, HP; time: -1}
+}
+
+# Anim
+if anim != 10410 {
+	changeAnim{value: 10410}
+}
+
+# Pos
+posSet{y: -48}
+
+# Vel
+if !time
+&& prevStateNo != [10410, 10411] {
+	velSet{x: 0; y: 0}
+}
+
+# Accel
+if (map(strength) = 0 && vel x < 10)
+|| (map(strength) = 1 && vel x < 13)
+|| (map(strength) = 2 && vel x < 16) {
+	veladd{x: ifelse(map(strength) = 0, 2.5, ifelse(map(strength) = 1, 3.25, 4))}
+}
+
+# Vel
+if (map(strength) = 0 && vel x > 10)
+|| (map(strength) = 1 && vel x > 13)
+|| (map(strength) = 2 && vel x > 16) {
+	velSet{x: ifelse(map(strength) = 0, 10, ifelse(map(strength) = 1, 13, 16))}
+}
+
+# Hit High
+if !(ceil(map(fireball_hits)) % 2) {
+	hitdef{
+		id: 10410;
+		attr: A, HP;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 5);
+		damage: 36, 9;
+		dizzypoints: 0;
+		getpower: 0, 0;
+		givepower: 40, 40;
+		pausetime: 0, 12;
+		guard.pausetime: 0, 12;
+		animtype: Hard;
+		air.animtype: Hard;
+		fall.animtype: Hard;
+		ground.type: High;
+		air.type: High;
+		ground.hittime: 1 + 18;
+		ground.slidetime: 18;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		ground.velocity: -5.32, -7.33;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: -10.52;
+		guard.cornerpush.veloff: 0;
+		air.velocity: -5.32, -7.33;
+		air.cornerpush.veloff: 0;
+		guard.dist: 320;
+		yaccel: 0.4850;
+		fall: 1;
+		fall.recover: 0;
+		down.recover: 1;
+		forcestand: 1;
+		hitsound: -1;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8014);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8001);
+		sparkxy: -10 + 0 * (map(sparkx.min) := -60) * (map(sparkx.max) := 20), map(sparky) := -21;
+		palfx.time: 60;
+		palfx.color: 0;
+		palfx.sinadd: 128, 128, 128, 4;
+		palfx.mul: root, map(palfx2_r), root, map(palfx2_g), root, map(palfx2_b);
+		envshake.time: 12; # super;
+		envshake.freq: 180;
+		envshake.ampl: ifelse((gametime % 2), -4, 4);
+		envshake.decay: 1.0; # envshake.mul = 0.667;
+	}
+}
+
+# Hit Low
+if ceil(map(fireball_hits)) % 2 {
+	hitdef{
+		id: 10410;
+		attr: A, HP;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := 5);
+		damage: 36, 9;
+		dizzypoints: 0;
+		getpower: 0, 0;
+		givepower: 40, 40;
+		pausetime: 0, 12;
+		guard.pausetime: 0, 12;
+		animtype: Hard;
+		air.animtype: Hard;
+		fall.animtype: Hard;
+		ground.type: Low;
+		air.type: Low;
+		ground.hittime: 1 + 18;
+		ground.slidetime: 18;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		ground.velocity: -5.32, -7.33;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: -10.52;
+		guard.cornerpush.veloff: 0;
+		air.velocity: -5.32, -7.33;
+		air.cornerpush.veloff: 0;
+		guard.dist: 320;
+		yaccel: 0.4850;
+		fall: 1;
+		fall.recover: 0;
+		down.recover: 1;
+		forcestand: 1;
+		hitsound: -1;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8014);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8001);
+		sparkxy: -10 + 0 * (map(sparkx.min) := -60) * (map(sparkx.max) := 20), map(sparky) := -21;
+		palfx.time: 60;
+		palfx.color: 0;
+		palfx.sinadd: 128, 128, 128, 4;
+		palfx.mul: root, map(palfx2_r), root, map(palfx2_g), root, map(palfx2_b);
+		envshake.time: 12; # super;
+		envshake.freq: 180;
+		envshake.ampl: ifelse((gametime % 2), -4, 4);
+		envshake.decay: 1.0; # envshake.mul = 0.667;
+	}
+}
+
+# Burned
+ignoreHitPause if moveHit
+&& numTarget(10410)
+&& target(10410), hitfall
+&& target(10410), selfanimexist(7697)
+&& (target(10410), stateno = 5000 || target(10410), stateno = 5010 || target(10410), stateno = 5020) {
+	targetState{value: 7697; id: 10410}
+}
+
+# Connected
+ignoreHitPause if moveContact || moveReversed {
+	changeState{value: 10411}
+}
+
+# End
+if (frontedgedist < -320 || backedgedist < -320)
+|| (time >= 60
+&& (frontedgedist < -160 || backedgedist < -160)) {
+	changeState{value: 10005}
+}
+
+#----- Hitpause -----
+
+#============================================================
+# State 10411
+#============================================================
+[StateDef 10411;
+	type: A;
+	physics: N;
+	moveType: A;
+	ctrl: 0;
+	sprPriority: 2;
+	moveHitpersist: 1;
+]
+
+# Freeze
+posfreeze{value: 1}
+
+# numhit
+if !time {
+	mapAdd{map: "fireball_hits"; value: 1}
+}
+
+# ProjContact
+ignoreHitPause if moveContact = 1
+&& p2, getHitVar(frame)
+&& (p2, getHitVar(playerID) = ID || moveHitVar(playerID) = p2, ID) {
+	map(projcontact) := 1;
+	if root, stateno = 3100 {
+		root, map(projcontact) := 1;
+	}
+}
+
+# HitSound
+ignoreHitPause if !time
+&& moveHit = 1 {
+	playSnd{value: ifelse(numTarget, 2, 3), ifelse(numTarget, 10, 0); channel: 2}
+}
+
+# Trade Sound
+if !time
+&& (hitoverridden || prevmoveType = H) {
+	playSnd{value: 3, 0; channel: 2; volumescale: 33}
+}
+
+# End
+if map(fireball_hits) >= 5 {
+	changeState{value: 10412}
+}
+
+# Hit More
+if time >= ifelse(numTarget, 2, 0)
+&& map(fireball_hits) < 5 {
+	changeState{value: 10410}
+}
+
+#----- Finished -----
+
+#============================================================
+# State 10412
+#============================================================
+[StateDef 10412;
+	type: A;
+	physics: N;
+	moveType: I;
+	ctrl: 0;
+	sprPriority: 2;
+]
+
+ignoreHitPause {
+	# Override
+	hitOverride{attr: SCA, AA, AP, AT; time: -1; stateno: 10411}
+	# NHB
+	notHitBy{value: SCA; time: -1}
+}
+
+# Anim
+if anim != 10410 {
+	changeAnim{value: 10410}
+}
+
+# Pos
+posSet{y: -48}
+# Vel
+velSet{x: 20; y: 0}
+
+# End
+if (frontedgedist < -320 || backedgedist < -320)
+|| (time >= 60
+&& (frontedgedist < -160 || backedgedist < -160)) {
+	changeState{value: 10005}
+}
+
+#========================<ELERUSH KAMUI RIMSE>=============================
+
+#============================================================
+# State 10500
+#============================================================
+[StateDef 10500;
+	type: A;
+	physics: N;
+	moveType: I;
+	velSet: 0, 0;
+	sprPriority: -2;
+]
+
+# Anim
+if anim != 10000 {
+	changeAnim{value: 10000}
+}
+
+# Turn
+if facing != root, facing {
+	turn{}
+}
+
+# Vel
+if !time {
+	velSet{x: rootdist x / 10.0; y: (-142 -pos y) / 10.0}
+}
+
+# Vel
+if !rootdist x {
+	velSet{x: 0}
+}
+
+# Vel
+if pos y = -142 {
+	velSet{y: 0}
+}
+
+# Flap
+if animElem = 6 {
+	playSnd{value: 8, 0; volumescale: 75; channel: 0}
+}
+
+# ok
+if root, stateno = 3001 {
+	changeState{value: 10510}
+}
+
+# End
+if root, stateno != [3000, 3001] {
+	changeState{value: 10000}
+}
+
+#----- Holding Nakoruru -----
+
+#============================================================
+# State 10510
+#============================================================
+[StateDef 10510;
+	type: A;
+	physics: N;
+	moveType: I;
+	velSet: 0, 0;
+	sprPriority: -1;
+]
+
+# Anim
+if anim != 10110 {
+	changeAnim{value: 10110}
+}
+
+# bind
+bindToRoot{pos: 2, -94; facing: 1}
+
+# Flap
+if animElem = 6 {
+	playSnd{value: 8, 0; volumescale: 75; channel: 0}
+}
+
+# End
+if root, moveType = H
+|| root, stateno != 3001 {
+	changeState{value: 10000}
+}
+
+#========================<IRUSUKA YATORO LISE>=============================
+
+#============================================================
+# State 10600
+#============================================================
+[StateDef 10600;
+	type: A;
+	physics: N;
+	moveType: A;
+	ctrl: 0;
+	sprPriority: 3;
+]
+
+# Strength
+if !time {
+	mapSet{map: "strength"; value: root, map(strength)}
+}
+
+# Anim
+if anim != 10600 {
+	changeAnim{value: 10600}
+}
+
+# Freeze
+posfreeze{value: 1}
+# Vel
+velSet{x: 0; y: 0}
+
+# End
+if root, moveType = H
+|| root, stateno != 3300 {
+	changeState{value: 10000}
+}
+
+# End
+if root, stateno = 3300
+&& (root, animElemTime(8) >= -24 && root, animElemTime(8) < 0) {
+	changeState{value: 10601}
+}
+
+#----- Moving -----
+
+#============================================================
+# State 10601
+#============================================================
+[StateDef 10601;
+	type: A;
+	physics: N;
+	moveType: A;
+	ctrl: 0;
+	sprPriority: 3;
+]
+
+# Anim
+if anim != 10000 {
+	changeAnim{value: 10000}
+}
+
+# Vel
+if !time {
+	velSet{x: (rootdist x + 16) / 24.0; y: (rootdist y -174) / 24.0}
+}
+
+# Flap
+if animElem = 6 {
+	playSnd{value: 8, 0; volumescale: 50; channel: 0}
+}
+
+# End
+if root, moveType = H
+|| root, stateno != 3300 {
+	changeState{value: 10000}
+}
+
+# End
+if time >= 24 {
+	changeState{value: 10602}
+}
+
+#----- Positioned -----
+
+#============================================================
+# State 10602
+#============================================================
+[StateDef 10602;
+	type: A;
+	physics: N;
+	moveType: A;
+	ctrl: 0;
+	sprPriority: 3;
+]
+
+# Anim
+if anim != 10000 {
+	changeAnim{value: 10000}
+}
+
+# Vel
+velSet{x: 0; y: 0}
+
+# Sound
+if !time {
+	playSnd{value: 8, 3; channel: 1}
+}
+
+# FX
+if !time
+&& !numHelper(10615) {
+	helper{
+		helpertype: normal;
+		stateno: 10615;
+		id: 10615;
+		name: "Mamahaha FX";
+		posType: p1;
+		size.xscale: 0.5;
+		size.yscale: 0.5;
+		ownpal: 1;
+	}
+}
+
+# End
+if !time {
+	changeState{value: 10610}
+}
+
+#----- Attacking -----
+
+#============================================================
+# State 10610
+#============================================================
+[StateDef 10610;
+	type: A;
+	physics: N;
+	moveType: A;
+	ctrl: 0;
+	sprPriority: 2;
+]
+
+# numhit
+if !time
+&& prevStateNo != [10610, 10611] {
+	mapSet{map: "fireball_hits"; value: 0}
+}
+
+ignoreHitPause {
+	# Override
+	hitOverride{attr: SCA, AA, AP, AT; time: -1; stateno: 10611}
+	# HB
+	hitBy{value: SCA, NP, SP, HP; time: -1}
+}
+
+# NHB
+ignoreHitPause if map(fireball_hits) >= 8 {
+	notHitBy{value: SCA; time: -1}
+}
+
+# Anim
+if anim != 10610 {
+	changeAnim{value: 10610}
+}
+
+# Vel
+velSet{x: ifelse(map(strength) = 0, 3.0, ifelse(map(strength) = 1, 7.0, 11.0)); y: 9.3}
+
+# Hit
+if time || (prevStateNo != [10610, 10611]) {
+	hitdef{
+		#id: stateNo;
+		attr: A, HP;
+		hitflag: MAF;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := (map(fireball_hits) + 2));
+		damage: 15, 4;
+		dizzypoints: 0;
+		getpower: 0, 0;
+		givepower: 40, 40;
+		pausetime: 0, 4;
+		guard.pausetime: 0, 12;
+		animtype: Hard;
+		air.animtype: Hard;
+		fall.animtype: Hard;
+		ground.type: High;
+		air.type: High;
+		ground.hittime: 1 + 18;
+		ground.slidetime: 18;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		ground.velocity: -10.52, 0;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: -10.52;
+		guard.cornerpush.veloff: 0;
+		air.velocity: -vel x, vel y;
+		air.cornerpush.veloff: 0;
+		guard.dist: 320;
+		yaccel: 0.4850;
+		fall: 0;
+		air.fall: 1;
+		fall.recover: 0;
+		down.recover: 1;
+		forcestand: 1;
+		hitsound: -1;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8014);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8001);
+		sparkxy: -10 + 0 * (map(sparkx.min) := -40) * (map(sparkx.max) := 20), map(sparky) := -14;
+		palfx.time: 60;
+		palfx.color: 0;
+		palfx.sinadd: 128, 128, 128, 4;
+		palfx.mul: root, map(palfx2_r), root, map(palfx2_g), root, map(palfx2_b);
+		envshake.time: 12; # super;
+		envshake.freq: 180;
+		envshake.ampl: ifelse((gametime % 2), -4, 4);
+		envshake.decay: 1.0; # envshake.mul = 0.667;
+	}
+}
+
+# Connected
+ignoreHitPause if moveContact || moveReversed {
+	changeState{value: 10611}
+}
+
+# End
+if (vel y > 0
+&& pos y > -vel y)
+|| time >= 180 {
+	changeState{value: 10620}
+}
+
+#----- Hitpause -----
+
+#============================================================
+# State 10611
+#============================================================
+[StateDef 10611;
+	type: A;
+	physics: N;
+	moveType: A;
+	ctrl: 0;
+	sprPriority: 2;
+	moveHitpersist: 1;
+]
+
+# Freeze
+posfreeze{value: 1}
+
+# numhit
+if !time {
+	mapAdd{map: "fireball_hits"; value: 1}
+}
+
+# ProjContact
+ignoreHitPause if moveContact = 1
+&& p2, getHitVar(frame)
+&& (p2, getHitVar(playerID) = ID || moveHitVar(playerID) = p2, ID) {
+	map(projcontact) := 1;
+	if root, stateno = 3300 {
+		root, map(projcontact) := 1;
+	}
+}
+
+# HitSound
+ignoreHitPause if !time
+&& moveHit = 1 {
+	playSnd{value: ifelse(numTarget, 2, 3), ifelse(numTarget, 10, 0); channel: 2}
+}
+
+# Trade Sound
+if !time
+&& (hitoverridden || prevmoveType = H) {
+	playSnd{value: 3, 0; channel: 2; volumescale: 33}
+}
+
+# End
+if time >= ifelse(numTarget, 2, 0) {
+	changeState{value: 10610}
+}
+
+#----- Pillar -----
+
+#============================================================
+# State 10620
+#============================================================
+[StateDef 10620;
+	type: A;
+	physics: N;
+	moveType: A;
+	ctrl: 0;
+	velSet: 0, 0;
+	sprPriority: 2;
+]
+
+# NHB
+ignoreHitPause {
+	notHitBy{value: SCA; time: -1}
+}
+
+# Anim
+if anim != 10620 {
+	changeAnim{value: 10620}
+}
+
+# Pos
+posSet{y: 0}
+
+# FX
+if !time
+&& prevStateNo != [10620, 10621] {
+	helper{
+		helpertype: normal;
+		stateno: 10625;
+		id: 10625;
+		name: "Mamahaha FX";
+		posType: p1;
+		ownpal: 1;
+	}
+}
+
+# Hit
+if !time {
+	hitdef{
+		id: 10620;
+		attr: A, HP;
+		hitflag: MAFD;
+		guardflag: M;
+		priority: 4, Hit;
+		air.juggle: 0 * (map(juggle_start) := 1 | map(juggle_increase) := 1 | map(juggle_limit) := map(fireball_hits) + 2);
+		damage: 150, 38;
+		dizzypoints: 0;
+		getpower: 0, 0;
+		givepower: 40, 40;
+		pausetime: 0, 12;
+		guard.pausetime: 0, 12;
+		animtype: Up;
+		air.animtype: Up;
+		fall.animtype: Up;
+		ground.type: High;
+		air.type: High;
+		ground.hittime: 1 + 18;
+		ground.slidetime: 18;
+		guard.hittime: 1 + 16;
+		guard.ctrltime: 1 + 16;
+		guard.slidetime: 16;
+		air.hittime: 120;
+		down.hittime: 60;
+		ground.velocity: 0, -13.66;
+		ground.cornerpush.veloff: 0;
+		guard.velocity: -10.52;
+		guard.cornerpush.veloff: 0;
+		air.velocity: 0, -13.66;
+		air.cornerpush.veloff: 0;
+		down.velocity: 0, -13.66;
+		down.cornerpush.veloff: 0;
+		guard.dist: 320;
+		yaccel: 0.4850;
+		fall: 1;
+		fall.recover: 0;
+		down.recover: 1;
+		forcestand: 1;
+		hitsound: -1;
+		guardsound: s3, 0;
+		guardsound.channel: 2;
+		sparkno: -1 + 0 * (map(sparkno) := 8014);
+		guard.sparkno: -1 + 0 * (map(guard.sparkno) := 8001);
+		sparkxy: -10 + 0 * (map(sparkx.min) := -60) * (map(sparkx.max) := 30), map(sparky) := -64;
+		palfx.time: 60;
+		palfx.color: 0;
+		palfx.sinadd: 128, 128, 128, 4;
+		palfx.mul: root, map(palfx2_r), root, map(palfx2_g), root, map(palfx2_b);
+		envshake.time: 12; # super;
+		envshake.freq: 180;
+		envshake.ampl: ifelse((gametime % 2), -4, 4);
+		envshake.decay: 1.0; # envshake.mul = 0.667;
+	}
+}
+
+# Burned
+ignoreHitPause if moveHit
+&& numTarget(10620)
+&& target(10620), hitfall
+&& target(10620), selfanimexist(7697)
+&& (target(10620), stateno = 5000 || target(10620), stateno = 5010 || target(10620), stateno = 5020) {
+	targetState{value: 7697; id: 10620}
+}
+
+# Connected
+ignoreHitPause if (moveContact || moveReversed)
+|| time >= 12 {
+	changeState{value: 10621}
+}
+
+#----- Hitpause -----
+
+#============================================================
+# State 10621
+#============================================================
+[StateDef 10621;
+	type: A;
+	physics: N;
+	moveType: A;
+	ctrl: 0;
+	sprPriority: 2;
+	moveHitpersist: 1;
+]
+
+# Freeze
+posfreeze{value: 1}
+
+# numhit
+if !time {
+	mapAdd{map: "fireball_hits"; value: 1}
+}
+
+# Juggle Reset
+ignoreHitPause if root, map(jugglereset) = 0
+&& root, map(juggle_count)
+&& !time
+&& (moveHit && numTarget) {
+	rootmapSet{map: "juggle_count"; value: 0}
+	root, map(jugglereset) := 1;
+}
+
+# ProjContact
+ignoreHitPause if moveContact = 1
+&& p2, getHitVar(frame)
+&& (p2, getHitVar(playerID) = ID || moveHitVar(playerID) = p2, ID) {
+	map(projcontact) := 1;
+	if root, stateno = 3300 {
+		root, map(projcontact) := 1;
+	}
+}
+
+# HitSound
+ignoreHitPause if !time
+&& moveHit = 1 {
+	playSnd{value: ifelse(numTarget, 2, 3), ifelse(numTarget, 10, 0); channel: 2}
+}
+
+# Trade Sound
+if !time
+&& (hitoverridden || prevmoveType = H) {
+	playSnd{value: 3, 0; channel: 2; volumescale: 33}
+}
+
+# End
+if time >= 2 {
+	changeState{value: 10005}
+}

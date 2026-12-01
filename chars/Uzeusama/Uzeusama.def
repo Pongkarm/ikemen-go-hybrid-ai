@@ -1,0 +1,48 @@
+
+;========== キャラのインフォメーション ==========
+
+[Info]
+Name		= "Uzeusama";
+DisplayName	= "Uzeusama";
+Author		= "Kouzyoutyou2621";
+VersionDate	= 03,20,2008;
+MugenVersion	= 06,14,2003
+Pal.Defaults	= 1,2,3,4,5,6
+
+
+;========== キャラを構成するファイル ==========
+
+[Files]
+Cns		= Cns/Remilia.cns;		パラメータファイル
+Cmd		= Sys/Remilia.cmd;		コマンドファイル
+Sprite		= Sys/Remilia.sff;		スプライトファイル
+Anim		= Sys/Remilia.air;		アクションファイル
+Sound		= Sys/Remilia.snd;		サウンドファイル
+Stcommon	= St/commonRRR.cns;			元のコモン
+
+St		= St/Remilia_St00.st;		基本動作
+St1		= St/Remilia_St01_CO.st;	調整版コモン
+St2		= St/Remilia_St02_NA.st;	通常打撃
+St3		= St/Remilia_St03_NP.st;	通常射撃
+St4		= St/Remilia_St04_SA.st;	必殺技
+St5		= St/Remilia_St05_HA.st;	超必殺技
+St6		= St/Remilia_St06_CP.st;	CPUスペカ
+St7		= St/Remilia_St07_HL.st;	ヘルパー
+St8		= St/Remilia_St08_-2.st;	常時監視
+St9		= St/Remilia_St09_AI.st;	AI
+St10		= St/Remilia_St09_AI2.st;	AI2
+
+;========== カラーパレット ==========
+
+Pal1		= Pal/01.act;
+Pal2		= Pal/01.act
+Pal3		= Pal/01.act
+Pal4		= Pal/01.act
+Pal5		= Pal/01.act
+Pal6		= Pal/01.act
+Pal7		= Pal/01.act;
+Pal8		= Pal/01.act;
+Pal9		= Pal/01.act;
+Pal10		= Pal/01.act;
+Pal11		= Pal/01.act;
+Pal12		= Pal/12.act;
